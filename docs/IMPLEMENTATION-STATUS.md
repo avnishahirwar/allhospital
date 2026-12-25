@@ -43,3 +43,13 @@
 - Evidence review and expiry/recheck workflow for Verified badges.
 - Approved support contact.
 - Purchase and connect allhospital.in.
+
+
+## Madhya Pradesh document import — 26 December 2026
+- Imported source data: 175 hospital rows from the Ayushman Bharat Madhya Pradesh Final Letter 2020 and 69 rows from the user-supplied HRP Speciality's Empaneled Hospital PDF.
+- Deduplication: 33 HRP entries matched 2020 profiles (Hospital ID/name + district with documented reviewed aliases); 36 HRP-only profiles were retained separately. Final unique profiles: 211.
+- 2020 document rows provide Hospital ID, address and source-stated bed strength. Sum of bed values in that document: 16,914; do not interpret as current licensed/operational bed capacity.
+- HRP source file metadata date: 2025-08-20; this is not a confirmed active-date. 2020 PDF metadata modification date: 2020-09-10.
+- All 211 profiles are explicitly unverified; current empanelment and operating status are not rechecked. No contact/email/website/photo/specialty/operator fields have been inferred.
+- The build decodes the compressed, version-controlled import payload into public `/data/hospitals.json`, creates static profile pages plus MP directory page, and adds URLs to sitemap.
+- The live Esri national directory remains an independent search source; its query behaviour is unchanged.
