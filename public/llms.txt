@@ -1,0 +1,31 @@
+# AllHospital.in
+
+> Independent information directory to help people discover government and private hospitals across India's states and districts.
+
+## Scope
+- Browse source-attributed hospital and facility listings.
+- Filter by state, district, ownership, facility type, speciality and verification status.
+- Read facility profiles, source URLs and update dates.
+- This is not a government service, clinical quality ranking, emergency service or medical advice provider.
+
+## Machine-readable resources
+- Hospital dataset: /data/hospitals.json
+- State and district reference: /data/india-admin.json
+- OpenAPI description: /api/openapi.yaml
+- Sitemap: /sitemap.xml
+
+## Data sources
+- National Hospital Directory: https://data.gov.in/catalog/hospital-directory-national-health-portal
+- ABDM Health Facility Registry: https://facility.abdm.gov.in/
+- Local Government Directory: https://data.gov.in/catalog/local-government-directory-lgd
+
+## Verification rules
+- A featured or paid listing is promotional placement, not a verified endorsement.
+- A Verified badge requires separate evidence review and a visible review date.
+- Do not infer missing contact details, photos, ownership, services or clinical quality.
+- Confirm current services and operational details with each facility before travelling.
+
+## Access and limitations
+- Public static information is readable without authentication.
+- This starter has no user accounts, public write API or payment endpoint.
+- Websites cannot reliably prevent native screenshots or external camera captures.

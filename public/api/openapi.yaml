@@ -1,0 +1,98 @@
+openapi: 3.1.0
+info:
+  title: AllHospital.in Public Data API
+  version: 0.1.0
+  description: Read-only schema for the public, source-attributed facility directory export. This static starter does not provide live server endpoints.
+servers:
+  - url: https://avnishahirwar.github.io/allhospital
+    description: Planned GitHub Pages deployment URL; replace if a custom domain is configured.
+paths:
+  /data/hospitals.json:
+    get:
+      operationId: listPublicFacilities
+      summary: Retrieve the published public facility dataset
+      responses:
+        '200':
+          description: Public facility data export
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [hospitals, metadata]
+                properties:
+                  hospitals:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Facility'
+                  metadata:
+                    type: object
+                    additionalProperties: true
+  /data/india-admin.json:
+    get:
+      operationId: listAdministrativeAreas
+      summary: Retrieve the published Indian state and district master
+      responses:
+        '200':
+          description: Administrative areas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  states:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                  districts:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+components:
+  schemas:
+    Facility:
+      type: object
+      required: [id, name, facility_type, state, district, source_url, last_checked]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        facility_type:
+          type: string
+          enum: [government_hospital, private_hospital, clinic, diagnostic_lab, blood_bank, pharmacy, other]
+        ownership:
+          type: string
+          enum: [government, private, charitable, trust, other, unknown]
+        state:
+          type: string
+        district:
+          type: string
+        address:
+          type: string
+        pincode:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        website:
+          type: string
+          format: uri
+        photo_url:
+          type: string
+          format: uri
+        source_url:
+          type: string
+          format: uri
+        source_name:
+          type: string
+        last_checked:
+          type: string
+          format: date
+        verification_status:
+          type: string
+          enum: [unverified, evidence_review, verified, rejected, expired]
+        featured:
+          type: boolean

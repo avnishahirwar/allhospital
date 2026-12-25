@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="site-base" content="./">
+<title>AllHospital.in | Government & Private Hospital Directory India</title>
+<meta name="description" content="Find government and private hospitals across India by state, district, city, speciality and facility type. Explore source-attributed hospital profiles on AllHospital.in.">
+<meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="#102a43">
+<link rel="canonical" href="https://allhospital.in/"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/styles.css">
+<meta property="og:type" content="website"><meta property="og:title" content="Hospital Directory India | Government & Private Hospitals">
+<meta property="og:description" content="Search hospitals across India's states and districts using source-attributed listings."><meta property="og:url" content="https://allhospital.in/">
+<meta name="twitter:card" content="summary">
+<script defer src="assets/js/app.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"AllHospital.in","url":"https://allhospital.in/","description":"An independent directory of public and private hospitals across India."}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header"><div class="shell header-inner">
+<a class="brand" href="index.html" aria-label="AllHospital.in home"><span class="brand-mark">+</span><span class="brand-copy"><strong>AllHospital.in</strong><small>DIRECTORY</small></span></a>
+<nav class="main-nav" aria-label="Main navigation"><a href="index.html" aria-current="page">Directory</a><a href="about/">About</a><a href="data-sources/">Data sources</a><a href="listing-claim/">For hospitals</a></nav>
+<div class="header-actions"><button class="language-toggle" id="languageToggle" type="button" aria-label="Switch language">हिन्दी</button><a class="button button-small button-outline" href="listing-claim/">Claim a listing</a></div>
+</div></header>
+<main id="main">
+<section class="hero"><div class="shell hero-grid"><div class="hero-copy"><p class="eyebrow"><span class="eyebrow-dot"></span>INDIA-WIDE HOSPITAL DIRECTORY</p>
+<h1>Find the right hospital, closer to home.</h1>
+<p class="hero-lede">Search government and private hospitals by state, district, facility type and speciality. Listing details show their source and last verification date.</p>
+<div class="hero-pills"><span>36 States &amp; UTs</span><span>Source-attributed listings</span><span>Accessible on every device</span></div></div>
+<aside class="hero-panel"><div class="panel-icon">✚</div><p class="panel-label">DIRECTORY STATUS</p><strong id="heroHospitalCount">…</strong><span>hospital records currently published</span><div class="panel-rule"></div><p class="panel-note">We publish records only after source review. Missing details are not guessed.</p></aside></div></section>
+<section class="directory-section shell" aria-labelledby="directoryHeading">
+<div class="section-heading"><div><p class="eyebrow eyebrow-dark">SEARCH THE DIRECTORY</p><h2 id="directoryHeading">Hospitals across India</h2></div><p class="section-intro">Use the filters to narrow the list. Select a state first to see its districts.</p></div>
+<div class="search-box"><label for="searchInput" class="sr-only">Search hospital name, area or speciality</label><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="Search hospital, city, PIN code or speciality…" autocomplete="off"><kbd>Ctrl K</kbd></div>
+<div class="filters" aria-label="Hospital filters">
+<div class="filter-field"><label for="stateFilter">State / Union Territory</label><select id="stateFilter"><option value="">All states &amp; UTs</option></select></div>
+<div class="filter-field"><label for="districtFilter">District</label><select id="districtFilter" disabled><option value="">Select a state first</option></select></div>
+<div class="filter-field"><label for="ownershipFilter">Ownership</label><select id="ownershipFilter"><option value="">All ownership types</option><option>Government</option><option>Private</option><option>Trust / Charitable</option><option>PSU</option><option>Other</option></select></div>
+<div class="filter-field"><label for="facilityFilter">Facility type</label><select id="facilityFilter"><option value="">All facility types</option><option>General Hospital</option><option>Multi-speciality Hospital</option><option>Speciality Hospital</option><option>Medical College Hospital</option><option>District Hospital</option><option>Community Health Centre</option><option>Primary Health Centre</option><option>Nursing Home</option><option>Other</option></select></div>
+<div class="filter-field"><label for="specialityFilter">Speciality</label><select id="specialityFilter"><option value="">All specialities</option></select></div>
+<div class="filter-field"><label for="verifiedFilter">Verification</label><select id="verifiedFilter"><option value="">All listings</option><option value="verified">Verified only</option><option value="unverified">Not yet verified</option></select></div>
+<div class="filter-footer"><button class="button button-quiet" id="resetFilters" type="button">Clear filters</button><span id="filterSummary" class="filter-summary" aria-live="polite"></span></div>
+</div>
+<div class="results-toolbar"><p id="resultsCount" class="results-count" aria-live="polite">Preparing directory…</p><label class="sort-control"><span>Sort by</span><select id="sortFilter"><option value="name">Hospital name</option><option value="state">State, then name</option></select></label></div>
+<div id="hospitalResults" class="hospital-grid" aria-live="polite"><div class="loading-card"><span class="loader"></span><p>Loading hospital records…</p></div></div>
+<div class="source-strip"><div class="source-badge">✓</div><div><strong>Built around trusted sources</strong><p>Government datasets and public hospital sources are attributed on each listing. Always call the hospital to confirm current services before travelling.</p></div><a href="data-sources/">View sources</a></div>
+</section>
+<section class="trust-section"><div class="shell trust-grid"><div><p class="eyebrow eyebrow-dark">TRANSPARENT BY DESIGN</p><h2>Know what a badge actually means.</h2><p>A featured placement is promotional. A verified badge means documents and public details have been independently checked. Paying for visibility never automatically grants verification.</p></div>
+<div class="trust-item"><span class="tag tag-featured">FEATURED</span><h3>Paid listing</h3><p>A clearly labelled promotional placement. It does not represent a medical quality rating or government approval.</p></div>
+<div class="trust-item"><span class="tag tag-verified">✓ VERIFIED</span><h3>Verified facility</h3><p>A separate review of facility identity and supporting documents, with a visible review date and scope.</p></div></div></section>
+</main>
+<footer class="site-footer"><div class="shell footer-top"><div class="footer-brand"><a class="brand brand-inverse" href="index.html"><span class="brand-mark">+</span><span class="brand-copy"><strong>AllHospital.in</strong><small>DIRECTORY</small></span></a><p>An independent information directory. Not a government website, hospital, emergency service or medical advice provider.</p></div>
+<div class="footer-links"><a href="about/">About</a><a href="data-sources/">Data sources</a><a href="listing-claim/">For hospitals</a><a href="privacy/">Privacy</a><a href="terms/">Terms &amp; disclaimer</a><a href="llms.txt">AI / machine-readable information</a></div></div>
+<div class="shell footer-bottom"><span>© <span id="year"></span> AllHospital.in</span><span>For emergencies in India, call 112. Confirm details directly with the hospital.</span></div></footer>
+</body></html>

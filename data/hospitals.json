@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": null,
+  "sources": [
+    {"name":"National Hospital Directory with Geo Code and additional parameters","url":"https://data.gov.in/catalog/hospital-directory-national-health-portal","publisher":"Ministry of Health and Family Welfare / National Health Portal","sourceUpdatedOn":"2026-08-11","license":"Government Open Data License - India; confirm resource-specific terms before redistribution"},
+    {"name":"ABDM Health Facility Registry","url":"https://facility.abdm.gov.in/","publisher":"National Health Authority","sourceUpdatedOn":"2026-07-20","license":"Use only through permitted access and integration channels"}
+  ],
+  "hospitals": []
+}

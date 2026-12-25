@@ -1,0 +1,20 @@
+name: Validate directory
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build static site
+        run: python scripts/build_site.py
+      - name: Validate files and data
+        run: python scripts/validate_site.py

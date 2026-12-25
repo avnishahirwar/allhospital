@@ -1,0 +1,6 @@
+_site/
+__pycache__/
+*.pyc
+data/incoming/*.csv
+!data/incoming/README.md
+.DS_Store
