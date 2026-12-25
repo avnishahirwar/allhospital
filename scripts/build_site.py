@@ -55,7 +55,7 @@ def page_shell(title, description, canonical, body, depth=0, jsonld=None):
   var path = window.location.pathname;
   var canonical = document.querySelector('link[rel="canonical"]');
   if (window.location.hostname === 'friendlycalculator.in' &&
-      /^\\/allhospital(?:\\/|$)/.test(path) && canonical) {
+      (path === '/allhospital' || path.indexOf('/allhospital/') === 0) && canonical) {
     var destination = new URL(canonical.href);
     destination.search = window.location.search;
     destination.hash = window.location.hash;
