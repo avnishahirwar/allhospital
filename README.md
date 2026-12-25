@@ -25,6 +25,14 @@ Hosting: Vercel Hobby project linked to this repository.
 - [ ] Server-side payment confirmation and Paid Listing entitlements.
 - [ ] Purchase and connect allhospital.in.
 
+## Madhya Pradesh source-document supplement — 26 December 2026
+- A version-controlled compressed source import is decoded during the build and published as `/data/hospitals.json`.
+- It contains 211 unique Madhya Pradesh hospital profiles reconciled from 175 entries in the Ayushman Bharat MP Final Letter 2020 and 69 entries in the HRP Speciality's Empaneled Hospital PDF; 33 entries matched across both lists.
+- 175 records carry Hospital IDs and source-listed bed strength/address where present in the 2020 document. 69 HRP source rows carry their own record number, division and facility type; only the source-supplied “Private” classification is retained.
+- The HRP PDF metadata date (2025-08-20) is not treated as a confirmed effective date. The 2020 list is historic. Current empanelment and operational status have not been independently rechecked; every profile remains unverified.
+- The generated site includes one hospital profile per merged listing, state/district landing pages, a Madhya Pradesh document-list page and sitemap entries. The homepage also offers a separate “Madhya Pradesh document lists” filter; the national live Esri query remains unchanged.
+- Blank contact, website, email, photo, specialty and operator fields remain blank rather than inferred.
+
 ## Source coverage — important
 The public India Hospital Directory feature layer reports **165,111 health-facility records**. This is not 165,111 hospitals. Its facility types include sub-centres, PHCs, CHCs, district/sub-district hospitals, medical college hospitals, general hospitals and other facilities.
 The layer exposes facility name, type, address, locality, state, district, PIN, landline and coordinates. It does not expose government/private ownership, speciality, email, website, owner/operator, photos or current operational status. Those fields are not guessed. Therefore ownership, speciality and verified filters remain disabled until a suitable additional source is integrated.
