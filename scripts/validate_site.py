@@ -43,6 +43,18 @@ try:
 
     if not isinstance(rows, list):
         errors.append("Hospital JSON must contain an array")
+    summary = hospitals.get("importSummary", {})
+    if summary:
+        if len(rows) != summary.get("uniqueHospitalProfiles"):
+            errors.append("Hospital import summary profile count does not match generated JSON")
+        if summary.get("uniqueHospitalProfiles") != 211:
+            errors.append("Expected 211 reconciled Madhya Pradesh hospital profiles")
+        if summary.get("finalLetterRecords") != 175 or summary.get("hrpRecords") != 69:
+            errors.append("Madhya Pradesh source document row counts do not match")
+        if summary.get("matchedAcrossDocuments") != 33 or summary.get("additionalHrpRecords") != 36:
+            errors.append("Madhya Pradesh cross-document deduplication summary does not match")
+        if any(h.get("verificationStatus") == "verified" for h in rows):
+            errors.append("Historical source entries must not be marked verified")
     if len(states) != 36:
         errors.append(f"Expected 36 States/UTs, got {len(states)}")
     if len(districts) != 785:
@@ -80,6 +92,8 @@ try:
             errors.append(f"Hospital references unknown State/UT: {row.get('name')}")
         if row.get("verificationStatus") == "verified" and not row.get("verifiedAt"):
             errors.append(f"Verified record missing verifiedAt: {row.get('name')}")
+        if summary and not row.get("sourceRecords"):
+            errors.append(f"Hospital record missing source history: {row.get('name')}")
 
     if not admin.get("districtSource", {}).get("officialUrl"):
         errors.append("LGD district source provenance is missing")
