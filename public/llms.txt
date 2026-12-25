@@ -1,31 +1,41 @@
 # AllHospital.in
 
-> Independent information directory to help people discover government and private hospitals across India's states and districts.
+> Independent India-wide directory search for hospitals and health facilities. Results are displayed on this website and filtered live by state, district and facility type.
 
-## Scope
-- Browse source-attributed hospital and facility listings.
-- Filter by state, district, ownership, facility type, speciality and verification status.
-- Read facility profiles, source URLs and update dates.
-- This is not a government service, clinical quality ranking, emergency service or medical advice provider.
-
-## Machine-readable resources
-- Hospital dataset: /data/hospitals.json
-- State and district reference: /data/india-admin.json
+## Live directory
+- Website: https://allhospital.vercel.app/
+- Live query route: /api/hospital-facilities
+- Administrative area reference: /data/india-admin.json
+- Static source-schema placeholder: /data/hospitals.json
 - OpenAPI description: /api/openapi.yaml
 - Sitemap: /sitemap.xml
+- Robots: /robots.txt
 
-## Data sources
-- National Hospital Directory: https://data.gov.in/catalog/hospital-directory-national-health-portal
+## Live source and coverage
+- Facility source: https://livingatlas.esri.in/server/rest/services/LivingAtlas/IND_Hospital_Directory/MapServer/0
+- The source currently reports 165,111 health-facility records, not hospitals alone. Types include SubCentres, PHCs, CHCs, District/Sub-District Hospitals, Medical Colleges Hospitals and other facilities.
+- The State/UT and District selectors use the Ministry of Panchayati Raj Local Government Directory master: 36 States/UTs and 785 district references.
+- Results are queried 50 at a time and filtered by state, district, facility type and facility name/address/locality/PIN.
+- The source layer's latest refresh date and redistribution licence are not stated in its service metadata. Results are labelled source-listed, not independently verified.
+
+## Source fields and known gaps
+- Available: facility name, facility type, address, locality, district, state, PIN code, landline and coordinates.
+- Not supplied: government/private ownership, speciality, email, website, owner/operator name, photos, operational status and evidence for a Verified badge.
+- Missing fields must not be inferred. A facility in the source is not automatically verified.
+- Some source state/district names may be older or spelled differently from the current LGD master.
+
+## Other official sources for future enrichment
+- National Hospital Directory catalogue: https://data.gov.in/catalog/hospital-directory-national-health-portal
 - ABDM Health Facility Registry: https://facility.abdm.gov.in/
+- Clinical Establishments state register page: https://clinicalestablishments.mohfw.gov.in/en/node/1390
 - Local Government Directory: https://data.gov.in/catalog/local-government-directory-lgd
 
-## Verification rules
-- A featured or paid listing is promotional placement, not a verified endorsement.
-- A Verified badge requires separate evidence review and a visible review date.
-- Do not infer missing contact details, photos, ownership, services or clinical quality.
-- Confirm current services and operational details with each facility before travelling.
+## Verification and paid placement
+- Featured placement is promotional, not a quality rating.
+- A Verified badge requires separate evidence review and visible review date.
+- Payment must never automatically grant a Verified badge.
 
-## Access and limitations
-- Public static information is readable without authentication.
-- This starter has no user accounts, public write API or payment endpoint.
-- Websites cannot reliably prevent native screenshots or external camera captures.
+## Limitations
+- This is an independent information directory, not a government service, hospital, emergency service or medical advice provider.
+- Confirm addresses, telephone numbers, services and current operation directly with each facility.
+- Public pages cannot prevent native screenshots or external camera captures.
