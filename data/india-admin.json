@@ -3,10 +3,10 @@
   "source": {
     "name": "Local Government Directory (LGD) - Ministry of Panchayati Raj",
     "url": "https://data.gov.in/catalog/local-government-directory-lgd",
-    "districtResource": "https://data.gov.in/resource/local-government-directory-lgd-districts",
+    "districtResource": "https://data.gov.in/resource/37231365-78ba-44d5-ac22-3deec40b9197",
     "stateResource": "https://data.gov.in/resource/local-government-directory-lgd-states",
     "updatedOn": "2026-12-23",
-    "note": "The 36 State/UT names are a reference scaffold. District records must be imported from the latest official LGD CSV."
+    "note": "The current district list below contains 785 LGD records mapped to the site's 36 State/UT labels. Refresh from the official monthly LGD release and re-run validation."
   },
   "states": [
     {
