@@ -1,53 +1,45 @@
 # AllHospital.in
 
-A standalone, India-wide hospital directory, hosted independently from Friendly Calculator.
+A standalone, India-wide hospital and health-facility directory, hosted independently from Friendly Calculator.
 
 GitHub repository: https://github.com/avnishahirwar/allhospital  
-Current standalone website: https://allhospital.vercel.app/  
+Standalone website: https://allhospital.vercel.app/  
 Future custom domain: https://allhospital.in/ (not yet purchased)  
-Hosting: Vercel Hobby project linked to this repository; no paid upgrade was activated.
+Hosting: Vercel Hobby project linked to this repository.
 
-## Current status
+## Current live directory
+- [x] Independent AllHospital site and hosting, separate from Friendly Calculator.
+- [x] Responsive directory with search and live results displayed on this website.
+- [x] 36 State/UT selectors and 785 LGD district references.
+- [x] Live source query for the India Hospital Directory layer through a same-origin Vercel rewrite.
+- [x] State, district, facility-type, facility name, address, locality and PIN filters.
+- [x] Pagination: 50 source records per page.
+- [x] Source attribution and explicit unknown-field handling.
+- [x] Sitemap, robots, Open Graph, SEO titles/descriptions, JSON-LD, llms.txt and OpenAPI.
+- [ ] Enrich government/private ownership from official state registers before enabling that filter.
+- [ ] Enrich speciality, email, website, owner/operator and photos from permitted sources.
+- [ ] Secure hospital claim/correction channel and admin.
+- [ ] Evidence-based Verified badge workflow.
+- [ ] Server-side payment confirmation and Paid Listing entitlements.
+- [ ] Purchase and connect allhospital.in.
 
-- [x] Standalone Vercel project linked to avnishahirwar/allhospital
-- [x] Separate host name: allhospital.vercel.app (not a path under friendlycalculator.in)
-- [x] Public deployment settings: password and Vercel SSO protection disabled
-- [x] 36 States/UT entries and 785 LGD district records
-- [x] Responsive directory UI, search, state/district, ownership, type, speciality and verification filters
-- [x] SEO metadata, canonical URLs, sitemap, robots.txt, JSON-LD, Open Graph, llms.txt and OpenAPI
-- [x] GitHub Actions validation and 5 automated data tests
-- [x] Legacy friendlycalculator.in/allhospital/ path redirects to the canonical standalone host when served by GitHub Pages
-- [ ] Import and quality-check official hospital records
-- [ ] Secure hospital claim channel and admin
-- [ ] Evidence-based Verified badge workflow
-- [ ] Payment system for Featured/Paid Listing (not active)
-- [ ] Purchase and connect allhospital.in
+## Source coverage — important
+The public India Hospital Directory feature layer reports **165,111 health-facility records**. This is not 165,111 hospitals. Its facility types include sub-centres, PHCs, CHCs, district/sub-district hospitals, medical college hospitals, general hospitals and other facilities.
+The layer exposes facility name, type, address, locality, state, district, PIN, landline and coordinates. It does not expose government/private ownership, speciality, email, website, owner/operator, photos or current operational status. Those fields are not guessed. Therefore ownership, speciality and verified filters remain disabled until a suitable additional source is integrated.
+The layer's latest refresh date and redistribution licence are not stated in its service metadata. Results are displayed as source-listed and not independently verified. It is queried live through a Vercel same-origin rewrite; the full dataset is not copied into this repository or loaded into a visitor's browser.
+The State/District selectors use 36 States/UTs and 785 district references from the Ministry of Panchayati Raj LGD master. Some older source district labels may not match current LGD names exactly. Confirm current details directly before travelling.
 
-Data completeness: 36 State/UTs and 785 LGD districts; hospital profiles currently imported: 0. No hospital data has been invented.
+## Live query route
+The website uses /api/hospital-facilities, a same-origin Vercel rewrite to the public Esri feature layer. It requests 50 records per page and supports ArcGIS SQL where, returnCountOnly, resultOffset, resultRecordCount, outFields and orderByFields.
 
-## Deployment
-
-Vercel reads this repository's vercel.json:
-- Build command: python3 scripts/build_site.py
-- Output directory: _site
-- The builder's default canonical host is https://allhospital.vercel.app/.
-- Set ALLHOSPITAL_SITE_URL=https://allhospital.in/ in Vercel's production build environment only after that domain is purchased and connected.
-
-The GitHub Pages workflow is retained for compatibility with the repository, but the standalone public website is served from Vercel. If GitHub Pages continues to serve the legacy friendlycalculator.in/allhospital/ path, the generated redirect sends visitors to the page's canonical standalone URL.
-
-## Import official data
-
-1. The 785-record LGD master is already committed in data/india-admin.json.
-2. Download the current hospital CSV from the National Hospital Directory OGD catalogue: https://data.gov.in/catalog/hospital-directory-national-health-portal. The geo-coded resource is listed as updated on 11 August 2026; check the resource's own licence and date before importing.
-3. Place the reviewed file at data/incoming/hospitals.csv. Do not commit raw source downloads unless their terms allow redistribution.
-4. Preview: python scripts/import_official_data.py --hospitals data/incoming/hospitals.csv --dry-run
-5. After review, run: python scripts/import_official_data.py --hospitals data/incoming/hospitals.csv ; python scripts/build_site.py ; python scripts/validate_site.py
+## Future data enrichment
+Official Clinical Establishments registers are published state-by-state. Each state's source, update date, licence, schema and duplicate status must be checked before adding records. ABDM Health Facility Registry may be used through its authorized integration/API rules. Do not scrape behind authentication or publish files with unclear reuse terms.
 
 ## Security and limitations
-
-- This public directory is informational, not a government service, medical provider, emergency dispatch service or quality endorsement.
-- The current site is static and has no user accounts, patient data, payment API or private exports.
-- Never commit API keys, payment secrets, credentials or patient records.
-- A browser cannot reliably prevent screenshots or external camera capture. Paid plans can only control access to server-protected exports, not the user's device.
-- Payment must not automatically grant a Verified badge.
+- The current public directory is read-only. No patient records, user accounts or payment credentials are stored.
+- Never commit API keys, payment secrets or personal identity documents.
+- A browser cannot reliably prevent native screenshots or external-camera captures.
+- Featured placement is promotional; it is not a medical quality rating or government endorsement.
+- Payment must never automatically grant a Verified badge.
 - Photos may only be published where reuse rights are recorded.
+- This is not a government website, healthcare provider, emergency dispatch service or medical advice service.
