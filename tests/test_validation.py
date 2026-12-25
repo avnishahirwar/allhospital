@@ -29,6 +29,12 @@ class DirectoryDataTests(unittest.TestCase):
         config=json.loads((ROOT/"vercel.json").read_text(encoding="utf-8"))
         self.assertTrue(any(r.get("source")=="/api/hospital-facilities" and "IND_Hospital_Directory" in r.get("destination","") for r in config.get("rewrites",[])))
 
+    def test_frontend_loads_source_districts_and_state_coverage(self):
+        app=(ROOT/"public/assets/js/app.js").read_text(encoding="utf-8")
+        self.assertIn("returnDistinctValues",app)
+        self.assertIn("groupByFieldsForStatistics",app)
+        self.assertIn("district_name",app)
+
     def test_hospital_dataset_is_array_and_empty_until_reviewed_import(self):
         self.assertIsInstance(self.hospitals["hospitals"], list)
         # No unreviewed or fabricated hospital rows are inserted.
