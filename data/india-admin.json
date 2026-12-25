@@ -1,16 +1,4880 @@
 {
-  "version":"2026-12-25",
-  "source":{
-    "name":"Local Government Directory (LGD) - Ministry of Panchayati Raj",
-    "url":"https://data.gov.in/catalog/local-government-directory-lgd",
-    "districtResource":"https://data.gov.in/resource/local-government-directory-lgd-districts",
-    "stateResource":"https://data.gov.in/resource/local-government-directory-lgd-states",
-    "updatedOn":"2026-12-23",
-    "note":"The 36 State/UT names are a reference scaffold. District records must be imported from the latest official LGD CSV."
+  "version": "2026-12-25",
+  "source": {
+    "name": "Local Government Directory (LGD) - Ministry of Panchayati Raj",
+    "url": "https://data.gov.in/catalog/local-government-directory-lgd",
+    "districtResource": "https://data.gov.in/resource/local-government-directory-lgd-districts",
+    "stateResource": "https://data.gov.in/resource/local-government-directory-lgd-states",
+    "updatedOn": "2026-12-23",
+    "note": "The 36 State/UT names are a reference scaffold. District records must be imported from the latest official LGD CSV."
   },
-  "states":[
-    {"name":"Andhra Pradesh","type":"state"},{"name":"Arunachal Pradesh","type":"state"},{"name":"Assam","type":"state"},{"name":"Bihar","type":"state"},{"name":"Chhattisgarh","type":"state"},{"name":"Goa","type":"state"},{"name":"Gujarat","type":"state"},{"name":"Haryana","type":"state"},{"name":"Himachal Pradesh","type":"state"},{"name":"Jharkhand","type":"state"},{"name":"Karnataka","type":"state"},{"name":"Kerala","type":"state"},{"name":"Madhya Pradesh","type":"state"},{"name":"Maharashtra","type":"state"},{"name":"Manipur","type":"state"},{"name":"Meghalaya","type":"state"},{"name":"Mizoram","type":"state"},{"name":"Nagaland","type":"state"},{"name":"Odisha","type":"state"},{"name":"Punjab","type":"state"},{"name":"Rajasthan","type":"state"},{"name":"Sikkim","type":"state"},{"name":"Tamil Nadu","type":"state"},{"name":"Telangana","type":"state"},{"name":"Tripura","type":"state"},{"name":"Uttar Pradesh","type":"state"},{"name":"Uttarakhand","type":"state"},{"name":"West Bengal","type":"state"},
-    {"name":"Andaman and Nicobar Islands","type":"union_territory"},{"name":"Chandigarh","type":"union_territory"},{"name":"Dadra and Nagar Haveli and Daman and Diu","type":"union_territory"},{"name":"Delhi","type":"union_territory"},{"name":"Jammu and Kashmir","type":"union_territory"},{"name":"Ladakh","type":"union_territory"},{"name":"Lakshadweep","type":"union_territory"},{"name":"Puducherry","type":"union_territory"}
+  "states": [
+    {
+      "name": "Andhra Pradesh",
+      "type": "state"
+    },
+    {
+      "name": "Arunachal Pradesh",
+      "type": "state"
+    },
+    {
+      "name": "Assam",
+      "type": "state"
+    },
+    {
+      "name": "Bihar",
+      "type": "state"
+    },
+    {
+      "name": "Chhattisgarh",
+      "type": "state"
+    },
+    {
+      "name": "Goa",
+      "type": "state"
+    },
+    {
+      "name": "Gujarat",
+      "type": "state"
+    },
+    {
+      "name": "Haryana",
+      "type": "state"
+    },
+    {
+      "name": "Himachal Pradesh",
+      "type": "state"
+    },
+    {
+      "name": "Jharkhand",
+      "type": "state"
+    },
+    {
+      "name": "Karnataka",
+      "type": "state"
+    },
+    {
+      "name": "Kerala",
+      "type": "state"
+    },
+    {
+      "name": "Madhya Pradesh",
+      "type": "state"
+    },
+    {
+      "name": "Maharashtra",
+      "type": "state"
+    },
+    {
+      "name": "Manipur",
+      "type": "state"
+    },
+    {
+      "name": "Meghalaya",
+      "type": "state"
+    },
+    {
+      "name": "Mizoram",
+      "type": "state"
+    },
+    {
+      "name": "Nagaland",
+      "type": "state"
+    },
+    {
+      "name": "Odisha",
+      "type": "state"
+    },
+    {
+      "name": "Punjab",
+      "type": "state"
+    },
+    {
+      "name": "Rajasthan",
+      "type": "state"
+    },
+    {
+      "name": "Sikkim",
+      "type": "state"
+    },
+    {
+      "name": "Tamil Nadu",
+      "type": "state"
+    },
+    {
+      "name": "Telangana",
+      "type": "state"
+    },
+    {
+      "name": "Tripura",
+      "type": "state"
+    },
+    {
+      "name": "Uttar Pradesh",
+      "type": "state"
+    },
+    {
+      "name": "Uttarakhand",
+      "type": "state"
+    },
+    {
+      "name": "West Bengal",
+      "type": "state"
+    },
+    {
+      "name": "Andaman and Nicobar Islands",
+      "type": "union_territory"
+    },
+    {
+      "name": "Chandigarh",
+      "type": "union_territory"
+    },
+    {
+      "name": "Dadra and Nagar Haveli and Daman and Diu",
+      "type": "union_territory"
+    },
+    {
+      "name": "Delhi",
+      "type": "union_territory"
+    },
+    {
+      "name": "Jammu and Kashmir",
+      "type": "union_territory"
+    },
+    {
+      "name": "Ladakh",
+      "type": "union_territory"
+    },
+    {
+      "name": "Lakshadweep",
+      "type": "union_territory"
+    },
+    {
+      "name": "Puducherry",
+      "type": "union_territory"
+    }
   ],
-  "districts":[]
+  "districts": [
+    {
+      "stateName": "Kerala",
+      "districtName": "Alappuzha",
+      "lgdCode": "554",
+      "stateCode": "32"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Ambedkar Nagar",
+      "lgdCode": "121",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "Amritsar",
+      "lgdCode": "27",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Arvalli",
+      "lgdCode": "672",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Arwal",
+      "lgdCode": "611",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Aurangabad",
+      "lgdCode": "189",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Bahraich",
+      "lgdCode": "125",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Balod",
+      "lgdCode": "646",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Balrampur",
+      "lgdCode": "127",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Balrampur-Ramanujganj",
+      "lgdCode": "649",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Jammu and Kashmir",
+      "districtName": "Bandipora",
+      "lgdCode": "623",
+      "stateCode": "1"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Beed",
+      "lgdCode": "470",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Bemetara",
+      "lgdCode": "650",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Bengaluru Urban",
+      "lgdCode": "525",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Bhadohi",
+      "lgdCode": "179",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Bhandara",
+      "lgdCode": "471",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Bhind",
+      "lgdCode": "395",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Bijapur",
+      "lgdCode": "636",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Botad",
+      "lgdCode": "676",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Uttarakhand",
+      "districtName": "Chamoli",
+      "lgdCode": "47",
+      "stateCode": "5"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Chandauli",
+      "lgdCode": "135",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Manipur",
+      "districtName": "Chandel",
+      "lgdCode": "253",
+      "stateCode": "14"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Chandrapur",
+      "lgdCode": "473",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Chhatarpur",
+      "lgdCode": "398",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Chhotaudepur",
+      "lgdCode": "668",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Dahod",
+      "lgdCode": "445",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "Dakshin Dinajpur",
+      "lgdCode": "310",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Damoh",
+      "lgdCode": "400",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Dangs",
+      "lgdCode": "444",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "Darjeeling",
+      "lgdCode": "309",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Davangere",
+      "lgdCode": "535",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Tripura",
+      "districtName": "Dhalai",
+      "lgdCode": "269",
+      "stateCode": "16"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Dhenkanal",
+      "lgdCode": "352",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Dindori",
+      "lgdCode": "404",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Dudu",
+      "lgdCode": "769",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Meghalaya",
+      "districtName": "East Jaintia Hills",
+      "lgdCode": "657",
+      "stateCode": "17"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Eluru",
+      "lgdCode": "748",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Erode",
+      "lgdCode": "573",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "Fazilka",
+      "lgdCode": "651",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "Ferozepur",
+      "lgdCode": "31",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Gandhinagar",
+      "lgdCode": "446",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "Garhwa",
+      "lgdCode": "328",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Gariyaband",
+      "lgdCode": "645",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Gaya",
+      "lgdCode": "196",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Tripura",
+      "districtName": "Gomati",
+      "lgdCode": "654",
+      "stateCode": "16"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "Gumla",
+      "lgdCode": "331",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Himachal Pradesh",
+      "districtName": "Hamirpur",
+      "lgdCode": "17",
+      "stateCode": "2"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Hanumakonda",
+      "lgdCode": "686",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Harda",
+      "lgdCode": "408",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Uttarakhand",
+      "districtName": "Haridwar",
+      "lgdCode": "50",
+      "stateCode": "5"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Hassan",
+      "lgdCode": "539",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Jagatsinghapur",
+      "lgdCode": "355",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Jaipur",
+      "lgdCode": "102",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Jalore",
+      "lgdCode": "104",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "Jalpaiguri",
+      "lgdCode": "314",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Jayashankar Bhupalapally",
+      "lgdCode": "687",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Jhalawar",
+      "lgdCode": "105",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Jhansi",
+      "lgdCode": "153",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Jharsuguda",
+      "lgdCode": "357",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Kabeerdham",
+      "lgdCode": "382",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "Kalimpong",
+      "lgdCode": "702",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Kanpur Dehat",
+      "lgdCode": "156",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Karauli",
+      "lgdCode": "108",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Karimnagar",
+      "lgdCode": "508",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Katihar",
+      "lgdCode": "201",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Kendrapara",
+      "lgdCode": "360",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Khargone (West Nimar)",
+      "lgdCode": "414",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Kheda",
+      "lgdCode": "450",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Kheri",
+      "lgdCode": "159",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Tripura",
+      "districtName": "Khowai",
+      "lgdCode": "652",
+      "stateCode": "16"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "Khunti",
+      "lgdCode": "606",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Jammu and Kashmir",
+      "districtName": "Kishtwar",
+      "lgdCode": "620",
+      "stateCode": "1"
+    },
+    {
+      "stateName": "Mizoram",
+      "districtName": "Kolasib",
+      "lgdCode": "263",
+      "stateCode": "15"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "Kolkata",
+      "lgdCode": "315",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "Kerala",
+      "districtName": "Kollam",
+      "lgdCode": "559",
+      "stateCode": "32"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Kota",
+      "lgdCode": "109",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Kushinagar",
+      "lgdCode": "160",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Lakshadweep",
+      "districtName": "Lakshadweep District",
+      "lgdCode": "553",
+      "stateCode": "31"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Lalitpur",
+      "lgdCode": "161",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "Latehar",
+      "lgdCode": "335",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "Lohit",
+      "lgdCode": "234",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Nagaland",
+      "districtName": "Longleng",
+      "lgdCode": "615",
+      "stateCode": "13"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Madhubani",
+      "lgdCode": "206",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Madurai",
+      "lgdCode": "578",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Haryana",
+      "districtName": "Mahendragarh",
+      "lgdCode": "69",
+      "stateCode": "6"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Mahisagar",
+      "lgdCode": "669",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Maihar",
+      "lgdCode": "784",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Mainpuri",
+      "lgdCode": "166",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Majuli",
+      "lgdCode": "706",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Kerala",
+      "districtName": "Malappuram",
+      "lgdCode": "562",
+      "stateCode": "32"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "Malda",
+      "lgdCode": "316",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Malkangiri",
+      "lgdCode": "364",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Mancherial",
+      "lgdCode": "684",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Mau",
+      "lgdCode": "168",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Nagaland",
+      "districtName": "Mon",
+      "lgdCode": "247",
+      "stateCode": "13"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Mulugu",
+      "lgdCode": "720",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Munger",
+      "lgdCode": "207",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Mysuru",
+      "lgdCode": "545",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Nagapattinam",
+      "lgdCode": "579",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Nagpur",
+      "lgdCode": "484",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Uttarakhand",
+      "districtName": "Nainital",
+      "lgdCode": "51",
+      "stateCode": "5"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Narmadapuram",
+      "lgdCode": "409",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Nashik",
+      "lgdCode": "487",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Navsari",
+      "lgdCode": "453",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Manipur",
+      "districtName": "Noney",
+      "lgdCode": "714",
+      "stateCode": "14"
+    },
+    {
+      "stateName": "Delhi",
+      "districtName": "North East",
+      "lgdCode": "81",
+      "stateCode": "7"
+    },
+    {
+      "stateName": "Tripura",
+      "districtName": "North Tripura",
+      "lgdCode": "270",
+      "stateCode": "16"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Ntr",
+      "lgdCode": "749",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Kerala",
+      "districtName": "Palakkad",
+      "lgdCode": "563",
+      "stateCode": "32"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "Palamu",
+      "lgdCode": "338",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Palghar",
+      "lgdCode": "665",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Haryana",
+      "districtName": "Panchkula",
+      "lgdCode": "70",
+      "stateCode": "6"
+    },
+    {
+      "stateName": "Haryana",
+      "districtName": "Panipat",
+      "lgdCode": "71",
+      "stateCode": "6"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Parvathipuram Manyam",
+      "lgdCode": "743",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "Pathankot",
+      "lgdCode": "662",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "Uttarakhand",
+      "districtName": "Pithoragarh",
+      "lgdCode": "53",
+      "stateCode": "5"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Purbi Champaran",
+      "lgdCode": "213",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Puri",
+      "lgdCode": "369",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Raisen",
+      "lgdCode": "421",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Ranga Reddy",
+      "lgdCode": "518",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Jammu and Kashmir",
+      "districtName": "Reasi",
+      "lgdCode": "627",
+      "stateCode": "1"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Sagar",
+      "lgdCode": "425",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Samastipur",
+      "lgdCode": "217",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "Sangrur",
+      "lgdCode": "43",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "S.A.S Nagar",
+      "lgdCode": "608",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "Shahid Bhagat Singh Nagar",
+      "lgdCode": "40",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Siddharthnagar",
+      "lgdCode": "182",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Sikar",
+      "lgdCode": "114",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Sindhudurg",
+      "lgdCode": "495",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Sirohi",
+      "lgdCode": "115",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Haryana",
+      "districtName": "Sirsa",
+      "lgdCode": "74",
+      "stateCode": "6"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Sivaganga",
+      "lgdCode": "585",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Sonbhadra",
+      "lgdCode": "184",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Sonepur",
+      "lgdCode": "372",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "South 24 Parganas",
+      "lgdCode": "304",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "Goa",
+      "districtName": "South Goa",
+      "lgdCode": "552",
+      "stateCode": "30"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Suryapet",
+      "lgdCode": "696",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Manipur",
+      "districtName": "Tengnoupal",
+      "lgdCode": "716",
+      "stateCode": "14"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Theni",
+      "lgdCode": "588",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Thiruvarur",
+      "lgdCode": "590",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Tikamgarh",
+      "lgdCode": "434",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Tripura",
+      "districtName": "Unakoti",
+      "lgdCode": "655",
+      "stateCode": "16"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "Upper Subansiri",
+      "lgdCode": "241",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Varanasi",
+      "lgdCode": "187",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Virudhunagar",
+      "lgdCode": "597",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Wardha",
+      "lgdCode": "498",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Meghalaya",
+      "districtName": "West Khasi Hills",
+      "lgdCode": "279",
+      "stateCode": "17"
+    },
+    {
+      "stateName": "Tripura",
+      "districtName": "West Tripura",
+      "lgdCode": "272",
+      "stateCode": "16"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Y.S.R.",
+      "lgdCode": "504",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Agar-Malwa",
+      "lgdCode": "667",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Agra",
+      "lgdCode": "118",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Ajmer",
+      "lgdCode": "86",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "Alipurduar",
+      "lgdCode": "664",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "Uttarakhand",
+      "districtName": "Almora",
+      "lgdCode": "45",
+      "stateCode": "5"
+    },
+    {
+      "stateName": "Haryana",
+      "districtName": "Ambala",
+      "lgdCode": "58",
+      "stateCode": "6"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Amravati",
+      "lgdCode": "468",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Amreli",
+      "lgdCode": "439",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Jammu and Kashmir",
+      "districtName": "Anantnag",
+      "lgdCode": "1",
+      "stateCode": "1"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Annamayya",
+      "lgdCode": "753",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Baksa",
+      "lgdCode": "616",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Baleshwar",
+      "lgdCode": "346",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Ballia",
+      "lgdCode": "126",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Balodabazar-Bhatapara",
+      "lgdCode": "644",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Banda",
+      "lgdCode": "128",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Banka",
+      "lgdCode": "190",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "Bankura",
+      "lgdCode": "305",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "Jammu and Kashmir",
+      "districtName": "Baramulla",
+      "lgdCode": "3",
+      "stateCode": "1"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Bareilly",
+      "lgdCode": "130",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Barwani",
+      "lgdCode": "393",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "Bathinda",
+      "lgdCode": "28",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Begusarai",
+      "lgdCode": "191",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Belagavi",
+      "lgdCode": "527",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Bhagalpur",
+      "lgdCode": "192",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Bilaspur",
+      "lgdCode": "375",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Manipur",
+      "districtName": "Bishnupur",
+      "lgdCode": "252",
+      "stateCode": "14"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Biswanath",
+      "lgdCode": "705",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Budaun",
+      "lgdCode": "133",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Bulandshahr",
+      "lgdCode": "134",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Bundi",
+      "lgdCode": "94",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Cachar",
+      "lgdCode": "282",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Chamarajanagara",
+      "lgdCode": "531",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Uttarakhand",
+      "districtName": "Champawat",
+      "lgdCode": "48",
+      "stateCode": "5"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Charaideo",
+      "lgdCode": "708",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Chennai",
+      "lgdCode": "568",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Chirang",
+      "lgdCode": "612",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Coimbatore",
+      "lgdCode": "569",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Datia",
+      "lgdCode": "401",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "Dhanbad",
+      "lgdCode": "325",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Dharmapuri",
+      "lgdCode": "571",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Dharwad",
+      "lgdCode": "536",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Dholpur",
+      "lgdCode": "98",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Dibrugarh",
+      "lgdCode": "286",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Durg",
+      "lgdCode": "378",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Meghalaya",
+      "districtName": "East Garo Hills",
+      "lgdCode": "273",
+      "stateCode": "17"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "Faridkot",
+      "lgdCode": "29",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "Fatehgarh Sahib",
+      "lgdCode": "30",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Ganjam",
+      "lgdCode": "354",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Gautam Buddha Nagar",
+      "lgdCode": "144",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Ghazipur",
+      "lgdCode": "146",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "Godda",
+      "lgdCode": "330",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Haryana",
+      "districtName": "Gurugram",
+      "lgdCode": "62",
+      "stateCode": "6"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Hapur",
+      "lgdCode": "661",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Hathras",
+      "lgdCode": "163",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Haveri",
+      "lgdCode": "540",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Haryana",
+      "districtName": "Hisar",
+      "lgdCode": "63",
+      "stateCode": "6"
+    },
+    {
+      "stateName": "Mizoram",
+      "districtName": "Hnahthial",
+      "lgdCode": "726",
+      "stateCode": "15"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Hyderabad",
+      "lgdCode": "507",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Jalaun",
+      "lgdCode": "151",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Jalna",
+      "lgdCode": "479",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Jamnagar",
+      "lgdCode": "447",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Jashpur",
+      "lgdCode": "380",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Jhabua",
+      "lgdCode": "412",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Haryana",
+      "districtName": "Jind",
+      "lgdCode": "65",
+      "stateCode": "6"
+    },
+    {
+      "stateName": "Manipur",
+      "districtName": "Jiribam",
+      "lgdCode": "713",
+      "stateCode": "14"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Jodhpur",
+      "lgdCode": "107",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Jodhpur (Gramin)",
+      "lgdCode": "778",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Jorhat",
+      "lgdCode": "290",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Kachchh",
+      "lgdCode": "449",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Kakinada",
+      "lgdCode": "746",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Kalahandi",
+      "lgdCode": "358",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Kallakurichi",
+      "lgdCode": "729",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Kamareddy",
+      "lgdCode": "685",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Kamrup Metro",
+      "lgdCode": "618",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Kerala",
+      "districtName": "Kannur",
+      "lgdCode": "557",
+      "stateCode": "32"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Kanpur Nagar",
+      "lgdCode": "157",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "Kapurthala",
+      "lgdCode": "35",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "Ladakh",
+      "districtName": "Kargil",
+      "lgdCode": "6",
+      "stateCode": "37"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Karur",
+      "lgdCode": "576",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Jammu and Kashmir",
+      "districtName": "Kathua",
+      "lgdCode": "7",
+      "stateCode": "1"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Khairthal-Tijara",
+      "lgdCode": "770",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Khandwa (East Nimar)",
+      "lgdCode": "405",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Kolar",
+      "lgdCode": "542",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Kumuram Bheem Asifabad",
+      "lgdCode": "699",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Mizoram",
+      "districtName": "Lawngtlai",
+      "lgdCode": "264",
+      "stateCode": "15"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "Lohardaga",
+      "lgdCode": "336",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "Lower Dibang Valley",
+      "lgdCode": "235",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "Lower Siang",
+      "lgdCode": "719",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Mahoba",
+      "lgdCode": "165",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Mandla",
+      "lgdCode": "415",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Mayiladuthurai",
+      "lgdCode": "735",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Medak",
+      "lgdCode": "513",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Mirzapur",
+      "lgdCode": "170",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Nagaland",
+      "districtName": "Mokokchung",
+      "lgdCode": "246",
+      "stateCode": "13"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Moradabad",
+      "lgdCode": "171",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Morbi",
+      "lgdCode": "673",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Mumbai",
+      "lgdCode": "482",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Mumbai Suburban",
+      "lgdCode": "483",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Nagarkurnool",
+      "lgdCode": "694",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Nalanda",
+      "lgdCode": "209",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Nalgonda",
+      "lgdCode": "514",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Nawada",
+      "lgdCode": "210",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Delhi",
+      "districtName": "North",
+      "lgdCode": "80",
+      "stateCode": "7"
+    },
+    {
+      "stateName": "Delhi",
+      "districtName": "North West",
+      "lgdCode": "82",
+      "stateCode": "7"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "Papum Pare",
+      "lgdCode": "237",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Kerala",
+      "districtName": "Pathanamthitta",
+      "lgdCode": "564",
+      "stateCode": "32"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Porbandar",
+      "lgdCode": "456",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Prayagraj",
+      "lgdCode": "120",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Rae Bareli",
+      "lgdCode": "175",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Raichur",
+      "lgdCode": "546",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Rajanna Sircilla",
+      "lgdCode": "683",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Jammu and Kashmir",
+      "districtName": "Ramban",
+      "lgdCode": "621",
+      "stateCode": "1"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Ratlam",
+      "lgdCode": "423",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Haryana",
+      "districtName": "Rewari",
+      "lgdCode": "72",
+      "stateCode": "6"
+    },
+    {
+      "stateName": "Meghalaya",
+      "districtName": "Ri Bhoi",
+      "lgdCode": "276",
+      "stateCode": "17"
+    },
+    {
+      "stateName": "Haryana",
+      "districtName": "Rohtak",
+      "lgdCode": "73",
+      "stateCode": "6"
+    },
+    {
+      "stateName": "Jammu and Kashmir",
+      "districtName": "Samba",
+      "lgdCode": "624",
+      "stateCode": "1"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Sambalpur",
+      "lgdCode": "371",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Sangli",
+      "lgdCode": "493",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Sehore",
+      "lgdCode": "427",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Manipur",
+      "districtName": "Senapati",
+      "lgdCode": "257",
+      "stateCode": "14"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Shahpura",
+      "lgdCode": "780",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Sheikhpura",
+      "lgdCode": "219",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "Siang",
+      "lgdCode": "679",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Siddipet",
+      "lgdCode": "692",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Himachal Pradesh",
+      "districtName": "Sirmaur",
+      "lgdCode": "24",
+      "stateCode": "2"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Sivasagar",
+      "lgdCode": "300",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Sonitpur",
+      "lgdCode": "301",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Tripura",
+      "districtName": "South Tripura",
+      "lgdCode": "271",
+      "stateCode": "16"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Sultanpur",
+      "lgdCode": "185",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Sundargarh",
+      "lgdCode": "373",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Surat",
+      "lgdCode": "459",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Surendranagar",
+      "lgdCode": "460",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Thoothukkudi",
+      "lgdCode": "594",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Kerala",
+      "districtName": "Thrissur",
+      "lgdCode": "566",
+      "stateCode": "32"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Tirupati",
+      "lgdCode": "752",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Nagaland",
+      "districtName": "Tuensang",
+      "lgdCode": "249",
+      "stateCode": "13"
+    },
+    {
+      "stateName": "Uttarakhand",
+      "districtName": "Udam Singh Nagar",
+      "lgdCode": "56",
+      "stateCode": "5"
+    },
+    {
+      "stateName": "Jammu and Kashmir",
+      "districtName": "Udhampur",
+      "lgdCode": "14",
+      "stateCode": "1"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Ujjain",
+      "lgdCode": "435",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Unnao",
+      "lgdCode": "186",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "Uttar Dinajpur",
+      "lgdCode": "311",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Vellore",
+      "lgdCode": "595",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Wanaparthy",
+      "lgdCode": "693",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "West Godavari",
+      "lgdCode": "523",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "West Kameng",
+      "lgdCode": "242",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Haryana",
+      "districtName": "Yamunanagar",
+      "lgdCode": "76",
+      "stateCode": "6"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Yavatmal",
+      "lgdCode": "500",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Ahmednagar",
+      "lgdCode": "466",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Alluri Sitharama Raju",
+      "lgdCode": "745",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Amroha",
+      "lgdCode": "154",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Anakapalli",
+      "lgdCode": "744",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "Anjaw",
+      "lgdCode": "628",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Anupgarh",
+      "lgdCode": "776",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Auraiya",
+      "lgdCode": "122",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Ayodhya",
+      "lgdCode": "140",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Bajali",
+      "lgdCode": "739",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Balangir",
+      "lgdCode": "345",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Bara Banki",
+      "lgdCode": "129",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Bhadradri Kothagudem",
+      "lgdCode": "690",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Bharatpur",
+      "lgdCode": "91",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Bhojpur",
+      "lgdCode": "193",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Bikaner",
+      "lgdCode": "93",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "Birbhum",
+      "lgdCode": "307",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "Haryana",
+      "districtName": "Charki Dadri",
+      "lgdCode": "701",
+      "stateCode": "6"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Chikkaballapura",
+      "lgdCode": "630",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Chittoor",
+      "lgdCode": "503",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Dakshin Bastar Dantewada",
+      "lgdCode": "376",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Darrang",
+      "lgdCode": "283",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Uttarakhand",
+      "districtName": "Dehradun",
+      "lgdCode": "49",
+      "stateCode": "5"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Deogarh",
+      "lgdCode": "351",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Dhemaji",
+      "lgdCode": "284",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Dhubri",
+      "lgdCode": "285",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "Dibang Valley",
+      "lgdCode": "230",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Didwana-Kuchaman",
+      "lgdCode": "768",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Nagaland",
+      "districtName": "Dimapur",
+      "lgdCode": "244",
+      "stateCode": "13"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Dindigul",
+      "lgdCode": "572",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Dadra and Nagar Haveli and Daman and Diu",
+      "districtName": "Diu",
+      "lgdCode": "464",
+      "stateCode": "38"
+    },
+    {
+      "stateName": "Jammu and Kashmir",
+      "districtName": "Doda",
+      "lgdCode": "4",
+      "stateCode": "1"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Dungarpur",
+      "lgdCode": "99",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "East Siang",
+      "lgdCode": "232",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Kerala",
+      "districtName": "Ernakulam",
+      "lgdCode": "555",
+      "stateCode": "32"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Etah",
+      "lgdCode": "138",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Farrukhabad",
+      "lgdCode": "141",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Haryana",
+      "districtName": "Fatehabad",
+      "lgdCode": "61",
+      "stateCode": "6"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Fatehpur",
+      "lgdCode": "142",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Gadag",
+      "lgdCode": "537",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Gangapurcity",
+      "lgdCode": "771",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Sikkim",
+      "districtName": "Gangtok",
+      "lgdCode": "225",
+      "stateCode": "11"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Ghaziabad",
+      "lgdCode": "145",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Gonda",
+      "lgdCode": "147",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Gopalganj",
+      "lgdCode": "197",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "Gurdaspur",
+      "lgdCode": "32",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Gwalior",
+      "lgdCode": "407",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Hailakandi",
+      "lgdCode": "289",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Hanumangarh",
+      "lgdCode": "101",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Hardoi",
+      "lgdCode": "150",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "Hazaribagh",
+      "lgdCode": "332",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Hingoli",
+      "lgdCode": "477",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Jagitial",
+      "lgdCode": "681",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Jajapur",
+      "lgdCode": "356",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "Jamtara",
+      "lgdCode": "333",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Jamui",
+      "lgdCode": "198",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Janjgir-Champa",
+      "lgdCode": "379",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Jehanabad",
+      "lgdCode": "199",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "Jhargram",
+      "lgdCode": "703",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Kaimur (Bhabua)",
+      "lgdCode": "200",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Kancheepuram",
+      "lgdCode": "574",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Kandhamal",
+      "lgdCode": "359",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Himachal Pradesh",
+      "districtName": "Kangra",
+      "lgdCode": "18",
+      "stateCode": "2"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Kannauj",
+      "lgdCode": "155",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Haryana",
+      "districtName": "Karnal",
+      "lgdCode": "67",
+      "stateCode": "6"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Kasganj",
+      "lgdCode": "633",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Katni",
+      "lgdCode": "413",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Khagaria",
+      "lgdCode": "202",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Himachal Pradesh",
+      "districtName": "Kinnaur",
+      "lgdCode": "19",
+      "stateCode": "2"
+    },
+    {
+      "stateName": "Nagaland",
+      "districtName": "Kiphire",
+      "lgdCode": "614",
+      "stateCode": "13"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Kishanganj",
+      "lgdCode": "203",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "Koderma",
+      "lgdCode": "334",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Koppal",
+      "lgdCode": "543",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Kotputli-Behror",
+      "lgdCode": "782",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Kerala",
+      "districtName": "Kottayam",
+      "lgdCode": "560",
+      "stateCode": "32"
+    },
+    {
+      "stateName": "Kerala",
+      "districtName": "Kozhikode",
+      "lgdCode": "561",
+      "stateCode": "32"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Krishna",
+      "lgdCode": "510",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Jammu and Kashmir",
+      "districtName": "Kulgam",
+      "lgdCode": "622",
+      "stateCode": "1"
+    },
+    {
+      "stateName": "Jammu and Kashmir",
+      "districtName": "Kupwara",
+      "lgdCode": "8",
+      "stateCode": "1"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Kurnool",
+      "lgdCode": "511",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Lakhisarai",
+      "lgdCode": "204",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Latur",
+      "lgdCode": "481",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Mizoram",
+      "districtName": "Lunglei",
+      "lgdCode": "265",
+      "stateCode": "15"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Mahabubabad",
+      "lgdCode": "688",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Mahesana",
+      "lgdCode": "451",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Mahrajganj",
+      "lgdCode": "164",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Mizoram",
+      "districtName": "Mamit",
+      "lgdCode": "266",
+      "stateCode": "15"
+    },
+    {
+      "stateName": "Himachal Pradesh",
+      "districtName": "Mandi",
+      "lgdCode": "22",
+      "stateCode": "2"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Manendragarh-Chirmiri-Bharatpur(M C B)",
+      "lgdCode": "760",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Mayurbhanj",
+      "lgdCode": "365",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Medchal Malkajgiri",
+      "lgdCode": "700",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Morena",
+      "lgdCode": "417",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "Murshidabad",
+      "lgdCode": "319",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Nabarangpur",
+      "lgdCode": "366",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "Nadia",
+      "lgdCode": "320",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Nanded",
+      "lgdCode": "485",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Nandurbar",
+      "lgdCode": "486",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Narayanpet",
+      "lgdCode": "721",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Narsimhapur",
+      "lgdCode": "418",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Neemuch",
+      "lgdCode": "419",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Andaman and Nicobar Islands",
+      "districtName": "Nicobars",
+      "lgdCode": "603",
+      "stateCode": "35"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Nirmal",
+      "lgdCode": "680",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Niwari",
+      "lgdCode": "722",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Nizamabad",
+      "lgdCode": "516",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Nagaland",
+      "districtName": "Noklak",
+      "lgdCode": "736",
+      "stateCode": "13"
+    },
+    {
+      "stateName": "Goa",
+      "districtName": "North Goa",
+      "lgdCode": "551",
+      "stateCode": "30"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "Pakke Kessang",
+      "lgdCode": "723",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "Pakur",
+      "lgdCode": "337",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Pandhurna",
+      "lgdCode": "785",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Parbhani",
+      "lgdCode": "489",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "Paschim Bardhaman",
+      "lgdCode": "704",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "Paschim Medinipur",
+      "lgdCode": "318",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "Patiala",
+      "lgdCode": "41",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Patna",
+      "lgdCode": "212",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Peddapalli",
+      "lgdCode": "682",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Jammu and Kashmir",
+      "districtName": "Poonch",
+      "lgdCode": "10",
+      "stateCode": "1"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Pratapgarh",
+      "lgdCode": "174",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Puducherry",
+      "districtName": "Puducherry",
+      "lgdCode": "600",
+      "stateCode": "34"
+    },
+    {
+      "stateName": "Jammu and Kashmir",
+      "districtName": "Pulwama",
+      "lgdCode": "11",
+      "stateCode": "1"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Pune",
+      "lgdCode": "490",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Raigad",
+      "lgdCode": "491",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Raigarh",
+      "lgdCode": "386",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Raipur",
+      "lgdCode": "387",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Rajgarh",
+      "lgdCode": "422",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Jammu and Kashmir",
+      "districtName": "Rajouri",
+      "lgdCode": "12",
+      "stateCode": "1"
+    },
+    {
+      "stateName": "Uttarakhand",
+      "districtName": "Rudra Prayag",
+      "lgdCode": "54",
+      "stateCode": "5"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Sabar Kantha",
+      "lgdCode": "458",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Saharanpur",
+      "lgdCode": "177",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Mizoram",
+      "districtName": "Saitual",
+      "lgdCode": "727",
+      "stateCode": "15"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Salem",
+      "lgdCode": "584",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Salumbar",
+      "lgdCode": "777",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Sambhal",
+      "lgdCode": "659",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Sangareddy",
+      "lgdCode": "691",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Saran",
+      "lgdCode": "218",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Sarangarh-Bilaigarh",
+      "lgdCode": "763",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Satna",
+      "lgdCode": "426",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Delhi",
+      "districtName": "Shahdara",
+      "lgdCode": "671",
+      "stateCode": "7"
+    },
+    {
+      "stateName": "Nagaland",
+      "districtName": "Shamator",
+      "lgdCode": "765",
+      "stateCode": "13"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Shamli",
+      "lgdCode": "660",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Himachal Pradesh",
+      "districtName": "Shimla",
+      "lgdCode": "23",
+      "stateCode": "2"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Shivamogga",
+      "lgdCode": "547",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "Shi Yomi",
+      "lgdCode": "725",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Mizoram",
+      "districtName": "Siaha",
+      "lgdCode": "267",
+      "stateCode": "15"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Sitamarhi",
+      "lgdCode": "221",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Haryana",
+      "districtName": "Sonipat",
+      "lgdCode": "75",
+      "stateCode": "6"
+    },
+    {
+      "stateName": "Andaman and Nicobar Islands",
+      "districtName": "South Andamans",
+      "lgdCode": "602",
+      "stateCode": "35"
+    },
+    {
+      "stateName": "Meghalaya",
+      "districtName": "South Garo Hills",
+      "lgdCode": "277",
+      "stateCode": "17"
+    },
+    {
+      "stateName": "Meghalaya",
+      "districtName": "South West Khasi Hills",
+      "lgdCode": "658",
+      "stateCode": "17"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "Sri Muktsar Sahib",
+      "lgdCode": "39",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "Jammu and Kashmir",
+      "districtName": "Srinagar",
+      "lgdCode": "13",
+      "stateCode": "1"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Sri Potti Sriramulu Nellore",
+      "lgdCode": "515",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Sri Sathya Sai",
+      "lgdCode": "754",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Tapi",
+      "lgdCode": "641",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Thiruvallur",
+      "lgdCode": "589",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Manipur",
+      "districtName": "Thoubal",
+      "lgdCode": "259",
+      "stateCode": "14"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Tirunelveli",
+      "lgdCode": "592",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Nagaland",
+      "districtName": "Tseminyu",
+      "lgdCode": "757",
+      "stateCode": "13"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Tumakuru",
+      "lgdCode": "548",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Umaria",
+      "lgdCode": "436",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Vadodara",
+      "lgdCode": "461",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Vaishali",
+      "lgdCode": "224",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Valsad",
+      "lgdCode": "462",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Viluppuram",
+      "lgdCode": "596",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Visakhapatnam",
+      "lgdCode": "520",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Vizianagaram",
+      "lgdCode": "521",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Delhi",
+      "districtName": "West",
+      "lgdCode": "85",
+      "stateCode": "7"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Anand",
+      "lgdCode": "440",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Ananthapuramu",
+      "lgdCode": "502",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Anugul",
+      "lgdCode": "344",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Anuppur",
+      "lgdCode": "390",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Araria",
+      "lgdCode": "188",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Ariyalur",
+      "lgdCode": "610",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Ashoknagar",
+      "lgdCode": "391",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Baghpat",
+      "lgdCode": "124",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Balaghat",
+      "lgdCode": "392",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Balotra",
+      "lgdCode": "775",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Banas Kantha",
+      "lgdCode": "441",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Banswara",
+      "lgdCode": "88",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Baran",
+      "lgdCode": "89",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Bargarh",
+      "lgdCode": "347",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Basti",
+      "lgdCode": "131",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Beawar",
+      "lgdCode": "774",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Bengaluru Rural",
+      "lgdCode": "526",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Bharuch",
+      "lgdCode": "442",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Bhopal",
+      "lgdCode": "396",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Boudh",
+      "lgdCode": "349",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Buldhana",
+      "lgdCode": "472",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Burhanpur",
+      "lgdCode": "397",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "Changlang",
+      "lgdCode": "229",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "Chatra",
+      "lgdCode": "323",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Chikkamagaluru",
+      "lgdCode": "532",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Chitradurga",
+      "lgdCode": "533",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Chittorgarh",
+      "lgdCode": "95",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Nagaland",
+      "districtName": "Chumoukedima",
+      "lgdCode": "758",
+      "stateCode": "13"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Churu",
+      "lgdCode": "96",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "Cooch Behar",
+      "lgdCode": "308",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "Dadra and Nagar Haveli and Daman and Diu",
+      "districtName": "Dadra And Nagar Haveli",
+      "lgdCode": "465",
+      "stateCode": "38"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "Deoghar",
+      "lgdCode": "324",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Devbhumi Dwarka",
+      "lgdCode": "674",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Dhamtari",
+      "lgdCode": "377",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Dima Hasao",
+      "lgdCode": "299",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "Dumka",
+      "lgdCode": "326",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Delhi",
+      "districtName": "East",
+      "lgdCode": "78",
+      "stateCode": "7"
+    },
+    {
+      "stateName": "Meghalaya",
+      "districtName": "Eastern West Khasi Hills",
+      "lgdCode": "740",
+      "stateCode": "17"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "East Godavari",
+      "lgdCode": "505",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Meghalaya",
+      "districtName": "East Khasi Hills",
+      "lgdCode": "274",
+      "stateCode": "17"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "East Singhbum",
+      "lgdCode": "327",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Gadchiroli",
+      "lgdCode": "475",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Gajapati",
+      "lgdCode": "353",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Jammu and Kashmir",
+      "districtName": "Ganderbal",
+      "lgdCode": "626",
+      "stateCode": "1"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Gaurela-Pendra-Marwahi",
+      "lgdCode": "734",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "Giridih",
+      "lgdCode": "329",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Gir Somnath",
+      "lgdCode": "675",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Goalpara",
+      "lgdCode": "287",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Gondia",
+      "lgdCode": "476",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Guntur",
+      "lgdCode": "506",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Hojai",
+      "lgdCode": "709",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "Hooghly",
+      "lgdCode": "312",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "Hoshiarpur",
+      "lgdCode": "33",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "Howrah",
+      "lgdCode": "313",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "Manipur",
+      "districtName": "Imphal West",
+      "lgdCode": "256",
+      "stateCode": "14"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Jabalpur",
+      "lgdCode": "411",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "Jalandhar",
+      "lgdCode": "34",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Jalgaon",
+      "lgdCode": "478",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Jammu and Kashmir",
+      "districtName": "Jammu",
+      "lgdCode": "5",
+      "stateCode": "1"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Jhunjhunu",
+      "lgdCode": "106",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Jogulamba Gadwal",
+      "lgdCode": "695",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Manipur",
+      "districtName": "Kakching",
+      "lgdCode": "711",
+      "stateCode": "14"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Kalaburagi",
+      "lgdCode": "538",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Manipur",
+      "districtName": "Kamjong",
+      "lgdCode": "717",
+      "stateCode": "14"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Kamrup",
+      "lgdCode": "291",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Manipur",
+      "districtName": "Kangpokpi",
+      "lgdCode": "712",
+      "stateCode": "14"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Karbi Anglong",
+      "lgdCode": "292",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Kerala",
+      "districtName": "Kasaragod",
+      "lgdCode": "558",
+      "stateCode": "32"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Khammam",
+      "lgdCode": "509",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Mizoram",
+      "districtName": "Khawzawl",
+      "lgdCode": "728",
+      "stateCode": "15"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Khordha",
+      "lgdCode": "362",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Kodagu",
+      "lgdCode": "541",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Koraput",
+      "lgdCode": "363",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Korba",
+      "lgdCode": "383",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Korea",
+      "lgdCode": "384",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "Kra Daadi",
+      "lgdCode": "677",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Krishnagiri",
+      "lgdCode": "577",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Haryana",
+      "districtName": "Kurukshetra",
+      "lgdCode": "68",
+      "stateCode": "6"
+    },
+    {
+      "stateName": "Himachal Pradesh",
+      "districtName": "Lahaul And Spiti",
+      "lgdCode": "21",
+      "stateCode": "2"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Lakhimpur",
+      "lgdCode": "295",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "Leparada",
+      "lgdCode": "724",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "Longding",
+      "lgdCode": "666",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "Lower Subansiri",
+      "lgdCode": "236",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "Ludhiana",
+      "lgdCode": "36",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Mahabubnagar",
+      "lgdCode": "512",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Mahasamund",
+      "lgdCode": "385",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Puducherry",
+      "districtName": "Mahe",
+      "lgdCode": "599",
+      "stateCode": "34"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Mandsaur",
+      "lgdCode": "416",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Mandya",
+      "lgdCode": "544",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "MAUGANJ",
+      "lgdCode": "766",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Mohla-Manpur-Ambagarh Chouki",
+      "lgdCode": "761",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Nagaon",
+      "lgdCode": "297",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Nalbari",
+      "lgdCode": "298",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Namakkal",
+      "lgdCode": "580",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "Namsai",
+      "lgdCode": "678",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Nandyal",
+      "lgdCode": "755",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Neem Ka Thana",
+      "lgdCode": "773",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Delhi",
+      "districtName": "New Delhi",
+      "lgdCode": "79",
+      "stateCode": "7"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Nuapada",
+      "lgdCode": "368",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Panch Mahals",
+      "lgdCode": "454",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Pashchim Champaran",
+      "lgdCode": "211",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Patan",
+      "lgdCode": "455",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Perambalur",
+      "lgdCode": "581",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Nagaland",
+      "districtName": "Peren",
+      "lgdCode": "613",
+      "stateCode": "13"
+    },
+    {
+      "stateName": "Nagaland",
+      "districtName": "Phek",
+      "lgdCode": "248",
+      "stateCode": "13"
+    },
+    {
+      "stateName": "Manipur",
+      "districtName": "Pherzawl",
+      "lgdCode": "715",
+      "stateCode": "14"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Prakasam",
+      "lgdCode": "517",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Pratapgarh",
+      "lgdCode": "629",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Pudukkottai",
+      "lgdCode": "582",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "Purba Medinipur",
+      "lgdCode": "317",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Purnia",
+      "lgdCode": "214",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "Purulia",
+      "lgdCode": "321",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Rajnandgaon",
+      "lgdCode": "388",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Rajsamand",
+      "lgdCode": "112",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Ramanathapuram",
+      "lgdCode": "583",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "Ranchi",
+      "lgdCode": "339",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Ratnagiri",
+      "lgdCode": "492",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Rayagada",
+      "lgdCode": "370",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Saharsa",
+      "lgdCode": "216",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "Sahebganj",
+      "lgdCode": "340",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Sakti",
+      "lgdCode": "762",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Sant Kabir Nagar",
+      "lgdCode": "178",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "Saraikela Kharsawan",
+      "lgdCode": "341",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Sawai Madhopur",
+      "lgdCode": "113",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Tripura",
+      "districtName": "Sepahijala",
+      "lgdCode": "653",
+      "stateCode": "16"
+    },
+    {
+      "stateName": "Mizoram",
+      "districtName": "Serchhip",
+      "lgdCode": "268",
+      "stateCode": "15"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Shahdol",
+      "lgdCode": "429",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Sheohar",
+      "lgdCode": "220",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Shrawasti",
+      "lgdCode": "181",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "Simdega",
+      "lgdCode": "342",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Siwan",
+      "lgdCode": "222",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Himachal Pradesh",
+      "districtName": "Solan",
+      "lgdCode": "25",
+      "stateCode": "2"
+    },
+    {
+      "stateName": "Delhi",
+      "districtName": "South East",
+      "lgdCode": "670",
+      "stateCode": "7"
+    },
+    {
+      "stateName": "Delhi",
+      "districtName": "South West",
+      "lgdCode": "84",
+      "stateCode": "7"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Surajpur",
+      "lgdCode": "648",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Surguja",
+      "lgdCode": "389",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Manipur",
+      "districtName": "Tamenglong",
+      "lgdCode": "258",
+      "stateCode": "14"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "Tarn Taran",
+      "lgdCode": "609",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "Tawang",
+      "lgdCode": "238",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Tenkasi",
+      "lgdCode": "733",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Thanjavur",
+      "lgdCode": "586",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "The Nilgiris",
+      "lgdCode": "587",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Tinsukia",
+      "lgdCode": "302",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "Tirap",
+      "lgdCode": "239",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Tirupathur",
+      "lgdCode": "732",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Tonk",
+      "lgdCode": "116",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Udupi",
+      "lgdCode": "549",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Manipur",
+      "districtName": "Ukhrul",
+      "lgdCode": "260",
+      "stateCode": "14"
+    },
+    {
+      "stateName": "Himachal Pradesh",
+      "districtName": "Una",
+      "lgdCode": "26",
+      "stateCode": "2"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Uttar Bastar Kanker",
+      "lgdCode": "381",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Vidisha",
+      "lgdCode": "437",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Vijayanagar",
+      "lgdCode": "738",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Vijayapura",
+      "lgdCode": "530",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Vikarabad",
+      "lgdCode": "698",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Washim",
+      "lgdCode": "499",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "West Karbi Anglong",
+      "lgdCode": "710",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Nagaland",
+      "districtName": "Wokha",
+      "lgdCode": "250",
+      "stateCode": "13"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Adilabad",
+      "lgdCode": "501",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Ahmedabad",
+      "lgdCode": "438",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Mizoram",
+      "districtName": "Aizawl",
+      "lgdCode": "261",
+      "stateCode": "15"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Akola",
+      "lgdCode": "467",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Aligarh",
+      "lgdCode": "119",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Alirajpur",
+      "lgdCode": "639",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Alwar",
+      "lgdCode": "87",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Amethi",
+      "lgdCode": "640",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Azamgarh",
+      "lgdCode": "123",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Bagalkote",
+      "lgdCode": "524",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Uttarakhand",
+      "districtName": "Bageshwar",
+      "lgdCode": "46",
+      "stateCode": "5"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Ballari",
+      "lgdCode": "528",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Bapatla",
+      "lgdCode": "750",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Barmer",
+      "lgdCode": "90",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "Barnala",
+      "lgdCode": "605",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Barpeta",
+      "lgdCode": "280",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Bastar",
+      "lgdCode": "374",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Betul",
+      "lgdCode": "394",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Bhadrak",
+      "lgdCode": "348",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Bhavnagar",
+      "lgdCode": "443",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Bhilwara",
+      "lgdCode": "92",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Haryana",
+      "districtName": "Bhiwani",
+      "lgdCode": "59",
+      "stateCode": "6"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Bidar",
+      "lgdCode": "529",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Bijnor",
+      "lgdCode": "132",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Himachal Pradesh",
+      "districtName": "Bilaspur",
+      "lgdCode": "15",
+      "stateCode": "2"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "Bokaro",
+      "lgdCode": "322",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Bongaigaon",
+      "lgdCode": "281",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Jammu and Kashmir",
+      "districtName": "Budgam",
+      "lgdCode": "2",
+      "stateCode": "1"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Buxar",
+      "lgdCode": "194",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Delhi",
+      "districtName": "Central",
+      "lgdCode": "77",
+      "stateCode": "7"
+    },
+    {
+      "stateName": "Himachal Pradesh",
+      "districtName": "Chamba",
+      "lgdCode": "16",
+      "stateCode": "2"
+    },
+    {
+      "stateName": "Mizoram",
+      "districtName": "Champhai",
+      "lgdCode": "262",
+      "stateCode": "15"
+    },
+    {
+      "stateName": "Chandigarh",
+      "districtName": "Chandigarh",
+      "lgdCode": "44",
+      "stateCode": "4"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Chengalpattu",
+      "lgdCode": "730",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Chhatrapati Sambhajinagar",
+      "lgdCode": "469",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Chhindwara",
+      "lgdCode": "399",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Chitrakoot",
+      "lgdCode": "136",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Manipur",
+      "districtName": "Churachandpur",
+      "lgdCode": "254",
+      "stateCode": "14"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Cuddalore",
+      "lgdCode": "570",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Cuttack",
+      "lgdCode": "350",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Dakshina Kannada",
+      "lgdCode": "534",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Dadra and Nagar Haveli and Daman and Diu",
+      "districtName": "Daman",
+      "lgdCode": "463",
+      "stateCode": "38"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Darbhanga",
+      "lgdCode": "195",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Dausa",
+      "lgdCode": "97",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Deeg",
+      "lgdCode": "767",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Deoria",
+      "lgdCode": "137",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Dewas",
+      "lgdCode": "402",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Dhar",
+      "lgdCode": "403",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Dharashiv",
+      "lgdCode": "488",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Dhule",
+      "lgdCode": "474",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Dr. B.R. Ambedkar Konaseema",
+      "lgdCode": "747",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "East Kameng",
+      "lgdCode": "231",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Etawah",
+      "lgdCode": "139",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Haryana",
+      "districtName": "Faridabad",
+      "lgdCode": "60",
+      "stateCode": "6"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Firozabad",
+      "lgdCode": "143",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Ganganagar",
+      "lgdCode": "100",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Golaghat",
+      "lgdCode": "288",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Gorakhpur",
+      "lgdCode": "148",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Guna",
+      "lgdCode": "406",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Sikkim",
+      "districtName": "Gyalshing",
+      "lgdCode": "228",
+      "stateCode": "11"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Hamirpur",
+      "lgdCode": "149",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Kerala",
+      "districtName": "Idukki",
+      "lgdCode": "556",
+      "stateCode": "32"
+    },
+    {
+      "stateName": "Manipur",
+      "districtName": "Imphal East",
+      "lgdCode": "255",
+      "stateCode": "14"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Indore",
+      "lgdCode": "410",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Jaipur (Gramin)",
+      "lgdCode": "783",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Jaisalmer",
+      "lgdCode": "103",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Jangoan",
+      "lgdCode": "689",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Jaunpur",
+      "lgdCode": "152",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Haryana",
+      "districtName": "Jhajjar",
+      "lgdCode": "64",
+      "stateCode": "6"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Junagadh",
+      "lgdCode": "448",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Haryana",
+      "districtName": "Kaithal",
+      "lgdCode": "66",
+      "stateCode": "6"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "Kamle",
+      "lgdCode": "718",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Kanniyakumari",
+      "lgdCode": "575",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Puducherry",
+      "districtName": "Karaikal",
+      "lgdCode": "598",
+      "stateCode": "34"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Karimganj",
+      "lgdCode": "293",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Kaushambi",
+      "lgdCode": "158",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Kekri",
+      "lgdCode": "781",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Kendujhar",
+      "lgdCode": "361",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Khairagarh-Chhuikhadan-Gandai",
+      "lgdCode": "759",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Nagaland",
+      "districtName": "Kohima",
+      "lgdCode": "245",
+      "stateCode": "13"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Kokrajhar",
+      "lgdCode": "294",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Kolhapur",
+      "lgdCode": "480",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Kondagaon",
+      "lgdCode": "643",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Himachal Pradesh",
+      "districtName": "Kullu",
+      "lgdCode": "20",
+      "stateCode": "2"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "Kurung Kumey",
+      "lgdCode": "233",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Ladakh",
+      "districtName": "Leh Ladakh",
+      "lgdCode": "9",
+      "stateCode": "37"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Lucknow",
+      "lgdCode": "162",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Madhepura",
+      "lgdCode": "205",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "Malerkotla",
+      "lgdCode": "737",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "Sikkim",
+      "districtName": "Mangan",
+      "lgdCode": "226",
+      "stateCode": "11"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "Mansa",
+      "lgdCode": "37",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Marigaon",
+      "lgdCode": "296",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Mathura",
+      "lgdCode": "167",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Meerut",
+      "lgdCode": "169",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "Moga",
+      "lgdCode": "38",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Mungeli",
+      "lgdCode": "647",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Muzaffarnagar",
+      "lgdCode": "172",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Muzaffarpur",
+      "lgdCode": "208",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Nagaur",
+      "lgdCode": "110",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Sikkim",
+      "districtName": "Namchi",
+      "lgdCode": "227",
+      "stateCode": "11"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Narayanpur",
+      "lgdCode": "637",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Narmada",
+      "lgdCode": "452",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Odisha",
+      "districtName": "Nayagarh",
+      "lgdCode": "367",
+      "stateCode": "21"
+    },
+    {
+      "stateName": "Nagaland",
+      "districtName": "Niuland",
+      "lgdCode": "764",
+      "stateCode": "13"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "North 24 Parganas",
+      "lgdCode": "303",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "Andaman and Nicobar Islands",
+      "districtName": "North And Middle Andaman",
+      "lgdCode": "632",
+      "stateCode": "35"
+    },
+    {
+      "stateName": "Meghalaya",
+      "districtName": "North Garo Hills",
+      "lgdCode": "656",
+      "stateCode": "17"
+    },
+    {
+      "stateName": "Haryana",
+      "districtName": "Nuh",
+      "lgdCode": "604",
+      "stateCode": "6"
+    },
+    {
+      "stateName": "Sikkim",
+      "districtName": "Pakyong",
+      "lgdCode": "741",
+      "stateCode": "11"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Pali",
+      "lgdCode": "111",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Palnadu",
+      "lgdCode": "751",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Haryana",
+      "districtName": "Palwal",
+      "lgdCode": "619",
+      "stateCode": "6"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Panna",
+      "lgdCode": "420",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Uttarakhand",
+      "districtName": "Pauri Garhwal",
+      "lgdCode": "52",
+      "stateCode": "5"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Phalodi",
+      "lgdCode": "772",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Pilibhit",
+      "lgdCode": "173",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "West Bengal",
+      "districtName": "Purba Bardhaman",
+      "lgdCode": "306",
+      "stateCode": "19"
+    },
+    {
+      "stateName": "Gujarat",
+      "districtName": "Rajkot",
+      "lgdCode": "457",
+      "stateCode": "24"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Ramanagara",
+      "lgdCode": "631",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "Ramgarh",
+      "lgdCode": "607",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Rampur",
+      "lgdCode": "176",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Ranipet",
+      "lgdCode": "731",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Rewa",
+      "lgdCode": "424",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Rohtas",
+      "lgdCode": "215",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Punjab",
+      "districtName": "Rupnagar",
+      "lgdCode": "42",
+      "stateCode": "3"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Sanchore",
+      "lgdCode": "779",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Satara",
+      "lgdCode": "494",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Seoni",
+      "lgdCode": "428",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Shahjahanpur",
+      "lgdCode": "180",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Shajapur",
+      "lgdCode": "430",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Sheopur",
+      "lgdCode": "431",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Shivpuri",
+      "lgdCode": "432",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Jammu and Kashmir",
+      "districtName": "Shopian",
+      "lgdCode": "625",
+      "stateCode": "1"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Sidhi",
+      "lgdCode": "433",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Madhya Pradesh",
+      "districtName": "Singrauli",
+      "lgdCode": "638",
+      "stateCode": "23"
+    },
+    {
+      "stateName": "Uttar Pradesh",
+      "districtName": "Sitapur",
+      "lgdCode": "183",
+      "stateCode": "9"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Solapur",
+      "lgdCode": "496",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Sikkim",
+      "districtName": "Soreng",
+      "lgdCode": "742",
+      "stateCode": "11"
+    },
+    {
+      "stateName": "Delhi",
+      "districtName": "South",
+      "lgdCode": "83",
+      "stateCode": "7"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "South Salmara Mancachar",
+      "lgdCode": "707",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Meghalaya",
+      "districtName": "South West Garo Hills",
+      "lgdCode": "663",
+      "stateCode": "17"
+    },
+    {
+      "stateName": "Andhra Pradesh",
+      "districtName": "Srikakulam",
+      "lgdCode": "519",
+      "stateCode": "28"
+    },
+    {
+      "stateName": "Chhattisgarh",
+      "districtName": "Sukma",
+      "lgdCode": "642",
+      "stateCode": "22"
+    },
+    {
+      "stateName": "Bihar",
+      "districtName": "Supaul",
+      "lgdCode": "223",
+      "stateCode": "10"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Tamulpur",
+      "lgdCode": "756",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Uttarakhand",
+      "districtName": "Tehri Garhwal",
+      "lgdCode": "55",
+      "stateCode": "5"
+    },
+    {
+      "stateName": "Maharashtra",
+      "districtName": "Thane",
+      "lgdCode": "497",
+      "stateCode": "27"
+    },
+    {
+      "stateName": "Kerala",
+      "districtName": "Thiruvananthapuram",
+      "lgdCode": "565",
+      "stateCode": "32"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Tiruchirappalli",
+      "lgdCode": "591",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Tiruppur",
+      "lgdCode": "634",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Tamil Nadu",
+      "districtName": "Tiruvannamalai",
+      "lgdCode": "593",
+      "stateCode": "33"
+    },
+    {
+      "stateName": "Rajasthan",
+      "districtName": "Udaipur",
+      "lgdCode": "117",
+      "stateCode": "8"
+    },
+    {
+      "stateName": "Assam",
+      "districtName": "Udalguri",
+      "lgdCode": "617",
+      "stateCode": "18"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "Upper Siang",
+      "lgdCode": "240",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Uttara Kannada",
+      "lgdCode": "550",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Uttarakhand",
+      "districtName": "Uttar Kashi",
+      "lgdCode": "57",
+      "stateCode": "5"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Warangal",
+      "lgdCode": "522",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Kerala",
+      "districtName": "Wayanad",
+      "lgdCode": "567",
+      "stateCode": "32"
+    },
+    {
+      "stateName": "Meghalaya",
+      "districtName": "West Garo Hills",
+      "lgdCode": "278",
+      "stateCode": "17"
+    },
+    {
+      "stateName": "Meghalaya",
+      "districtName": "West Jaintia Hills",
+      "lgdCode": "275",
+      "stateCode": "17"
+    },
+    {
+      "stateName": "Arunachal Pradesh",
+      "districtName": "West Siang",
+      "lgdCode": "243",
+      "stateCode": "12"
+    },
+    {
+      "stateName": "Jharkhand",
+      "districtName": "West Singhbhum",
+      "lgdCode": "343",
+      "stateCode": "20"
+    },
+    {
+      "stateName": "Telangana",
+      "districtName": "Yadadri Bhuvanagiri",
+      "lgdCode": "697",
+      "stateCode": "36"
+    },
+    {
+      "stateName": "Karnataka",
+      "districtName": "Yadgir",
+      "lgdCode": "635",
+      "stateCode": "29"
+    },
+    {
+      "stateName": "Puducherry",
+      "districtName": "Yanam",
+      "lgdCode": "601",
+      "stateCode": "34"
+    },
+    {
+      "stateName": "Nagaland",
+      "districtName": "Zunheboto",
+      "lgdCode": "251",
+      "stateCode": "13"
+    }
+  ],
+  "districtSource": {
+    "name": "Local Government Directory (LGD) - Districts",
+    "publisher": "Ministry of Panchayati Raj, Government of India (via Open Government Data Platform)",
+    "officialUrl": "https://data.gov.in/resource/37231365-78ba-44d5-ac22-3deec40b9197",
+    "accessMirror": "https://indiasets.org/datasets/ds_ogd_local_government_directory_lgd_distr_37231365/",
+    "retrievedAt": "2026-12-25",
+    "rowCount": 785,
+    "reportedOfficialRows": 785,
+    "licence": "Government Open Data License - India (GODL-India)",
+    "note": "Source values retained as published; district names mapped to the website's 36 State/UT labels. Review state-code mapping after each monthly source refresh."
+  }
 }
