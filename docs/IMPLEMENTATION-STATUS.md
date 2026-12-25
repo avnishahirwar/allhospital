@@ -2,36 +2,44 @@
 
 ## Standalone hosting
 - GitHub repository: https://github.com/avnishahirwar/allhospital
-- Separate Vercel project: allhospital in the user's Vercel Hobby team.
-- Standalone public URL: https://allhospital.vercel.app/
-- Initial Vercel deployment created from GitHub main, commit 91e0ac3e9bd6b3678fbcfff1b05501b629ab6603.
-- Deployment status: READY. Deployment ID: dpl_DL3YxFr5Ktt864a5LVfAxmYYk6m8.
-- Password protection disabled; Vercel SSO deployment protection disabled so the public directory can be visited without team login.
-- This Vercel project is independent from the existing Friendly Calculator Vercel project.
-- GitHub Pages inherited the account's Friendly Calculator custom hostname and therefore generated friendlycalculator.in/allhospital/. The generated legacy path now redirects to the canonical standalone URL.
-- Vercel config is committed with python3 scripts/build_site.py and output directory _site so the full district data, pages, robots.txt and sitemap are built instead of deploying only the raw source folder.
-- The Vercel custom domain allhospital.in is not yet purchased/connected. After purchase, set ALLHOSPITAL_SITE_URL=https://allhospital.in/ for production builds and attach the custom domain.
+- Independent Vercel project: allhospital, separate from Friendly Calculator.
+- Public website: https://allhospital.vercel.app/
+- Hosting plan: Vercel Hobby; no paid upgrade was activated.
+- Vercel builds _site with python3 scripts/build_site.py.
+- /api/hospital-facilities is a same-origin Vercel rewrite to the public India Hospital Directory feature layer.
+- GitHub Pages remains enabled; Vercel is the canonical standalone host.
+- Custom domain allhospital.in is not yet purchased or connected.
 
-## Directory implementation
-- Responsive directory UI and keyboard-accessible search shortcut.
-- 36 State/UT entries.
-- 785 district records from the Ministry of Panchayati Raj LGD dataset, including state/district names and LGD codes.
-- Search, ownership, facility type, speciality and verification filters.
-- Featured placement and Verified status kept separate.
-- Unique metadata/canonical URL generation, Open Graph, sitemap, robots, JSON-LD, OpenAPI and llms.txt.
-- Hospital profile and state/district SEO pages generate only from actual source-backed records.
+## Directory UI and filters
+- 36 States/UTs and 785 LGD district reference records.
+- Live search on facility name, address, locality and PIN code.
+- State, district and facility-type filters execute against the source.
+- Results are paginated 50 at a time.
+- Ownership, speciality and verification controls are disabled because the current source does not expose those fields.
+- Cards show available facility type, name, address, locality, district, state, PIN, landline and map link where coordinates exist.
+- Every result is labelled source-listed, not independently verified.
 
-## Current data coverage
-- States/UTs: 36.
-- LGD districts: 785.
-- Hospital profiles: 0 imported.
-- National Hospital Directory geo-coded resource is listed by OGD as updated 11 August 2026; its actual file still needs download, terms review, normalization and deduplication.
-- Do not invent any hospital name, phone, email, website, owner/operator, photo, speciality, service or operational status.
+## National source layer
+- Source endpoint: https://livingatlas.esri.in/server/rest/services/LivingAtlas/IND_Hospital_Directory/MapServer/0
+- Public query service reported 165,111 rows in a count query run 26 December 2026.
+- This is a combined health-facility count, not a hospital-only count.
+- Type counts returned by source: SubCentres 131,975; Primary Health Centres 21,565; Community Health Centers 4,462; Sub-District Hospitals 846; District Hospitals 588; remainder are other listed facility types.
+- Example state/district test: Madhya Pradesh → Bhopal returned 108 records.
+- Example facility-type count: District Hospital returned 588 records.
+- Available fields: facility name, type, address, locality, state, district, PIN, landline, latitude, longitude, taluka and block.
+- Missing: Government/private ownership, speciality, email, website, owner/operator, photos, operational status and independent verification.
+- Source service metadata does not state a latest refresh date or redistribution licence. The directory queries the public layer live and does not bulk-copy all records into this repository.
+- Source district labels may differ from current LGD references; some States/UTs may have incomplete source coverage.
 
-## Outstanding work
-- Import and quality-check the official hospital dataset.
-- Add secure hospital claim/correction channel and protected admin.
-- Implement server-side payment validation and Paid Listing entitlements only after secure backend selection.
+## Remaining data work
+- Integrate official state Clinical Establishments registers after checking each source's update date, licence, schema, and duplicates.
+- Add government/private ownership only when a source explicitly identifies management/ownership.
+- Add specialities, email, website, owner/operator and photos only from reliable, permitted sources.
+- ABDM HFR integration must follow authorized API and access requirements.
+
+## Product features still pending
+- Secure facility claim/correction channel and authenticated admin.
+- Paid Listing checkout, verified payment webhooks and entitlements.
 - Evidence review and expiry/recheck workflow for Verified badges.
-- Add an approved support contact.
-- Purchase and connect allhospital.in when the user chooses.
+- Approved support contact.
+- Purchase and connect allhospital.in.
