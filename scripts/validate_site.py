@@ -47,8 +47,17 @@ try:
     if summary:
         if len(rows) != summary.get("uniqueHospitalProfiles"):
             errors.append("Hospital import summary profile count does not match generated JSON")
-        if summary.get("uniqueHospitalProfiles") != 211:
-            errors.append("Expected 211 reconciled Madhya Pradesh hospital profiles")
+        if summary.get("baseUniqueHospitalProfiles") != 211:
+            errors.append("Expected 211 base Madhya Pradesh profiles before the advisory supplement")
+        if summary.get("advisoryDocumentRecords") != 220:
+            errors.append("Expected all 220 advisory source rows to be reconciled")
+        if summary.get("advisoryAlreadyEmpanelledRows") != 146 or summary.get("advisoryTemporaryEmpanelmentRows") != 74:
+            errors.append("MP advisory section row counts do not match the 2020 PDF")
+        reconciled = (summary.get("advisoryMatchedByHospitalId", 0)
+                      + summary.get("advisoryMatchedByExactNameDistrict", 0)
+                      + summary.get("advisoryAddedProfiles", 0))
+        if reconciled != 220:
+            errors.append("MP advisory matched and added profile counts do not account for all 220 source rows")
         if summary.get("finalLetterRecords") != 175 or summary.get("hrpRecords") != 69:
             errors.append("Madhya Pradesh source document row counts do not match")
         if summary.get("matchedAcrossDocuments") != 33 or summary.get("additionalHrpRecords") != 36:
