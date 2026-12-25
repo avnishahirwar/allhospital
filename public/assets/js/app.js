@@ -15,30 +15,73 @@
   const stateAliases={
     'Telangana':['Telangana','Telengana'],
     'Dadra and Nagar Haveli and Daman and Diu':['Dadra & Nagar Haveli','Daman & Diu'],
-    'Jammu and Kashmir':['Jammu and Kashmir','Jammu & Kashmir']
+    'Jammu and Kashmir':['Jammu and Kashmir','Jammu & Kashmir'],
+    'Sikkim':['Sikkim','Sikkim '],
+    'Andaman and Nicobar Islands':['Andaman and Nicobar Islands','Andaman & Nicobar Islands']
   };
   let admin={states:[],districts:[]};
-  let offset=0,total=0,currentRequest=0,debounce=null;
+  let offset=0,total=0,currentRequest=0,districtRequest=0,debounce=null;
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const sql=value=>String(value??'').replace(/'/g,"''").trim();
-  const quoted=value=>"'"+sql(value)+"'";
+  const quoted=value=>"'"+String(value??'').replace(/'/g,"''")+"'"; 
+  function stateWhere(){
+    const aliases=stateAliases[ui.state.value]||[ui.state.value];
+    return 'state_name IN ('+aliases.map(quoted).join(',')+')';
+  }
   function fillStates(){
     for(const state of admin.states||[]){const o=document.createElement('option');o.value=state.name;o.textContent=state.name;ui.state.appendChild(o);}
   }
-  function fillDistricts(){
-    const state=ui.state.value;
+  function resetDistricts(message){
     ui.district.replaceChildren();
-    const first=document.createElement('option');first.value='';first.textContent=state?'All districts':'Select a state first';ui.district.appendChild(first);
-    const rows=(admin.districts||[]).filter(d=>!state||d.stateName===state).sort((a,b)=>a.districtName.localeCompare(b.districtName));
-    for(const d of rows){const o=document.createElement('option');o.value=d.districtName;o.textContent=d.districtName;ui.district.appendChild(o);}
-    ui.district.disabled=!state||rows.length===0;
+    const first=document.createElement('option');
+    first.value='';
+    first.textContent=message||(ui.state.value?'Loading districts…':'Select a state first');
+    ui.district.appendChild(first);
+    ui.district.disabled=true;
+  }
+  async function fillDistricts(){
+    const state=ui.state.value;
+    const requestId=++districtRequest;
+    resetDistricts(state?'Loading source districts…':'Select a state first');
+    if(!state)return;
+    try{
+      const data=await sourceRequest({
+        where:stateWhere(),
+        outFields:'district_name',
+        returnDistinctValues:'true',
+        returnGeometry:'false',
+        orderByFields:'district_name ASC',
+        resultOffset:'0',
+        resultRecordCount:'1000',
+        f:'json'
+      });
+      if(requestId!==districtRequest||state!==ui.state.value)return;
+      const unique=new Map();
+      for(const feature of data.features||[]){
+        const raw=String(feature.attributes?.district_name??'');
+        const display=raw.trim();
+        if(display&&!unique.has(display.toLocaleLowerCase('en-IN')))unique.set(display.toLocaleLowerCase('en-IN'),raw);
+      }
+      ui.district.replaceChildren();
+      const first=document.createElement('option');
+      first.value='';
+      first.textContent=unique.size?'All source districts':'No districts available in current source';
+      ui.district.appendChild(first);
+      for(const raw of [...unique.values()].sort((a,b)=>a.trim().localeCompare(b.trim()))){
+        const option=document.createElement('option');
+        option.value=raw;
+        option.textContent=raw.trim();
+        ui.district.appendChild(option);
+      }
+      ui.district.disabled=unique.size===0;
+    }catch(error){
+      if(requestId!==districtRequest)return;
+      resetDistricts('District list unavailable');
+    }
   }
   function buildWhere(){
     const terms=['1=1'];
-    if(ui.state.value){
-      const aliases=stateAliases[ui.state.value]||[ui.state.value];
-      terms.push('state_name IN ('+aliases.map(quoted).join(',')+')');
-    }
+    if(ui.state.value)terms.push(stateWhere());
     if(ui.district.value)terms.push('district_name = '+quoted(ui.district.value));
     if(ui.facility.value)terms.push('facility_type = '+quoted(ui.facility.value));
     const q=sql(ui.search.value).slice(0,90).replace(/[%_]/g,'');
@@ -108,7 +151,7 @@
       const r=await fetch('data/india-admin.json');
       if(!r.ok)throw new Error('District reference could not be loaded');
       admin=await r.json();
-      fillStates();fillDistricts();
+      fillStates();resetDistricts();
       if(ui.districts)ui.districts.textContent=(admin.districts||[]).length.toLocaleString('en-IN')+' LGD Districts';
       await loadResults(true);
     }catch(error){
@@ -116,13 +159,13 @@
       ui.results.innerHTML='<div class="empty-card"><h3>Directory filters are temporarily unavailable</h3><p>'+esc(error.message)+'</p></div>';
     }
     ui.search.addEventListener('input',debounceSearch);
-    ui.state.addEventListener('change',()=>{fillDistricts();loadResults(true);});
+    ui.state.addEventListener('change',async()=>{ui.district.value='';await fillDistricts();loadResults(true);});
     ui.district.addEventListener('change',()=>loadResults(true));
     ui.facility.addEventListener('change',()=>loadResults(true));
     ui.sort.addEventListener('change',()=>loadResults(true));
     ui.prev.addEventListener('click',()=>{if(offset>=PAGE_SIZE){offset-=PAGE_SIZE;loadResults(false);window.scrollTo({top:ui.results.getBoundingClientRect().top+window.scrollY-100,behavior:'smooth'});}});
     ui.next.addEventListener('click',()=>{if(offset+PAGE_SIZE<total){offset+=PAGE_SIZE;loadResults(false);window.scrollTo({top:ui.results.getBoundingClientRect().top+window.scrollY-100,behavior:'smooth'});}});
-    ui.reset.addEventListener('click',()=>{ui.search.value='';ui.state.value='';ui.district.value='';ui.facility.value='';ui.sort.value='name';fillDistricts();loadResults(true);ui.search.focus();});
+    ui.reset.addEventListener('click',()=>{ui.search.value='';ui.state.value='';ui.district.value='';ui.facility.value='';ui.sort.value='name';resetDistricts();loadResults(true);ui.search.focus();});
     ui.lang.addEventListener('click',()=>{
       const hindi=document.documentElement.lang!=='hi';
       document.documentElement.lang=hindi?'hi':'en';ui.lang.textContent=hindi?'English':'हिन्दी';
