@@ -53,3 +53,13 @@
 
 ## Structured backend readiness
 - A separate Cloudflare D1 database named allhospital-directory stores source registry and schemas for hospitals, claims, listing orders, verification reviews and audit events. The database is currently empty of hospital profiles and is not yet wired to production APIs.
+
+
+## Madhya Pradesh document-based records
+- Separate local directory supplement: 211 unique Madhya Pradesh hospital profiles from two source documents (175 Ayushman Bharat MP Final Letter 2020 rows; 69 HRP Speciality list rows).
+- 33 HRP rows were matched to 2020 entries after reviewing hospital name and district; 36 additional HRP records remain separately listed.
+- Browse: https://allhospital.vercel.app/madhya-pradesh/empanelled-hospitals/
+- Structured records: /data/hospitals.json
+- 2020 source PDF: https://ayushmanbharat.mp.gov.in/uploads/media/Final_letter_2020.pdf
+- The HRP list is a user-supplied PDF. Its 2025-08-20 file metadata date is not a confirmed effective date.
+- Every entry is unverified. Current empanelment, operation, contact details and present bed capacity have not been independently checked. Bed strength is labelled as a value in the 2020 source only.
