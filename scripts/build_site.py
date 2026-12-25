@@ -88,6 +88,7 @@ def hospital_card(h):
         contact.append(f'<a href="tel:{esc(re.sub(r"[^+0-9]", "", str(h["phone"])))}">Call hospital</a>')
     if h.get("website") and str(h["website"]).startswith(("https://", "http://")):
         contact.append(f'<a href="{esc(h["website"])}" target="_blank" rel="noopener noreferrer">Official website</a>')
+    contact_html = '<div class="hospital-links">' + " · ".join(contact) + "</div>" if contact else ""
     return (
         '<article class="hospital-card"><div class="hospital-card-top"><div>'
         f'<div class="hospital-type">{esc(h.get("facilityType") or "Hospital")}</div>'
@@ -95,7 +96,7 @@ def hospital_card(h):
         f'<div class="badges">{"".join(badges)}</div></div>'
         f'<p class="hospital-address">{esc(address or "Address not available in source record")}</p>'
         f'<div class="hospital-meta">{esc(h.get("ownership"))}{" · " + esc(specs) if specs else ""}</div>'
-        f'{"<div class=\\"hospital-links\\">" + " · ".join(contact) + "</div>" if contact else ""}'
+        + contact_html +
         f'<p class="listing-source">Source: {esc(h.get("sourceName"))} · {esc(h.get("sourceUpdatedAt") or "Update date not available")}</p>'
         '</article>'
     )
