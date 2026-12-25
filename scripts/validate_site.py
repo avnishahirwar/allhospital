@@ -80,7 +80,7 @@ try:
 
     seen_hospitals = set()
     for row in rows:
-        for field in ("name", "state", "district", "sourceName", "sourceUrl", "verificationStatus"):
+        for field in ("name", "state", "district", "sourceName", "verificationStatus"):
             if not row.get(field):
                 errors.append(f"Hospital record missing {field}: {row.get('name', '(unnamed)')}")
         key = tuple(str(row.get(k, "")).strip().casefold()
@@ -94,6 +94,10 @@ try:
             errors.append(f"Verified record missing verifiedAt: {row.get('name')}")
         if summary and not row.get("sourceRecords"):
             errors.append(f"Hospital record missing source history: {row.get('name')}")
+        if summary and any(not sr.get("sourceName") or not sr.get("sourceDocument") or not sr.get("sourceDocumentDate") for sr in row.get("sourceRecords", [])):
+            errors.append(f"Hospital record has incomplete source-document provenance: {row.get('name')}")
+        if summary and not row.get("sourceUrl") and not all(sr.get("sourceDocument") for sr in row.get("sourceRecords", [])):
+            errors.append(f"Hospital record has no source URL or document provenance: {row.get('name')}")
 
     if not admin.get("districtSource", {}).get("officialUrl"):
         errors.append("LGD district source provenance is missing")
