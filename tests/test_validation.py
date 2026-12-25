@@ -1,17 +1,35 @@
-import json, unittest
+import json
+import unittest
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1]
-class DirectoryTests(unittest.TestCase):
-    def test_state_master_has_36_entries(self):
-        data=json.loads((ROOT/'data/india-admin.json').read_text(encoding='utf-8'))
-        self.assertEqual(len(data['states']),36)
-    def test_hospital_data_is_explicit_array(self):
-        data=json.loads((ROOT/'data/hospitals.json').read_text(encoding='utf-8'))
-        self.assertEqual(data['hospitals'],[])
-        self.assertTrue(data['sources'])
-    def test_data_provenance_is_required_by_schema(self):
-        data=json.loads((ROOT/'data/hospitals.json').read_text(encoding='utf-8'))
-        for row in data['hospitals']:
-            self.assertTrue(row.get('sourceName'))
-            self.assertTrue(row.get('sourceUrl'))
-if __name__=='__main__': unittest.main()
+
+ROOT = Path(__file__).resolve().parents[1]
+
+class DirectoryDataTests(unittest.TestCase):
+    def setUp(self):
+        self.admin = json.loads((ROOT / "data/india-admin.json").read_text(encoding="utf-8"))
+        self.hospitals = json.loads((ROOT / "data/hospitals.json").read_text(encoding="utf-8"))
+
+    def test_all_states_and_union_territories_exist(self):
+        self.assertEqual(len(self.admin["states"]), 36)
+
+    def test_lgd_district_master_has_785_records(self):
+        districts = self.admin["districts"]
+        self.assertEqual(len(districts), 785)
+        self.assertEqual(self.admin["districtSource"]["rowCount"], 785)
+
+    def test_every_district_maps_to_known_state(self):
+        states = {s["name"] for s in self.admin["states"]}
+        self.assertTrue(all(d["stateName"] in states for d in self.admin["districts"]))
+
+    def test_district_lgd_codes_are_unique_within_state(self):
+        keys = [(d["stateCode"], d["lgdCode"]) for d in self.admin["districts"]]
+        self.assertEqual(len(keys), len(set(keys)))
+
+    def test_hospital_dataset_is_array_and_empty_until_reviewed_import(self):
+        self.assertIsInstance(self.hospitals["hospitals"], list)
+        # No unreviewed or fabricated hospital rows are inserted.
+        self.assertEqual(self.hospitals["hospitals"], [])
+        self.assertTrue(self.hospitals["sources"])
+
+if __name__ == "__main__":
+    unittest.main()
