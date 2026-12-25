@@ -2,6 +2,8 @@
 """Build AllHospital.in as a static, source-attributed GitHub Pages directory."""
 import html
 import json
+import base64
+import gzip
 import os
 import re
 import shutil
@@ -131,6 +133,8 @@ def hospital_detail(h):
             photo = f'<figure><img src="{esc(photo_url)}" alt="{esc(name)}" loading="lazy" width="900"><figcaption>Image source and reuse rights: {esc(h.get("photoRights"))}</figcaption></figure>'
     details = [
         ("Facility type", h.get("facilityType")),
+        ("Hospital ID", h.get("hospitalId")),
+        ("Bed strength as listed in source", h.get("bedStrength")),
         ("Ownership", h.get("ownership")),
         ("Address", address),
         ("PIN code", h.get("pinCode")),
@@ -163,6 +167,19 @@ def hospital_detail(h):
         badge += ' <span class="tag tag-featured">FEATURED LISTING</span>'
     source_url = h.get("sourceUrl") or ""
     source_link = f'<a href="{esc(source_url)}" rel="nofollow noopener noreferrer">{esc(h.get("sourceName") or "Source")}</a>' if str(source_url).startswith(("https://", "http://")) else esc(h.get("sourceName"))
+    history_rows = []
+    for source_record in h.get("sourceRecords", []):
+        record_label = esc(source_record.get("sourceName") or "Source")
+        document = esc(source_record.get("sourceDocument") or "")
+        source_date = esc(source_record.get("sourceDocumentDate") or "Date not supplied")
+        date_meaning = esc(source_record.get("sourceDateMeaning") or "")
+        record_no = source_record.get("sourceRecordNumber")
+        record_id = f" · row {esc(record_no)}" if record_no is not None else ""
+        record_url = source_record.get("sourceUrl")
+        source_anchor = f'<a href="{esc(record_url)}" rel="nofollow noopener noreferrer">{record_label}</a>' if str(record_url or "").startswith(("https://", "http://")) else record_label
+        history_rows.append(f"<li>{source_anchor} — {document} · document metadata date: {source_date}{record_id}. {date_meaning}</li>")
+    source_history_html = "<ul>" + "".join(history_rows) + "</ul>" if history_rows else "<p>Source record history unavailable.</p>"
+    status_notice = esc(h.get("listingStatus") or "Source-listed; current status not rechecked.")
     body = f"""
 <p class="eyebrow eyebrow-dark">HOSPITAL PROFILE</p>
 <p class="breadcrumbs"><a href="{site_link()}">India</a> / <a href="{site_link(state_path)}">{esc(h.get("state"))}</a> / <a href="{site_link(district_path)}">{esc(h.get("district"))}</a></p>
@@ -174,9 +191,10 @@ def hospital_detail(h):
 <p>{"This listing has a separate evidence review." if status else "This listing is currently unverified. Its presence in this directory is not an endorsement."}</p>
 <p>Paid or featured placement does not create a Verified badge.</p>
 </section>
-<section class="content-card"><h2>Source and update history</h2><p>Source: {source_link or "Not recorded"}</p>
-<p>Source URL: {f'<a href="{esc(source_url)}">{esc(source_url)}</a>' if source_url else "Not recorded"}</p>
-<p>Last checked by directory: {esc(h.get("lastChecked") or "Not recorded")}</p></section>
+<section class="content-card"><h2>Source and update history</h2><p>Primary source: {source_link or "Not recorded"}</p>
+{source_history_html}
+<p>Last processed by directory: {esc(h.get("lastChecked") or "Not recorded")}</p>
+<p><strong>Status caveat:</strong> {status_notice}. Historic document inclusion is not proof of current empanelment, hospital operation, or current bed capacity.</p></section>
 <p class="notice">Call the hospital to confirm its current address, contact details and services before travelling. For emergencies in India, call 112.</p>
 <p><a href="{site_link()}">← Back to the directory</a></p>"""
     jsonld = {
@@ -210,7 +228,24 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(PUBLIC, OUT)
-    shutil.copytree(DATA, OUT / "data", ignore=shutil.ignore_patterns("incoming"))
+    shutil.copytree(DATA, OUT / "data", ignore=shutil.ignore_patterns("incoming", "sources"))
+
+    # Source-reviewed Madhya Pradesh hospital records supplied as a compressed,
+    # version-controlled import payload. Keep the source payload out of public output.
+    mp_payload = DATA / "sources" / "mp-hospital-records.json.gz.b64"
+    if mp_payload.is_file():
+        compressed = base64.b64decode(mp_payload.read_text(encoding="ascii").strip())
+        hospital_data = json.loads(gzip.decompress(compressed).decode("utf-8"))
+        summary = hospital_data.get("importSummary", {})
+        if summary.get("uniqueHospitalProfiles") != len(hospital_data.get("hospitals", [])):
+            raise ValueError("Madhya Pradesh import summary does not match its hospital profiles")
+        if any(h.get("verificationStatus") == "verified" for h in hospital_data["hospitals"]):
+            raise ValueError("Historical source import must not assign Verified badges")
+        (OUT / "data" / "hospitals.json").write_text(
+            json.dumps(hospital_data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        )
+    else:
+        hospital_data = json.loads((OUT / "data/hospitals.json").read_text(encoding="utf-8"))
 
     pages = {
         "about": (
@@ -221,7 +256,7 @@ def main():
         "data-sources": (
             "Hospital data sources",
             "Live India health-facility source, ABDM Health Facility Registry and Local Government Directory references.",
-            '<h1>Data sources and verification</h1><p>The State selector uses 36 State/UT references from the Ministry of Panchayati Raj LGD master. After a State is selected, the District dropdown shows the full current LGD district list (785 district references across India) and also preserves any additional exact/legacy district labels found in the live facility source. Districts with no exact live-source label remain selectable but may return no results; source labels are displayed separately to avoid silently mapping an older district name to a different current district. The Esri India Living Atlas layer reports 165,111 combined health-facility rows, not hospital-only rows. The homepage defaults to 9 explicit hospital categories (2,024 rows); visitors can switch to Primary & community care (160,563), Other facility types (2,524), or All facilities (165,111). Counts are source query snapshots from 26 December 2026, not a complete national hospital census. The live state query currently returns 34 distinct state/UT labels: Andaman & Nicobar Islands, Ladakh and Lakshadweep are absent, and Kerala has only two rows. Available source fields include facility name, type, address, locality, district, state, PIN, landline and coordinates. Government/private ownership, speciality, email, website, owner/operator and photos are not exposed. Its service metadata does not state a current refresh date or redistribution licence; results are displayed source-listed, not independently verified.</p><ul><li><a href="https://data.gov.in/catalog/hospital-directory-national-health-portal">National Hospital Directory</a></li><li><a href="https://facility.abdm.gov.in/">ABDM Health Facility Registry</a></li><li><a href="https://livingatlas.esri.in/server/rest/services/LivingAtlas/IND_Hospital_Directory/MapServer/0">India Hospital Directory feature layer</a></li><li><a href="https://data.gov.in/catalog/local-government-directory-lgd">Local Government Directory</a></li><li><a href="https://cmdashboard.mp.gov.in/CMOPortal/CMRF/Admin/ReportForm/frmHospitalWiseReport.aspx">Madhya Pradesh CM Dashboard — CMRF Hospital-wise Report</a> (authorized login required; no records imported without an authorized export)</li></ul><p>A paid featured placement is promotional. It never automatically grants a Verified badge.</p>'
+            '<h1>Data sources and verification</h1><p>The State selector uses 36 State/UT references from the Ministry of Panchayati Raj LGD master. After a State is selected, the District dropdown shows the full current LGD district list (785 district references across India) and also preserves any additional exact/legacy district labels found in the live facility source. Districts with no exact live-source label remain selectable but may return no results; source labels are displayed separately to avoid silently mapping an older district name to a different current district. The Esri India Living Atlas layer reports 165,111 combined health-facility rows, not hospital-only rows. A separate Madhya Pradesh document-based supplement contains 211 unique hospital profiles reconciled from 175 entries in an Ayushman Bharat MP Final Letter 2020 PDF and 69 entries in the HRP Speciality list (33 matched across documents). These historic document entries are not confirmation of current empanelment or current operation; the HRP PDF date is file metadata, not a verified effective date. The homepage defaults to 9 explicit hospital categories (2,024 rows); visitors can switch to Primary & community care (160,563), Other facility types (2,524), or All facilities (165,111). Counts are source query snapshots from 26 December 2026, not a complete national hospital census. The live state query currently returns 34 distinct state/UT labels: Andaman & Nicobar Islands, Ladakh and Lakshadweep are absent, and Kerala has only two rows. Available source fields include facility name, type, address, locality, district, state, PIN, landline and coordinates. Government/private ownership, speciality, email, website, owner/operator and photos are not exposed. Its service metadata does not state a current refresh date or redistribution licence; results are displayed source-listed, not independently verified.</p><ul><li><a href="https://data.gov.in/catalog/hospital-directory-national-health-portal">National Hospital Directory</a></li><li><a href="https://facility.abdm.gov.in/">ABDM Health Facility Registry</a></li><li><a href="https://livingatlas.esri.in/server/rest/services/LivingAtlas/IND_Hospital_Directory/MapServer/0">India Hospital Directory feature layer</a></li><li><a href="https://data.gov.in/catalog/local-government-directory-lgd">Local Government Directory</a></li><li><a href="https://ayushmanbharat.mp.gov.in/uploads/media/Final_letter_2020.pdf">Ayushman Bharat Madhya Pradesh — Final Letter 2020 hospital list</a> (historical; 175 rows)</li><li>HRP Speciality’s Empaneled Hospital list (user-supplied PDF; 69 rows; PDF metadata date only, effective date not confirmed)</li><li><a href="https://cmdashboard.mp.gov.in/CMOPortal/CMRF/Admin/ReportForm/frmHospitalWiseReport.aspx">Madhya Pradesh CM Dashboard — CMRF Hospital-wise Report</a> (authorized login required; separate source not yet imported)</li></ul><p>A paid featured placement is promotional. It never automatically grants a Verified badge.</p>'
         ),
         "listing-claim": (
             "For hospitals | Claim or correct a listing",
@@ -247,7 +282,6 @@ def main():
                           f'<section class="content-card">{body}<p><a href="{site_link()}">← Back to directory</a></p></section>')
         (folder / "index.html").write_text(page, encoding="utf-8")
 
-    hospital_data = json.loads((OUT / "data/hospitals.json").read_text(encoding="utf-8"))
     admin_data = json.loads((OUT / "data/india-admin.json").read_text(encoding="utf-8"))
     hospitals = [h for h in hospital_data.get("hospitals", []) if h.get("status") != "hidden"]
     pages_count = 1 + len(pages)
@@ -297,6 +331,28 @@ def main():
         folder = OUT / route
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "index.html").write_text(hospital_detail(h), encoding="utf-8")
+        sitemap_urls.append(site_link(route))
+        pages_count += 1
+
+    mp_hospitals = [h for h in hospitals if h.get("state") == "Madhya Pradesh"]
+    if mp_hospitals:
+        route = "madhya-pradesh/empanelled-hospitals/"
+        cards = "".join(hospital_card(h) for h in sorted(mp_hospitals, key=lambda x: (str(x.get("district", "")).casefold(), str(x.get("name", "")).casefold())))
+        mp_body = (
+            '<p class="eyebrow eyebrow-dark">SOURCE-BASED MADHYA PRADESH LIST</p>'
+            '<h1>Hospital listings from Madhya Pradesh documents</h1>'
+            '<p class="lead">211 unique directory profiles reconciled from two supplied source documents: 175 rows in the Ayushman Bharat MP Final Letter 2020 and 69 rows in the HRP Speciality list. Thirty-three rows were matched across the documents.</p>'
+            '<p class="notice">These are historical source-listed entries, not a current official empanelment register. Current empanelment, operational status, phone numbers and services have not been independently rechecked. Bed strengths are reproduced only where the 2020 document supplied them.</p>'
+            f'<div class="hospital-grid">{cards}</div>'
+            '<p><a href="' + site_link() + '">← Back to India directory</a></p>'
+        )
+        folder = OUT / route
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "index.html").write_text(page_shell(
+            "Madhya Pradesh hospital listings | AllHospital.in",
+            "Browse 211 source-attributed Madhya Pradesh hospital profiles from supplied Ayushman Bharat MP and HRP documents, with historic dates and status caveats.",
+            site_link(route), mp_body
+        ), encoding="utf-8")
         sitemap_urls.append(site_link(route))
         pages_count += 1
 
