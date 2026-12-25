@@ -7,7 +7,7 @@
     ownership:$('ownershipFilter'), facility:$('facilityFilter'), speciality:$('specialityFilter'),
     verified:$('verifiedFilter'), sort:$('sortFilter'), reset:$('resetFilters'),
     results:$('hospitalResults'), count:$('resultsCount'), hero:$('heroHospitalCount'),
-    summary:$('filterSummary'), lang:$('languageToggle')
+    summary:$('filterSummary'), lang:$('languageToggle'), districts:$('districtCount')
   };
   let hospitals = [];
   let admin = {states:[], districts:[]};
@@ -70,7 +70,7 @@
     const active=[ui.search,ui.state,ui.district,ui.ownership,ui.facility,ui.speciality,ui.verified].filter(el=>el.value).length;
     ui.summary.textContent=active?active+' active filters':'';
     if(!list.length) {
-      ui.results.innerHTML='<div class="empty-card"><div class="empty-icon">✚</div><h3>'+(hospitals.length?'No matching hospitals':'Hospital records are being prepared')+'</h3><p>This directory does not publish guessed hospital records. The official district master and source-reviewed hospital dataset are being prepared.</p><a href="data-sources/">See data sources and update process →</a></div>';
+      ui.results.innerHTML='<div class="empty-card"><div class="empty-icon">✚</div><h3>'+(hospitals.length?'No matching hospitals':'Hospital records are being prepared')+'</h3><p>This directory does not publish guessed hospital records. The 785-district LGD master is available; source-reviewed hospital records are being prepared.</p><a href="data-sources/">See data sources and update process →</a></div>';
       return;
     }
     ui.results.innerHTML=list.map(card).join('');
@@ -83,6 +83,7 @@
       const data=await hr.json(); admin=await ar.json();
       hospitals=Array.isArray(data.hospitals)?data.hospitals:[];
       fillStates(); fillDistricts(); fillSpecialities();
+      if(ui.districts) ui.districts.textContent=(admin.districts||[]).length.toLocaleString('en-IN')+' LGD Districts';
       ui.hero.textContent=hospitals.length.toLocaleString('en-IN');
       render();
     } catch(err) {
