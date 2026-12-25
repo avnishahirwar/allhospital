@@ -51,17 +51,17 @@ def page_shell(title, description, canonical, body, depth=0, jsonld=None):
 <title>{esc(title)}</title><meta name="description" content="{esc(description)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="{esc(canonical)}">\n<script>
-(function () {
+(function () {{
   var path = window.location.pathname;
   var canonical = document.querySelector('link[rel="canonical"]');
   if (window.location.hostname === 'friendlycalculator.in' &&
-      (path === '/allhospital' || path.indexOf('/allhospital/') === 0) && canonical) {
+      (path === '/allhospital' || path.indexOf('/allhospital/') === 0) && canonical) {{
     var destination = new URL(canonical.href);
     destination.search = window.location.search;
     destination.hash = window.location.hash;
     window.location.replace(destination.href);
-  }
-})();
+  }}
+}})();
 </script>
 <meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{esc(canonical)}">
