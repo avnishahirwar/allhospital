@@ -383,7 +383,7 @@ def main():
         advisory_data = json.loads(gzip.decompress(advisory_compressed).decode("utf-8"))
         hospital_data = merge_mp_advisory(hospital_data, advisory_data)
         (OUT / "data" / "hospitals.json").write_text(
-            json.dumps(hospital_data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+            json.dumps(hospital_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
 
     pages = {
