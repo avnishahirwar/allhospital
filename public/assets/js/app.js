@@ -55,8 +55,14 @@
   async function fillDistricts(){
     const state=ui.state.value;
     const requestId=++districtRequest;
-    resetDistricts(state?'Loading source districts…':'Select a state first');
+    resetDistricts(state?'Loading all LGD districts…':'Select a state first');
     if(!state)return;
+    const lgdDistricts=(admin.districts||[])
+      .filter(d=>d.stateName===state)
+      .map(d=>String(d.districtName||'').trim())
+      .filter(Boolean)
+      .sort((a,b)=>a.localeCompare(b,'en-IN'));
+    let sourceLabels=[];
     try{
       const data=await sourceRequest({
         where:stateWhere(),
@@ -69,28 +75,46 @@
         f:'json'
       });
       if(requestId!==districtRequest||state!==ui.state.value)return;
-      const unique=new Map();
-      for(const feature of data.features||[]){
-        const raw=String(feature.attributes?.district_name??'');
-        const display=raw.trim();
-        if(display&&!unique.has(display.toLocaleLowerCase('en-IN')))unique.set(display.toLocaleLowerCase('en-IN'),raw);
-      }
-      ui.district.replaceChildren();
-      const first=document.createElement('option');
-      first.value='';
-      first.textContent=unique.size?'All source districts':'No districts available in current source';
-      ui.district.appendChild(first);
-      for(const raw of [...unique.values()].sort((a,b)=>a.trim().localeCompare(b.trim()))){
-        const option=document.createElement('option');
-        option.value=raw;
-        option.textContent=raw.trim();
-        ui.district.appendChild(option);
-      }
-      ui.district.disabled=unique.size===0;
+      sourceLabels=[...new Set((data.features||[])
+        .map(feature=>String(feature.attributes?.district_name??''))
+        .filter(raw=>raw.trim()))];
     }catch(error){
       if(requestId!==districtRequest)return;
-      resetDistricts('District list unavailable');
     }
+    if(requestId!==districtRequest||state!==ui.state.value)return;
+    ui.district.replaceChildren();
+    const first=document.createElement('option');
+    first.value='';
+    first.textContent='All districts';
+    ui.district.appendChild(first);
+    const sourceByName=new Map();
+    for(const raw of sourceLabels){
+      const key=raw.trim().toLocaleLowerCase('en-IN');
+      if(!sourceByName.has(key))sourceByName.set(key,raw);
+    }
+    const matchedSource=new Set();
+    for(const district of lgdDistricts){
+      const key=district.toLocaleLowerCase('en-IN');
+      const raw=sourceByName.get(key);
+      if(raw!==undefined)matchedSource.add(key);
+      const option=document.createElement('option');
+      option.value=raw!==undefined?raw:district;
+      option.textContent=raw!==undefined?district:district+' — no exact source label';
+      option.title=raw!==undefined
+        ?'LGD district; matching live-source district label found'
+        :'Official LGD district reference; the current live source may use another name or have no records';
+      ui.district.appendChild(option);
+    }
+    for(const raw of sourceLabels){
+      const key=raw.trim().toLocaleLowerCase('en-IN');
+      if(matchedSource.has(key))continue;
+      const option=document.createElement('option');
+      option.value=raw;
+      option.textContent=raw.trim()+' (source label)';
+      option.title='Additional district spelling/name exactly as supplied by the live facility source';
+      ui.district.appendChild(option);
+    }
+    ui.district.disabled=lgdDistricts.length+sourceLabels.length===0;
   }
   function buildWhere(){
     const terms=['1=1'];

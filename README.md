@@ -45,3 +45,10 @@ Official Clinical Establishments registers are published state-by-state. Each st
 - Payment must never automatically grant a Verified badge.
 - Photos may only be published where reuse rights are recorded.
 - This is not a government website, healthcare provider, emergency dispatch service or medical advice service.
+
+
+## All-district selector and CMRF source — 26 December 2026
+- The district filter now presents the full 785-district LGD reference list for each selected State/UT, even when the live facility source has no exact matching label. Exact additional/legacy source district labels are shown separately rather than silently merged.
+- MP CM Dashboard CMRF Hospital-wise Report is recorded as an official source candidate: https://cmdashboard.mp.gov.in/CMOPortal/CMRF/Admin/ReportForm/frmHospitalWiseReport.aspx. The report destination requires authorized login; no report rows have been imported. Import only an export obtained by an authorized user and retain its source date and permission/terms.
+- A separate Cloudflare D1 database named `allhospital-directory` has been provisioned on the Free plan in APAC. Schema includes hospital sources/records, claims, listing orders, verification reviews and audit events. It currently contains no published hospital records and has not yet been connected to the public website or a claim/payment API.
+- Do not claim that native screenshots or device-level printing can be blocked; browser-level controls cannot guarantee that.

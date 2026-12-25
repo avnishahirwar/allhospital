@@ -40,3 +40,16 @@
 - This is an independent information directory, not a government service, hospital, emergency service or medical advice provider.
 - Confirm addresses, telephone numbers, services and current operation directly with each facility.
 - Public pages cannot prevent native screenshots or external camera captures.
+
+
+## Madhya Pradesh CMRF source candidate
+- CMRF Hospital-wise Report: https://cmdashboard.mp.gov.in/CMOPortal/CMRF/Admin/ReportForm/frmHospitalWiseReport.aspx
+- Access status: requires authorized portal login; the report URL is not publicly retrievable without an authenticated session.
+- No records from this report are included yet. Only an export obtained under authorized access and with permitted reuse terms can be processed.
+
+## India district coverage
+- The district selector presents the complete 785-record LGD master by State/UT, plus separately labelled exact legacy district values found in the live facility source.
+- A district with no source record is still selectable, but may return zero facilities until an eligible source contributes records.
+
+## Structured backend readiness
+- A separate Cloudflare D1 database named allhospital-directory stores source registry and schemas for hospitals, claims, listing orders, verification reviews and audit events. The database is currently empty of hospital profiles and is not yet wired to production APIs.
