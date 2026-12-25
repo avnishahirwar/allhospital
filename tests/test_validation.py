@@ -35,6 +35,15 @@ class DirectoryDataTests(unittest.TestCase):
         self.assertIn("groupByFieldsForStatistics",app)
         self.assertIn("district_name",app)
 
+    def test_hospital_and_all_facility_groups_are_available(self):
+        app=(ROOT/"public/assets/js/app.js").read_text(encoding="utf-8")
+        page=(ROOT/"public/index.html").read_text(encoding="utf-8")
+        self.assertIn("facilityGroups",app)
+        self.assertIn("hospitals:",app)
+        self.assertIn("primary:",app)
+        self.assertIn("other:",app)
+        self.assertIn('id="facilityGroup"',page)
+
     def test_hospital_dataset_is_array_and_empty_until_reviewed_import(self):
         self.assertIsInstance(self.hospitals["hospitals"], list)
         # No unreviewed or fabricated hospital rows are inserted.
