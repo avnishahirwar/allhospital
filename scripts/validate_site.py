@@ -113,8 +113,8 @@ try:
     if not any(r.get("source") == "/api/hospital-facilities" and "IND_Hospital_Directory" in r.get("destination", "") for r in rewrites):
         errors.append("Live facility query proxy is missing from vercel.json")
     app_js = (SITE / "assets/js/app.js").read_text(encoding="utf-8")
-    if "/api/hospital-facilities" not in app_js or "resultOffset" not in app_js:
-        errors.append("Homepage app is missing live query or pagination logic")
+    if "/api/hospital-facilities" not in app_js or "resultOffset" not in app_js or "returnDistinctValues" not in app_js or "groupByFieldsForStatistics" not in app_js:
+        errors.append("Homepage app is missing live query, source-driven district, state coverage or pagination logic")
 except Exception as exc:
     errors.append(f"Invalid live query setup: {exc}")
 
