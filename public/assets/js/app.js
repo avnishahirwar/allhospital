@@ -163,7 +163,11 @@
       ?'<a href="https://www.google.com/maps?q='+encodeURIComponent(lat+','+lon)+'" target="_blank" rel="noopener noreferrer">View location</a>':'';
     return '<article class="hospital-card"><div class="hospital-card-top"><div><div class="hospital-type">'+esc(a.facility_type||'Health facility')+'</div><h3>'+esc(name)+'</h3></div><span class="tag tag-muted">SOURCE LISTED</span></div><p class="hospital-address">'+esc(address||'Address not supplied by source')+'</p><div class="hospital-meta"><span>Ownership: Not supplied</span></div>'+(phoneLink||mapLink?'<div class="hospital-links">'+phoneLink+mapLink+'</div>':'')+'<p class="listing-source">Source: '+esc(SOURCE_NAME)+' · Not independently verified</p></article>';
   }
+  function pathSegment(value){
+    return String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+  }
   function curatedCard(h){
+    const profilePath='/hospital/'+pathSegment(h.state)+'/'+pathSegment(h.district)+'/'+pathSegment(h.name)+'-'+pathSegment(h.id)+'/';
     const sourceNames=[...new Set((h.sourceRecords||[]).map(s=>s.sourceName).filter(Boolean))];
     const meta=[
       h.hospitalId?'Hospital ID: '+h.hospitalId:'',
@@ -171,7 +175,7 @@
       h.ownership?'Ownership as listed: '+h.ownership:''
     ].filter(Boolean).map(esc).join(' · ');
     const address=[h.address,h.district,h.state].filter(Boolean).join(', ');
-    return '<article class="hospital-card"><div class="hospital-card-top"><div><div class="hospital-type">'+esc(h.facilityType||'Hospital')+'</div><h3>'+esc(h.name)+'</h3></div><span class="tag tag-muted">HISTORICAL SOURCE</span></div><p class="hospital-address">'+esc(address||'Address not supplied by source')+'</p><div class="hospital-meta">'+meta+'</div><p class="listing-source">Source: '+esc(sourceNames.join(' · ')||h.sourceName||'Source document')+' · Current empanelment not rechecked · Not verified</p><p><a href="hospital/'+encodeURIComponent('madhya-pradesh')+'/'+encodeURIComponent(String(h.district||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,''))+'/'+encodeURIComponent(String(h.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,''))+'-'+encodeURIComponent(h.id)+'/">View profile</a></p></article>';
+    return '<article class="hospital-card"><div class="hospital-card-top"><div><div class="hospital-type">'+esc(h.facilityType||'Hospital')+'</div><h3>'+esc(h.name)+'</h3></div><span class="tag tag-muted">HISTORICAL SOURCE</span></div><p class="hospital-address">'+esc(address||'Address not supplied by source')+'</p><div class="hospital-meta">'+meta+'</div><p class="listing-source">Source: '+esc(sourceNames.join(' · ')||h.sourceName||'Source document')+' · Current empanelment not rechecked · Not verified</p><p><a href="'+esc(profilePath)+'">View profile</a></p></article>';
   }
   function loadCuratedResults(){
     const query=sql(ui.search.value).toLocaleLowerCase('en-IN');
