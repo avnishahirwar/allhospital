@@ -14,7 +14,7 @@
 ## Live source and coverage
 - Facility source: https://livingatlas.esri.in/server/rest/services/LivingAtlas/IND_Hospital_Directory/MapServer/0
 - The source currently reports 165,111 health-facility records, not hospitals alone. Types include SubCentres, PHCs, CHCs, District/Sub-District Hospitals, Medical Colleges Hospitals and other facilities.
-- The State/UT and District selectors use the Ministry of Panchayati Raj Local Government Directory master: 36 States/UTs and 785 district references.
+- The State selector uses 36 States/UTs from the Ministry of Panchayati Raj Local Government Directory master (785 district references retained for cross-checking). After State selection, the District dropdown loads distinct district values live from the facility source so names match its records.
 - Results are queried 50 at a time and filtered by state, district, facility type and facility name/address/locality/PIN.
 - The source layer's latest refresh date and redistribution licence are not stated in its service metadata. Results are labelled source-listed, not independently verified.
 
@@ -22,7 +22,7 @@
 - Available: facility name, facility type, address, locality, district, state, PIN code, landline and coordinates.
 - Not supplied: government/private ownership, speciality, email, website, owner/operator name, photos, operational status and evidence for a Verified badge.
 - Missing fields must not be inferred. A facility in the source is not automatically verified.
-- Some source state/district names may be older or spelled differently from the current LGD master.
+- The live layer currently returns 34 distinct state/UT labels: Andaman & Nicobar Islands, Ladakh and Lakshadweep are not present in its state query, and Kerala currently has only two records. DNH and Daman & Diu are separate source values. Source district names may be older or spelled differently from current LGD.
 
 ## Other official sources for future enrichment
 - National Hospital Directory catalogue: https://data.gov.in/catalog/hospital-directory-national-health-portal
