@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "python3 scripts/build_site.py",
-  "outputDirectory": "_site"
+  "outputDirectory": "_site",
+  "rewrites": [
+    {
+      "source": "/api/hospital-facilities",
+      "destination": "https://livingatlas.esri.in/server/rest/services/LivingAtlas/IND_Hospital_Directory/MapServer/0/query"
+    }
+  ]
 }
