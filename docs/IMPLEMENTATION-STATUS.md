@@ -1,40 +1,37 @@
-# Implementation status — 25 December 2026
+# Implementation status — 26 December 2026
 
-## Delivered and committed
-- Separate public GitHub repository: https://github.com/avnishahirwar/allhospital
-- Responsive India-wide directory homepage and keyboard-accessible search/filter UI.
-- 36 State/UT master entries.
-- 785 LGD district records imported from the Ministry of Panchayati Raj district resource; each record includes state name, district name, LGD code and state code.
+## Standalone hosting
+- GitHub repository: https://github.com/avnishahirwar/allhospital
+- Separate Vercel project: allhospital in the user's Vercel Hobby team.
+- Standalone public URL: https://allhospital.vercel.app/
+- Initial Vercel deployment created from GitHub main, commit 91e0ac3e9bd6b3678fbcfff1b05501b629ab6603.
+- Deployment status: READY. Deployment ID: dpl_DL3YxFr5Ktt864a5LVfAxmYYk6m8.
+- Password protection disabled; Vercel SSO deployment protection disabled so the public directory can be visited without team login.
+- This Vercel project is independent from the existing Friendly Calculator Vercel project.
+- GitHub Pages inherited the account's Friendly Calculator custom hostname and therefore generated friendlycalculator.in/allhospital/. The generated legacy path now redirects to the canonical standalone URL.
+- Vercel config is committed with python3 scripts/build_site.py and output directory _site so the full district data, pages, robots.txt and sitemap are built instead of deploying only the raw source folder.
+- The Vercel custom domain allhospital.in is not yet purchased/connected. After purchase, set ALLHOSPITAL_SITE_URL=https://allhospital.in/ for production builds and attach the custom domain.
+
+## Directory implementation
+- Responsive directory UI and keyboard-accessible search shortcut.
+- 36 State/UT entries.
+- 785 district records from the Ministry of Panchayati Raj LGD dataset, including state/district names and LGD codes.
 - Search, ownership, facility type, speciality and verification filters.
-- Distinct Featured and Verified badge semantics.
-- SEO scaffolding: unique title/description/canonical patterns, Open Graph, sitemap, robots, JSON-LD, static page generation and llms.txt.
-- Public JSON data schema, OpenAPI description, CSV importer and duplicate/provenance validation.
-- GitHub Actions build/validation and Pages deployment workflows; Dependabot configuration.
+- Featured placement and Verified status kept separate.
+- Unique metadata/canonical URL generation, Open Graph, sitemap, robots, JSON-LD, OpenAPI and llms.txt.
+- Hospital profile and state/district SEO pages generate only from actual source-backed records.
 
-## GitHub Pages deployment status
-- Temporary intended URL: https://avnishahirwar.github.io/allhospital/
-- The latest workflow run successfully built the site and passed validation.
-- The deploy step failed with GitHub Pages API 404: **GitHub Pages must first be enabled for this repository**.
-- Required one-time repository setting: Settings → Pages → Build and deployment → Source = GitHub Actions. Then push a new commit or rerun the deployment workflow.
-- The URL must not be described as live until the deploy job succeeds and the homepage and sitemap are reachable.
-- Custom domain allhospital.in is not yet purchased. No GoDaddy DNS change is required for the temporary GitHub Pages URL.
+## Current data coverage
+- States/UTs: 36.
+- LGD districts: 785.
+- Hospital profiles: 0 imported.
+- National Hospital Directory geo-coded resource is listed by OGD as updated 11 August 2026; its actual file still needs download, terms review, normalization and deduplication.
+- Do not invent any hospital name, phone, email, website, owner/operator, photo, speciality, service or operational status.
 
-## Data completeness
-- District records: 785 imported and validated.
-- Hospital profiles: 0 imported. The National Hospital Directory geo-coded resource is listed by the OGD catalogue as updated 11 August 2026 and approximately 9.9 MB; the source file itself still needs to be downloaded, its exact format/terms confirmed, normalized and deduplicated before publication.
-- ABDM HFR is a supplementary source, but bulk access must follow its authorized access and integration requirements.
-- Do not invent any hospital, phone, email, website, owner/operator, photo, service, speciality or operational status.
-
-## Not yet implemented
-- Hospital data import, source conflict review and duplicate adjudication.
-- Secure hospital claim/correction channel and authenticated admin.
-- Server-side payment validation, Paid Listing entitlements, paid exports and subscriptions.
-- Evidence-review workflow and expiry/recheck process for Verified badges.
-- Public support contact approval and publication.
-- Custom domain connection; the domain is not purchased.
-
-## Security and privacy
-- Static GitHub Pages currently contains no login, patient records, payment secrets or public write API.
-- A static website cannot securely validate payment, protect private exports or prevent native screenshots/external camera capture.
-- Payment/featured placement must never automatically create a Verified badge.
-- No hospital photos are published unless reuse rights are recorded.
+## Outstanding work
+- Import and quality-check the official hospital dataset.
+- Add secure hospital claim/correction channel and protected admin.
+- Implement server-side payment validation and Paid Listing entitlements only after secure backend selection.
+- Evidence review and expiry/recheck workflow for Verified badges.
+- Add an approved support contact.
+- Purchase and connect allhospital.in when the user chooses.

@@ -6,7 +6,19 @@
 <title>AllHospital.in | Government & Private Hospital Directory India</title>
 <meta name="description" content="Find government and private hospitals across India by state, district, city, speciality and facility type. Explore source-attributed hospital profiles on AllHospital.in.">
 <meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="#102a43">
-<link rel="canonical" href="https://allhospital.in/"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://allhospital.in/">\n<script>
+(function () {
+  var path = window.location.pathname;
+  var canonical = document.querySelector('link[rel="canonical"]');
+  if (window.location.hostname === 'friendlycalculator.in' &&
+      /^\\/allhospital(?:\\/|$)/.test(path) && canonical) {
+    var destination = new URL(canonical.href);
+    destination.search = window.location.search;
+    destination.hash = window.location.hash;
+    window.location.replace(destination.href);
+  }
+})();
+</script><link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/styles.css">
 <meta property="og:type" content="website"><meta property="og:title" content="Hospital Directory India | Government & Private Hospitals">
 <meta property="og:description" content="Search hospitals across India's states and districts using source-attributed listings."><meta property="og:url" content="https://allhospital.in/">

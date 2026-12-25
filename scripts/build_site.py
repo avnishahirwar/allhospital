@@ -15,7 +15,7 @@ PUBLIC = ROOT / "public"
 DATA = ROOT / "data"
 BASE = os.environ.get(
     "ALLHOSPITAL_SITE_URL",
-    "https://avnishahirwar.github.io/allhospital/"
+    "https://allhospital.vercel.app/"
 ).rstrip("/") + "/"
 
 def slug(value):
@@ -50,7 +50,19 @@ def page_shell(title, description, canonical, body, depth=0, jsonld=None):
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{esc(description)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<link rel="canonical" href="{esc(canonical)}">
+<link rel="canonical" href="{esc(canonical)}">\n<script>
+(function () {
+  var path = window.location.pathname;
+  var canonical = document.querySelector('link[rel="canonical"]');
+  if (window.location.hostname === 'friendlycalculator.in' &&
+      /^\\/allhospital(?:\\/|$)/.test(path) && canonical) {
+    var destination = new URL(canonical.href);
+    destination.search = window.location.search;
+    destination.hash = window.location.hash;
+    window.location.replace(destination.href);
+  }
+})();
+</script>
 <meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{esc(canonical)}">
 <meta name="twitter:card" content="summary">
