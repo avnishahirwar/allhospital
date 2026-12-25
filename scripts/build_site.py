@@ -474,6 +474,23 @@ def main():
         pages_count += 1
 
     mp_hospitals = [h for h in hospitals if h.get("state") == "Madhya Pradesh"]
+    if mp_hospitals and (OUT / "index.html").is_file():
+        # Keep homepage counts aligned with the merged static MP profile directory.
+        homepage_path = OUT / "index.html"
+        homepage_html = homepage_path.read_text(encoding="utf-8")
+        homepage_html = homepage_html.replace(
+            "Madhya Pradesh document lists (211 historic profiles)",
+            f"Madhya Pradesh document lists ({len(mp_hospitals)} historic profiles)"
+        )
+        homepage_html = homepage_html.replace(
+            "adds 211 Madhya Pradesh profiles from two source documents",
+            f"adds {len(mp_hospitals)} Madhya Pradesh profiles from three historical source documents"
+        )
+        homepage_html = homepage_html.replace(
+            "Browse the 211 Madhya Pradesh document listings",
+            f"Browse the {len(mp_hospitals)} Madhya Pradesh document listings"
+        )
+        homepage_path.write_text(homepage_html, encoding="utf-8")
     if mp_hospitals:
         route = "madhya-pradesh/empanelled-hospitals/"
         cards = "".join(hospital_card(h) for h in sorted(mp_hospitals, key=lambda x: (str(x.get("district", "")).casefold(), str(x.get("name", "")).casefold())))
