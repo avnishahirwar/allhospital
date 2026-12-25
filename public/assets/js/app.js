@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const ui = {
     search:$('searchInput'), state:$('stateFilter'), district:$('districtFilter'),
-    ownership:$('ownershipFilter'), facility:$('facilityFilter'), speciality:$('specialityFilter'),
+    ownership:$('ownershipFilter'), facilityGroup:$('facilityGroup'), facility:$('facilityFilter'), speciality:$('specialityFilter'),
     verified:$('verifiedFilter'), sort:$('sortFilter'), reset:$('resetFilters'),
     results:$('hospitalResults'), count:$('resultsCount'), hero:$('heroHospitalCount'),
     summary:$('filterSummary'), lang:$('languageToggle'), districts:$('districtCount'),
@@ -11,6 +11,11 @@
   };
   const API='/api/hospital-facilities';
   const PAGE_SIZE=50;
+  const facilityGroups={
+    hospitals:['Sub-District Hospital','District Hospital','<100 Bedded Hospital','Medical Colleges Hospital','Civil Hospital/General Hospital','100-500 Bedded Hospital','Referral Hospital','Women Hospital','>500 Bedded Hospital'],
+    primary:['SubCentre','Primary Health Centre','Community Health Center','Urban Health Centre','Urban Health Posts','Dispensaries'],
+    other:['Others','M&CW Center','Maternity Home','Post Partum Unit','Ayush Dispensaries']
+  };
   const SOURCE_NAME='India Hospital Directory layer · Esri India Living Atlas';
   const stateAliases={
     'Telangana':['Telangana','Telengana'],
@@ -91,6 +96,8 @@
     const terms=['1=1'];
     if(ui.state.value)terms.push(stateWhere());
     if(ui.district.value)terms.push('district_name = '+quoted(ui.district.value));
+    const group=ui.facilityGroup.value;
+    if(group&&facilityGroups[group])terms.push('facility_type IN ('+facilityGroups[group].map(quoted).join(',')+')');
     if(ui.facility.value)terms.push('facility_type = '+quoted(ui.facility.value));
     const q=sql(ui.search.value).slice(0,90).replace(/[%_]/g,'');
     if(q){
@@ -143,7 +150,7 @@
       ui.prev.disabled=pageNo<=1;
       ui.next.disabled=pageNo>=pageCount;
       ui.page.textContent='Page '+pageNo.toLocaleString('en-IN')+' of '+pageCount.toLocaleString('en-IN');
-      const active=[ui.search,ui.state,ui.district,ui.facility].filter(el=>el.value).length;
+      const active=[ui.search,ui.state,ui.district,ui.facility].filter(el=>el.value).length+(ui.facilityGroup.value&&ui.facilityGroup.value!=='all'?1:0);
       ui.summary.textContent=active?active+' active filters':'Live source search';
     }catch(error){
       if(requestId!==currentRequest)return;
@@ -187,11 +194,12 @@
     ui.search.addEventListener('input',debounceSearch);
     ui.state.addEventListener('change',async()=>{ui.district.value='';await fillDistricts();loadResults(true);});
     ui.district.addEventListener('change',()=>loadResults(true));
-    ui.facility.addEventListener('change',()=>loadResults(true));
+    ui.facilityGroup.addEventListener('change',()=>{if(ui.facility.value&&facilityGroups[ui.facilityGroup.value]&&!facilityGroups[ui.facilityGroup.value].includes(ui.facility.value))ui.facility.value='';loadResults(true);});
+    ui.facility.addEventListener('change',()=>{if(ui.facility.value&&facilityGroups[ui.facilityGroup.value]&&!facilityGroups[ui.facilityGroup.value].includes(ui.facility.value))ui.facilityGroup.value='all';loadResults(true);});
     ui.sort.addEventListener('change',()=>loadResults(true));
     ui.prev.addEventListener('click',()=>{if(offset>=PAGE_SIZE){offset-=PAGE_SIZE;loadResults(false);window.scrollTo({top:ui.results.getBoundingClientRect().top+window.scrollY-100,behavior:'smooth'});}});
     ui.next.addEventListener('click',()=>{if(offset+PAGE_SIZE<total){offset+=PAGE_SIZE;loadResults(false);window.scrollTo({top:ui.results.getBoundingClientRect().top+window.scrollY-100,behavior:'smooth'});}});
-    ui.reset.addEventListener('click',()=>{ui.search.value='';ui.state.value='';ui.district.value='';ui.facility.value='';ui.sort.value='name';resetDistricts();loadResults(true);ui.search.focus();});
+    ui.reset.addEventListener('click',()=>{ui.search.value='';ui.state.value='';ui.district.value='';ui.facilityGroup.value='hospitals';ui.facility.value='';ui.sort.value='name';resetDistricts();loadResults(true);ui.search.focus();});
     ui.lang.addEventListener('click',()=>{
       const hindi=document.documentElement.lang!=='hi';
       document.documentElement.lang=hindi?'hi':'en';ui.lang.textContent=hindi?'English':'हिन्दी';
