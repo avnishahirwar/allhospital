@@ -1,5 +1,7 @@
 import json
 import unittest
+import base64
+import gzip
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,11 +46,20 @@ class DirectoryDataTests(unittest.TestCase):
         self.assertIn("other:",app)
         self.assertIn('id="facilityGroup"',page)
 
-    def test_hospital_dataset_is_array_and_empty_until_reviewed_import(self):
-        self.assertIsInstance(self.hospitals["hospitals"], list)
-        # No unreviewed or fabricated hospital rows are inserted.
-        self.assertEqual(self.hospitals["hospitals"], [])
-        self.assertTrue(self.hospitals["sources"])
+    def test_madhya_pradesh_document_import_has_deduplicated_profiles(self):
+        payload = (ROOT / "data/sources/mp-hospital-records.json.gz.b64").read_text(encoding="ascii").strip()
+        imported = json.loads(gzip.decompress(base64.b64decode(payload)).decode("utf-8"))
+        rows = imported["hospitals"]
+        summary = imported["importSummary"]
+        self.assertEqual(len(rows), 211)
+        self.assertEqual(summary["finalLetterRecords"], 175)
+        self.assertEqual(summary["hrpRecords"], 69)
+        self.assertEqual(summary["matchedAcrossDocuments"], 33)
+        self.assertEqual(summary["additionalHrpRecords"], 36)
+        self.assertEqual(sum(row.get("bedStrength") or 0 for row in rows), 16914)
+        self.assertTrue(all(row.get("sourceRecords") for row in rows))
+        self.assertTrue(all(row.get("verificationStatus") == "unverified" for row in rows))
+        self.assertFalse(any(row.get("currentStatus") == "active" for row in rows))
 
 if __name__ == "__main__":
     unittest.main()
