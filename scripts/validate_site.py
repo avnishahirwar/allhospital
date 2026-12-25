@@ -3,6 +3,7 @@
 import json
 import re
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -86,6 +87,25 @@ try:
 
 except Exception as exc:
     errors.append(f"Invalid JSON data: {exc}")
+
+
+try:
+    sitemap_path = SITE / "sitemap.xml"
+    if sitemap_path.exists():
+        root = ET.parse(sitemap_path).getroot()
+        if not root.tag.endswith("urlset"):
+            errors.append("Sitemap root must be urlset")
+        if not list(root):
+            errors.append("Sitemap must contain at least one URL")
+    robots_path = SITE / "robots.txt"
+    if robots_path.exists():
+        robots = robots_path.read_text(encoding="utf-8")
+        if "\\n" in robots:
+            errors.append("robots.txt contains literal backslash-n sequences instead of line breaks")
+        if "Sitemap:" not in robots:
+            errors.append("robots.txt must include the sitemap URL")
+except Exception as exc:
+    errors.append(f"Invalid sitemap or robots.txt: {exc}")
 
 if errors:
     print("VALIDATION FAILED")
