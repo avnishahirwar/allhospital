@@ -25,6 +25,10 @@ class DirectoryDataTests(unittest.TestCase):
         keys = [(d["stateCode"], d["lgdCode"]) for d in self.admin["districts"]]
         self.assertEqual(len(keys), len(set(keys)))
 
+    def test_live_facility_proxy_is_configured(self):
+        config=json.loads((ROOT/"vercel.json").read_text(encoding="utf-8"))
+        self.assertTrue(any(r.get("source")=="/api/hospital-facilities" and "IND_Hospital_Directory" in r.get("destination","") for r in config.get("rewrites",[])))
+
     def test_hospital_dataset_is_array_and_empty_until_reviewed_import(self):
         self.assertIsInstance(self.hospitals["hospitals"], list)
         # No unreviewed or fabricated hospital rows are inserted.

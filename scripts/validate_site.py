@@ -107,6 +107,17 @@ try:
 except Exception as exc:
     errors.append(f"Invalid sitemap or robots.txt: {exc}")
 
+try:
+    vercel_config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    rewrites = vercel_config.get("rewrites", [])
+    if not any(r.get("source") == "/api/hospital-facilities" and "IND_Hospital_Directory" in r.get("destination", "") for r in rewrites):
+        errors.append("Live facility query proxy is missing from vercel.json")
+    app_js = (SITE / "assets/js/app.js").read_text(encoding="utf-8")
+    if "/api/hospital-facilities" not in app_js or "resultOffset" not in app_js:
+        errors.append("Homepage app is missing live query or pagination logic")
+except Exception as exc:
+    errors.append(f"Invalid live query setup: {exc}")
+
 if errors:
     print("VALIDATION FAILED")
     for error in errors:
