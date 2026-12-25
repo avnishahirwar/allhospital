@@ -1,39 +1,102 @@
 openapi: 3.1.0
 info:
-  title: AllHospital.in Public Data API
-  version: 0.1.0
-  description: Read-only schema for the public, source-attributed facility directory export. This static starter does not provide live server endpoints.
+  title: AllHospital.in Live Health Facility Query API
+  version: 0.2.0
+  description: Same-origin, read-only query proxy for the public India Hospital Directory feature layer. The source includes multiple facility types, not hospitals alone.
 servers:
-  - url: https://avnishahirwar.github.io/allhospital
-    description: Planned GitHub Pages deployment URL; replace if a custom domain is configured.
+  - url: https://allhospital.vercel.app
+    description: Public AllHospital website and live query proxy
 paths:
-  /data/hospitals.json:
+  /api/hospital-facilities:
     get:
-      operationId: listPublicFacilities
-      summary: Retrieve the published public facility dataset
+      operationId: queryHealthFacilities
+      summary: Search and page through live India health-facility source records
+      parameters:
+        - name: where
+          in: query
+          required: false
+          schema:
+            type: string
+            default: "1=1"
+          description: ArcGIS SQL where clause, e.g. state_name='Madhya Pradesh' AND district_name='Bhopal'.
+        - name: outFields
+          in: query
+          required: false
+          schema:
+            type: string
+            default: "objectid,health_facility_name,address,locality,posatalcode,landline_number,facility_type,state_name,district_name,lat,lon"
+        - name: returnCountOnly
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - name: resultOffset
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: resultRecordCount
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+            default: 50
+        - name: orderByFields
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: returnGeometry
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: false
+        - name: f
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [json, pjson, geojson]
+            default: json
       responses:
         '200':
-          description: Public facility data export
+          description: Count-only response or paginated feature response
           content:
             application/json:
               schema:
-                type: object
-                required: [hospitals, metadata]
-                properties:
-                  hospitals:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Facility'
-                  metadata:
-                    type: object
-                    additionalProperties: true
+                oneOf:
+                  - type: object
+                    properties:
+                      count:
+                        type: integer
+                  - type: object
+                    properties:
+                      features:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            attributes:
+                              type: object
+                              additionalProperties: true
+                      exceededTransferLimit:
+                        type: boolean
+        '400':
+          description: Invalid query
+        '502':
+          description: Upstream source unavailable
   /data/india-admin.json:
     get:
-      operationId: listAdministrativeAreas
-      summary: Retrieve the published Indian state and district master
+      operationId: getIndiaAdministrativeAreas
+      summary: Get the 36 States/UTs and 785 LGD district reference
       responses:
         '200':
-          description: Administrative areas
+          description: Administrative area master
           content:
             application/json:
               schema:
@@ -49,50 +112,3 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
-components:
-  schemas:
-    Facility:
-      type: object
-      required: [id, name, facility_type, state, district, source_url, last_checked]
-      properties:
-        id:
-          type: string
-        name:
-          type: string
-        facility_type:
-          type: string
-          enum: [government_hospital, private_hospital, clinic, diagnostic_lab, blood_bank, pharmacy, other]
-        ownership:
-          type: string
-          enum: [government, private, charitable, trust, other, unknown]
-        state:
-          type: string
-        district:
-          type: string
-        address:
-          type: string
-        pincode:
-          type: string
-        phone:
-          type: string
-        email:
-          type: string
-        website:
-          type: string
-          format: uri
-        photo_url:
-          type: string
-          format: uri
-        source_url:
-          type: string
-          format: uri
-        source_name:
-          type: string
-        last_checked:
-          type: string
-          format: date
-        verification_status:
-          type: string
-          enum: [unverified, evidence_review, verified, rejected, expired]
-        featured:
-          type: boolean
