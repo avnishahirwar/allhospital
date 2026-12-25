@@ -28,8 +28,16 @@
     const aliases=stateAliases[ui.state.value]||[ui.state.value];
     return 'state_name IN ('+aliases.map(quoted).join(',')+')';
   }
-  function fillStates(){
-    for(const state of admin.states||[]){const o=document.createElement('option');o.value=state.name;o.textContent=state.name;ui.state.appendChild(o);}
+  function fillStates(sourceCounts=null){
+    for(const state of admin.states||[]){
+      const aliases=stateAliases[state.name]||[state.name];
+      const count=sourceCounts===null?null:aliases.reduce((sum,name)=>sum+(sourceCounts.get(name.trim().toLocaleLowerCase('en-IN'))||0),0);
+      const o=document.createElement('option');
+      o.value=state.name;
+      o.textContent=sourceCounts===null?state.name:(count?state.name+' ('+count.toLocaleString('en-IN')+')':state.name+' — no source records');
+      o.title=sourceCounts===null?'':(count?count.toLocaleString('en-IN')+' source-listed health facilities':'The current national source has no records for this State/UT');
+      ui.state.appendChild(o);
+    }
   }
   function resetDistricts(message){
     ui.district.replaceChildren();
@@ -151,7 +159,25 @@
       const r=await fetch('data/india-admin.json');
       if(!r.ok)throw new Error('District reference could not be loaded');
       admin=await r.json();
-      fillStates();resetDistricts();
+      let sourceCounts=null;
+      try{
+        const stats=await sourceRequest({
+          where:'1=1',
+          outStatistics:JSON.stringify([{statisticType:'count',onStatisticField:'objectid',outStatisticFieldName:'records'}]),
+          groupByFieldsForStatistics:'state_name',
+          orderByFields:'state_name ASC',
+          returnGeometry:'false',
+          f:'json'
+        });
+        sourceCounts=new Map();
+        for(const feature of stats.features||[]){
+          const name=String(feature.attributes?.state_name??'').trim().toLocaleLowerCase('en-IN');
+          sourceCounts.set(name,Number(feature.attributes?.records||0));
+        }
+      }catch(error){
+        sourceCounts=null;
+      }
+      fillStates(sourceCounts);resetDistricts();
       if(ui.districts)ui.districts.textContent=(admin.districts||[]).length.toLocaleString('en-IN')+' LGD Districts';
       await loadResults(true);
     }catch(error){
