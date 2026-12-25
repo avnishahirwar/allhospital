@@ -303,17 +303,17 @@ def main():
             path.write_text(text, encoding="utf-8")
 
     (OUT / "robots.txt").write_text(
-        f"User-agent: *\\nAllow: /\\nSitemap: {BASE}sitemap.xml\\n",
+        f"User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n",
         encoding="utf-8"
     )
     today = date.today().isoformat()
-    sitemap = '<?xml version="1.0" encoding="UTF-8"?>\\n'
-    sitemap += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n'
+    sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n'
+    sitemap += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sitemap += "".join(
-        f"<url><loc>{esc(url)}</loc><lastmod>{today}</lastmod></url>\\n"
+        f"<url><loc>{esc(url)}</loc><lastmod>{today}</lastmod></url>\n"
         for url in sorted(set(sitemap_urls))
     )
-    sitemap += "</urlset>\\n"
+    sitemap += "</urlset>\n"
     (OUT / "sitemap.xml").write_text(sitemap, encoding="utf-8")
     print(f"Built {pages_count} pages and {len(hospitals)} hospital profiles; loaded {len(admin_data.get('districts', []))} districts into {OUT}")
 
