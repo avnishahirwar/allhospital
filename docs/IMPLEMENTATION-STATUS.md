@@ -46,10 +46,10 @@
 
 
 ## Madhya Pradesh document import — 26 December 2026
-- Imported source data: 175 hospital rows from the Ayushman Bharat Madhya Pradesh Final Letter 2020 and 69 rows from the user-supplied HRP Speciality's Empaneled Hospital PDF.
+- Imported source data: 175 hospital rows from the Ayushman Bharat Madhya Pradesh Final Letter 2020, 69 rows from the user-supplied HRP Speciality's Empaneled Hospital PDF, and a separate user-supplied MP private-hospital advisory containing 220 rows (146 “already empanelled” section entries and 74 “temporary empanelment” section entries).
 - Deduplication: 33 HRP entries matched 2020 profiles (Hospital ID/name + district with documented reviewed aliases); 36 HRP-only profiles were retained separately. Final unique profiles: 211.
 - 2020 document rows provide Hospital ID, address and source-stated bed strength. Sum of bed values in that document: 16,914; do not interpret as current licensed/operational bed capacity.
 - HRP source file metadata date: 2025-08-20; this is not a confirmed active-date. 2020 PDF metadata modification date: 2020-09-10.
-- All 211 profiles are explicitly unverified; current empanelment and operating status are not rechecked. No contact/email/website/photo/specialty/operator fields have been inferred.
-- The build decodes the compressed, version-controlled import payload into public `/data/hospitals.json`, creates static profile pages plus MP directory page, and adds URLs to sitemap.
+- All source-based profiles remain explicitly unverified; current empanelment and operating status are not rechecked. The advisory contributes source-listed email addresses and phone numbers where present; these contacts have not been independently revalidated. Its 18 June 2020 date is PDF metadata, not a confirmed effective date. Blank website/photo/specialty/operator fields are not inferred.
+- The build decodes the compressed base and advisory import payloads, merges by Hospital ID (or an unambiguous exact name+district match), and publishes the merged records in public `/data/hospitals.json`. It creates static profile pages and the MP directory page and adds the URLs to sitemap.
 - The live Esri national directory remains an independent search source; its query behaviour is unchanged.
