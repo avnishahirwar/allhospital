@@ -14,7 +14,7 @@
 - 36 States/UTs in the State selector; 785 LGD district references retained for cross-checking. District dropdown is loaded dynamically from the live facility source after State selection.
 - Live search on facility name, address, locality and PIN code.
 - State, district and facility-type filters execute against the source.
-- Results are paginated 50 at a time.
+- Default view filters to 9 explicit hospital facility categories (2,024 records on 26 Dec 2026); optional facility groups show primary/community care (160,563), other facilities (2,524), or all 165,111 source records. Results are paginated 50 at a time.
 - Ownership, speciality and verification controls are disabled because the current source does not expose those fields.
 - Cards show available facility type, name, address, locality, district, state, PIN, landline and map link where coordinates exist.
 - Every result is labelled source-listed, not independently verified.
