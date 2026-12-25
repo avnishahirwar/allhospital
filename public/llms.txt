@@ -16,6 +16,7 @@
 - The source currently reports 165,111 health-facility records, not hospitals alone. Types include SubCentres, PHCs, CHCs, District/Sub-District Hospitals, Medical Colleges Hospitals and other facilities.
 - The State selector uses 36 States/UTs from the Ministry of Panchayati Raj Local Government Directory master (785 district references retained for cross-checking). After State selection, the District dropdown loads distinct district values live from the facility source so names match its records.
 - Results are queried 50 at a time and filtered by state, district, facility type and facility name/address/locality/PIN.
+- The homepage defaults to 9 explicit hospital categories (2,024 source records as checked 26 December 2026). Other groups: Primary & community care 160,563; other facility types 2,524; all health facilities 165,111. These are mixed source categories and not a verified national hospital census.
 - The source layer's latest refresh date and redistribution licence are not stated in its service metadata. Results are labelled source-listed, not independently verified.
 
 ## Source fields and known gaps
