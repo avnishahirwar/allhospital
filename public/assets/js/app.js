@@ -25,6 +25,7 @@
     'Andaman and Nicobar Islands':['Andaman and Nicobar Islands','Andaman & Nicobar Islands']
   };
   let admin={states:[],districts:[]};
+  let curatedHospitals=[];
   let offset=0,total=0,currentRequest=0,districtRequest=0,debounce=null;
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const sql=value=>String(value??'').replace(/'/g,"''").trim();
@@ -105,16 +106,26 @@
         :'Official LGD district reference; the current live source may use another name or have no records';
       ui.district.appendChild(option);
     }
-    for(const raw of sourceLabels){
+    const documentDistricts = state === 'Madhya Pradesh'
+      ? [...new Set(curatedHospitals.map(h=>String(h.district||'').trim()).filter(Boolean))]
+      : [];
+    const allSourceLabels = [...sourceLabels];
+    for(const label of documentDistricts){
+      if(!allSourceLabels.some(existing=>existing.trim().toLocaleLowerCase('en-IN')===label.toLocaleLowerCase('en-IN'))){
+        allSourceLabels.push(label);
+      }
+    }
+    for(const raw of allSourceLabels){
       const key=raw.trim().toLocaleLowerCase('en-IN');
       if(matchedSource.has(key))continue;
       const option=document.createElement('option');
       option.value=raw;
-      option.textContent=raw.trim()+' (source label)';
-      option.title='Additional district spelling/name exactly as supplied by the live facility source';
+      const fromDocuments=documentDistricts.some(label=>label.toLocaleLowerCase('en-IN')===key);
+      option.textContent=raw.trim()+(fromDocuments?' (document list)':' (source label)');
+      option.title=fromDocuments?'District appears in the Madhya Pradesh source documents; it may be a legacy district name':'Additional district spelling/name exactly as supplied by the live facility source';
       ui.district.appendChild(option);
     }
-    ui.district.disabled=lgdDistricts.length+sourceLabels.length===0;
+    ui.district.disabled=lgdDistricts.length+allSourceLabels.length===0;
   }
   function buildWhere(){
     const terms=['1=1'];
@@ -152,8 +163,43 @@
       ?'<a href="https://www.google.com/maps?q='+encodeURIComponent(lat+','+lon)+'" target="_blank" rel="noopener noreferrer">View location</a>':'';
     return '<article class="hospital-card"><div class="hospital-card-top"><div><div class="hospital-type">'+esc(a.facility_type||'Health facility')+'</div><h3>'+esc(name)+'</h3></div><span class="tag tag-muted">SOURCE LISTED</span></div><p class="hospital-address">'+esc(address||'Address not supplied by source')+'</p><div class="hospital-meta"><span>Ownership: Not supplied</span></div>'+(phoneLink||mapLink?'<div class="hospital-links">'+phoneLink+mapLink+'</div>':'')+'<p class="listing-source">Source: '+esc(SOURCE_NAME)+' · Not independently verified</p></article>';
   }
+  function curatedCard(h){
+    const sourceNames=[...new Set((h.sourceRecords||[]).map(s=>s.sourceName).filter(Boolean))];
+    const meta=[
+      h.hospitalId?'Hospital ID: '+h.hospitalId:'',
+      h.bedStrength!==null&&h.bedStrength!==undefined?'Beds (2020 source): '+Number(h.bedStrength).toLocaleString('en-IN'):'',
+      h.ownership?'Ownership as listed: '+h.ownership:''
+    ].filter(Boolean).map(esc).join(' · ');
+    const address=[h.address,h.district,h.state].filter(Boolean).join(', ');
+    return '<article class="hospital-card"><div class="hospital-card-top"><div><div class="hospital-type">'+esc(h.facilityType||'Hospital')+'</div><h3>'+esc(h.name)+'</h3></div><span class="tag tag-muted">HISTORICAL SOURCE</span></div><p class="hospital-address">'+esc(address||'Address not supplied by source')+'</p><div class="hospital-meta">'+meta+'</div><p class="listing-source">Source: '+esc(sourceNames.join(' · ')||h.sourceName||'Source document')+' · Current empanelment not rechecked · Not verified</p><p><a href="hospital/'+encodeURIComponent('madhya-pradesh')+'/'+encodeURIComponent(String(h.district||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,''))+'/'+encodeURIComponent(String(h.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,''))+'-'+encodeURIComponent(h.id)+'/">View profile</a></p></article>';
+  }
+  function loadCuratedResults(){
+    const query=sql(ui.search.value).toLocaleLowerCase('en-IN');
+    const district=ui.district.value.trim().toLocaleLowerCase('en-IN');
+    let rows=curatedHospitals.filter(h=>{
+      if(ui.state.value && ui.state.value!=='Madhya Pradesh')return false;
+      if(district && String(h.district||'').trim().toLocaleLowerCase('en-IN')!==district)return false;
+      if(ui.facility.value && String(h.facilityType||'')!==ui.facility.value)return false;
+      if(query && ![h.name,h.address,h.district,h.hospitalId,h.facilityType].some(v=>String(v||'').toLocaleLowerCase('en-IN').includes(query)))return false;
+      return true;
+    });
+    rows.sort((a,b)=>ui.sort.value==='state'
+      ?String(a.district||'').localeCompare(String(b.district||''),'en-IN')||String(a.name||'').localeCompare(String(b.name||''),'en-IN')
+      :String(a.name||'').localeCompare(String(b.name||''),'en-IN'));
+    total=rows.length;
+    const pageRows=rows.slice(offset,offset+PAGE_SIZE);
+    ui.count.textContent=total.toLocaleString('en-IN')+' Madhya Pradesh document-listed hospital profiles';
+    ui.hero.textContent=total.toLocaleString('en-IN');
+    ui.results.innerHTML=pageRows.length?pageRows.map(curatedCard).join(''):'<div class="empty-card"><h3>No document-listed hospitals found</h3><p>Choose Madhya Pradesh or clear the district and search filters.</p></div>';
+    const pageCount=Math.max(1,Math.ceil(total/PAGE_SIZE)),pageNo=Math.floor(offset/PAGE_SIZE)+1;
+    ui.pagination.hidden=total<=PAGE_SIZE;
+    ui.prev.disabled=pageNo<=1;ui.next.disabled=pageNo>=pageCount;
+    ui.page.textContent='Page '+pageNo.toLocaleString('en-IN')+' of '+pageCount.toLocaleString('en-IN');
+    ui.summary.textContent='Madhya Pradesh document lists · historical source records';
+  }
   async function loadResults(reset=true){
     if(reset)offset=0;
+    if(ui.facilityGroup.value==='mp-documents'){loadCuratedResults();return;}
     const requestId=++currentRequest,where=buildWhere();
     showLoading();
     ui.count.textContent='Searching directory…';
@@ -190,6 +236,13 @@
       const r=await fetch('data/india-admin.json');
       if(!r.ok)throw new Error('District reference could not be loaded');
       admin=await r.json();
+      try{
+        const hr=await fetch('data/hospitals.json');
+        if(hr.ok){
+          const data=await hr.json();
+          curatedHospitals=Array.isArray(data.hospitals)?data.hospitals:[];
+        }
+      }catch(error){curatedHospitals=[];}
       let sourceCounts=null;
       try{
         const stats=await sourceRequest({
