@@ -13,6 +13,8 @@ Hosting: Vercel Hobby project linked to this repository.
 - [x] 36 State/UT selectors and 785 LGD district references.
 - [x] Live source query for the India Hospital Directory layer through a same-origin Vercel rewrite.
 - [x] State, district, facility-type, facility name, address, locality and PIN filters.
+- [x] Default view: Hospitals only (9 explicit hospital categories; 2,024 source records as checked 26 December 2026).
+- [x] Additional groups: All health facilities (165,111), Primary & community care (160,563), and Other facility types (2,524), based on 26 December 2026 source counts.
 - [x] Pagination: 50 source records per page.
 - [x] Source attribution and explicit unknown-field handling.
 - [x] Sitemap, robots, Open Graph, SEO titles/descriptions, JSON-LD, llms.txt and OpenAPI.
