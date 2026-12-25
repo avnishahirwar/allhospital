@@ -11,7 +11,7 @@
 - Custom domain allhospital.in is not yet purchased or connected.
 
 ## Directory UI and filters
-- 36 States/UTs and 785 LGD district reference records.
+- 36 States/UTs in the State selector; 785 LGD district references retained for cross-checking. District dropdown is loaded dynamically from the live facility source after State selection.
 - Live search on facility name, address, locality and PIN code.
 - State, district and facility-type filters execute against the source.
 - Results are paginated 50 at a time.
@@ -29,7 +29,7 @@
 - Available fields: facility name, type, address, locality, state, district, PIN, landline, latitude, longitude, taluka and block.
 - Missing: Government/private ownership, speciality, email, website, owner/operator, photos, operational status and independent verification.
 - Source service metadata does not state a latest refresh date or redistribution licence. The directory queries the public layer live and does not bulk-copy all records into this repository.
-- Source district labels may differ from current LGD references; some States/UTs may have incomplete source coverage.
+- Live source reports 34 distinct state/UT labels, not all 36: Andaman & Nicobar Islands, Ladakh and Lakshadweep have no distinct state values in the current query; Kerala currently returns only two records. DNH and Daman & Diu appear as separate source labels. District dropdown uses distinct names from the live source to avoid mismatches with LGD, including source trailing spaces and legacy district names.
 
 ## Remaining data work
 - Integrate official state Clinical Establishments registers after checking each source's update date, licence, schema, and duplicates.
