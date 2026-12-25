@@ -27,11 +27,11 @@ Hosting: Vercel Hobby project linked to this repository.
 
 ## Madhya Pradesh source-document supplement — 26 December 2026
 - A version-controlled compressed source import is decoded during the build and published as `/data/hospitals.json`.
-- It contains 211 unique Madhya Pradesh hospital profiles reconciled from 175 entries in the Ayushman Bharat MP Final Letter 2020 and 69 entries in the HRP Speciality's Empaneled Hospital PDF; 33 entries matched across both lists.
+- It merges the original 211 unique Madhya Pradesh profiles (175 Ayushman Bharat MP Final Letter 2020 rows plus 69 HRP Speciality rows, with 33 overlaps) with a separate 220-row private-hospital advisory: 146 rows in its “already empanelled” section and 74 in its “temporary empanelment” section. The new advisory is deduplicated against existing profiles by Hospital ID, then by an unambiguous exact name+district match. The build summary records how many rows matched and how many new profiles were added.
 - 175 records carry Hospital IDs and source-listed bed strength/address where present in the 2020 document. 69 HRP source rows carry their own record number, division and facility type; only the source-supplied “Private” classification is retained.
 - The HRP PDF metadata date (2025-08-20) is not treated as a confirmed effective date. The 2020 list is historic. Current empanelment and operational status have not been independently rechecked; every profile remains unverified.
 - The generated site includes one hospital profile per merged listing, state/district landing pages, a Madhya Pradesh document-list page and sitemap entries. The homepage also offers a separate “Madhya Pradesh document lists” filter; the national live Esri query remains unchanged.
-- Blank contact, website, email, photo, specialty and operator fields remain blank rather than inferred.
+- Email addresses and phone numbers are displayed only where the source PDFs supplied them; the new advisory's PDF metadata date is 2020-06-18, not a confirmed effective date, and contact validity has not been rechecked. Blank website, photo, specialty and operator fields remain blank rather than inferred.
 
 ## Source coverage — important
 The public India Hospital Directory feature layer reports **165,111 health-facility records**. This is not 165,111 hospitals. Its facility types include sub-centres, PHCs, CHCs, district/sub-district hospitals, medical college hospitals, general hospitals and other facilities.
