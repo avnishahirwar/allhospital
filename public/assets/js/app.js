@@ -1,112 +1,135 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const base = document.querySelector('meta[name="site-base"]')?.content || './';
   const ui = {
     search:$('searchInput'), state:$('stateFilter'), district:$('districtFilter'),
     ownership:$('ownershipFilter'), facility:$('facilityFilter'), speciality:$('specialityFilter'),
     verified:$('verifiedFilter'), sort:$('sortFilter'), reset:$('resetFilters'),
     results:$('hospitalResults'), count:$('resultsCount'), hero:$('heroHospitalCount'),
-    summary:$('filterSummary'), lang:$('languageToggle'), districts:$('districtCount')
+    summary:$('filterSummary'), lang:$('languageToggle'), districts:$('districtCount'),
+    pagination:$('pagination'), prev:$('previousPage'), next:$('nextPage'), page:$('pageSummary')
   };
-  let hospitals = [];
-  let admin = {states:[], districts:[]};
-  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const norm = value => String(value ?? '').trim().toLocaleLowerCase('en-IN');
-  const slug = value => norm(value).normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-  function addOption(select,value,label=value) {
-    const o=document.createElement('option'); o.value=value; o.textContent=label; select.appendChild(o);
+  const API='/api/hospital-facilities';
+  const PAGE_SIZE=50;
+  const SOURCE_NAME='India Hospital Directory layer · Esri India Living Atlas';
+  const stateAliases={
+    'Telangana':['Telangana','Telengana'],
+    'Dadra and Nagar Haveli and Daman and Diu':['Dadra & Nagar Haveli','Daman & Diu'],
+    'Jammu and Kashmir':['Jammu and Kashmir','Jammu & Kashmir']
+  };
+  let admin={states:[],districts:[]};
+  let offset=0,total=0,currentRequest=0,debounce=null;
+  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const sql=value=>String(value??'').replace(/'/g,"''").trim();
+  const quoted=value=>"'"+sql(value)+"'";
+  function fillStates(){
+    for(const state of admin.states||[]){const o=document.createElement('option');o.value=state.name;o.textContent=state.name;ui.state.appendChild(o);}
   }
-  function fillStates() {
-    for (const s of admin.states || []) addOption(ui.state,s.name);
-  }
-  function fillDistricts() {
+  function fillDistricts(){
     const state=ui.state.value;
     ui.district.replaceChildren();
-    addOption(ui.district,'',state?'All districts':'Select a state first');
-    const items=(admin.districts||[]).filter(d=>!state||d.stateName===state);
-    items.sort((a,b)=>a.districtName.localeCompare(b.districtName));
-    for (const d of items) addOption(ui.district,d.districtName);
-    ui.district.disabled=!state || !items.length;
+    const first=document.createElement('option');first.value='';first.textContent=state?'All districts':'Select a state first';ui.district.appendChild(first);
+    const rows=(admin.districts||[]).filter(d=>!state||d.stateName===state).sort((a,b)=>a.districtName.localeCompare(b.districtName));
+    for(const d of rows){const o=document.createElement('option');o.value=d.districtName;o.textContent=d.districtName;ui.district.appendChild(o);}
+    ui.district.disabled=!state||rows.length===0;
   }
-  function fillSpecialities() {
-    const values=new Set();
-    hospitals.forEach(h=>(h.specialities||[]).forEach(s=>values.add(s)));
-    ui.speciality.replaceChildren(); addOption(ui.speciality,'','All specialities');
-    [...values].sort().forEach(s=>addOption(ui.speciality,s));
-  }
-  function filtered() {
-    const q=norm(ui.search.value);
-    return hospitals.filter(h=>{
-      const searchable=[h.name,h.address,h.city,h.district,h.state,h.pinCode,h.facilityType,h.ownership,...(h.specialities||[]),...(h.services||[])].join(' ');
-      return (!q||norm(searchable).includes(q))
-        && (!ui.state.value||h.state===ui.state.value)
-        && (!ui.district.value||h.district===ui.district.value)
-        && (!ui.ownership.value||h.ownership===ui.ownership.value)
-        && (!ui.facility.value||h.facilityType===ui.facility.value)
-        && (!ui.speciality.value||(h.specialities||[]).includes(ui.speciality.value))
-        && (!ui.verified.value||(ui.verified.value==='verified' ? h.verificationStatus==='verified' : h.verificationStatus!=='verified'))
-        && h.status!=='hidden';
-    }).sort((a,b)=>{
-      if (a.featuredActive && !b.featuredActive) return -1;
-      if (b.featuredActive && !a.featuredActive) return 1;
-      return ui.sort.value==='state'
-        ? (a.state||'').localeCompare(b.state||'') || (a.name||'').localeCompare(b.name||'')
-        : (a.name||'').localeCompare(b.name||'');
-    });
-  }
-  function card(h) {
-    const verified=h.verificationStatus==='verified';
-    const address=[h.address,h.city,h.district,h.state,h.pinCode].filter(Boolean).join(', ');
-    const specs=(h.specialities||[]).slice(0,3).map(esc).join(' · ');
-    const phone=h.phone ? '<a href="tel:'+esc(h.phone.replace(/[^+\d]/g,''))+'">Call hospital</a>' : '';
-    const website=h.website && /^https?:\/\//i.test(h.website) ? '<a href="'+esc(h.website)+'" target="_blank" rel="noopener noreferrer">Official website</a>' : '';
-    const url='hospital/'+slug(h.state)+'/'+slug(h.district)+'/'+slug(h.name)+'-'+slug(h.id||'')+'/';
-    return '<article class="hospital-card"><div class="hospital-card-top"><div><div class="hospital-type">'+esc(h.facilityType||'Hospital')+'</div><h3><a href="'+url+'">'+esc(h.name)+'</a></h3></div><div class="badges">'+(h.featuredActive?'<span class="tag tag-featured">FEATURED</span>':'')+'<span class="tag '+(verified?'tag-verified':'tag-muted')+'">'+(verified?'✓ VERIFIED':'UNVERIFIED')+'</span></div></div><p class="hospital-address">'+esc(address||'Address not available in source record')+'</p><div class="hospital-meta">'+esc(h.ownership||'')+(specs?' · '+specs:'')+'</div>'+(phone||website?'<div class="hospital-links">'+phone+website+'</div>':'')+'<p class="listing-source">Source: '+esc(h.sourceName||'Not recorded')+' · '+esc(h.sourceUpdatedAt||'Update date not available')+'</p></article>';
-  }
-  function render() {
-    const list=filtered();
-    ui.count.textContent=list.length.toLocaleString('en-IN')+' hospital'+(list.length===1?'':'s')+' found';
-    const active=[ui.search,ui.state,ui.district,ui.ownership,ui.facility,ui.speciality,ui.verified].filter(el=>el.value).length;
-    ui.summary.textContent=active?active+' active filters':'';
-    if(!list.length) {
-      ui.results.innerHTML='<div class="empty-card"><div class="empty-icon">✚</div><h3>'+(hospitals.length?'No matching hospitals':'Hospital records are being prepared')+'</h3><p>This directory does not publish guessed hospital records. The 785-district LGD master is available; source-reviewed hospital records are being prepared.</p><a href="data-sources/">See data sources and update process →</a></div>';
-      return;
+  function buildWhere(){
+    const terms=['1=1'];
+    if(ui.state.value){
+      const aliases=stateAliases[ui.state.value]||[ui.state.value];
+      terms.push('state_name IN ('+aliases.map(quoted).join(',')+')');
     }
-    ui.results.innerHTML=list.map(card).join('');
+    if(ui.district.value)terms.push('district_name = '+quoted(ui.district.value));
+    if(ui.facility.value)terms.push('facility_type = '+quoted(ui.facility.value));
+    const q=sql(ui.search.value).slice(0,90).replace(/[%_]/g,'');
+    if(q){
+      const pattern="'%"+q+"%'";
+      terms.push('(health_facility_name LIKE '+pattern+' OR address LIKE '+pattern+' OR locality LIKE '+pattern+' OR posatalcode LIKE '+pattern+')');
+    }
+    return terms.join(' AND ');
   }
-  async function init() {
+  async function sourceRequest(params){
+    const response=await fetch(API+'?'+new URLSearchParams(params).toString(),{headers:{'Accept':'application/json'}});
+    if(!response.ok)throw new Error('Source query failed (HTTP '+response.status+')');
+    const data=await response.json();
+    if(data.error)throw new Error(data.error.message||'Source query error');
+    return data;
+  }
+  function showLoading(message='Loading source records…'){
+    ui.results.innerHTML='<div class="loading-card"><span class="loader"></span><p>'+esc(message)+'</p></div>';
+    ui.pagination.hidden=true;
+  }
+  function card(a){
+    const name=a.health_facility_name||'Unnamed health facility';
+    const district=a.district_name||'',state=a.state_name||'';
+    const address=[a.address,a.locality,district,state,a.posatalcode].filter(Boolean).join(', ');
+    const phone=String(a.landline_number||'').trim(),tel=phone.replace(/[^+\d]/g,'');
+    const phoneLink=tel?'<a href="tel:'+esc(tel)+'">Call '+esc(phone)+'</a>':'';
+    const lat=Number(a.lat),lon=Number(a.lon);
+    const mapLink=Number.isFinite(lat)&&Number.isFinite(lon)&&lat!==0&&lon!==0
+      ?'<a href="https://www.google.com/maps?q='+encodeURIComponent(lat+','+lon)+'" target="_blank" rel="noopener noreferrer">View location</a>':'';
+    return '<article class="hospital-card"><div class="hospital-card-top"><div><div class="hospital-type">'+esc(a.facility_type||'Health facility')+'</div><h3>'+esc(name)+'</h3></div><span class="tag tag-muted">SOURCE LISTED</span></div><p class="hospital-address">'+esc(address||'Address not supplied by source')+'</p><div class="hospital-meta"><span>Ownership: Not supplied</span></div>'+(phoneLink||mapLink?'<div class="hospital-links">'+phoneLink+mapLink+'</div>':'')+'<p class="listing-source">Source: '+esc(SOURCE_NAME)+' · Not independently verified</p></article>';
+  }
+  async function loadResults(reset=true){
+    if(reset)offset=0;
+    const requestId=++currentRequest,where=buildWhere();
+    showLoading();
+    ui.count.textContent='Searching directory…';
+    const common={where,outFields:'objectid,health_facility_name,address,locality,posatalcode,landline_number,facility_type,state_name,district_name,taluka_name,block_name,lat,lon',returnGeometry:'false',f:'json'};
+    try{
+      const [countData,pageData]=await Promise.all([
+        sourceRequest({...common,returnCountOnly:'true'}),
+        sourceRequest({...common,orderByFields:ui.sort.value==='state'?'state_name ASC,health_facility_name ASC':'health_facility_name ASC',resultOffset:String(offset),resultRecordCount:String(PAGE_SIZE)})
+      ]);
+      if(requestId!==currentRequest)return;
+      total=Number(countData.count||0);
+      const rows=(pageData.features||[]).map(f=>f.attributes||{});
+      ui.count.textContent=total.toLocaleString('en-IN')+' matching health facilities';
+      ui.hero.textContent=total.toLocaleString('en-IN');
+      ui.results.innerHTML=rows.length?rows.map(card).join(''):'<div class="empty-card"><h3>No facilities found for these filters</h3><p>Try another state, district or facility type. The source may use an older district name for some records.</p></div>';
+      const pageCount=Math.max(1,Math.ceil(total/PAGE_SIZE)),pageNo=Math.floor(offset/PAGE_SIZE)+1;
+      ui.pagination.hidden=total<=PAGE_SIZE;
+      ui.prev.disabled=pageNo<=1;
+      ui.next.disabled=pageNo>=pageCount;
+      ui.page.textContent='Page '+pageNo.toLocaleString('en-IN')+' of '+pageCount.toLocaleString('en-IN');
+      const active=[ui.search,ui.state,ui.district,ui.facility].filter(el=>el.value).length;
+      ui.summary.textContent=active?active+' active filters':'Live source search';
+    }catch(error){
+      if(requestId!==currentRequest)return;
+      ui.count.textContent='Directory source temporarily unavailable';
+      ui.results.innerHTML='<div class="empty-card"><h3>Cannot load live directory records</h3><p>'+esc(error.message)+'. Please try again. No sample or invented hospital records are shown.</p><button class="button button-quiet" id="retrySource" type="button">Retry</button></div>';
+      $('retrySource')?.addEventListener('click',()=>loadResults(true));
+    }
+  }
+  function debounceSearch(){clearTimeout(debounce);debounce=setTimeout(()=>loadResults(true),350);}
+  async function init(){
     $('year').textContent=new Date().getFullYear();
-    try {
-      const [hr,ar]=await Promise.all([fetch(base+'data/hospitals.json'),fetch(base+'data/india-admin.json')]);
-      if(!hr.ok||!ar.ok) throw new Error('Directory data unavailable');
-      const data=await hr.json(); admin=await ar.json();
-      hospitals=Array.isArray(data.hospitals)?data.hospitals:[];
-      fillStates(); fillDistricts(); fillSpecialities();
-      if(ui.districts) ui.districts.textContent=(admin.districts||[]).length.toLocaleString('en-IN')+' LGD Districts';
-      ui.hero.textContent=hospitals.length.toLocaleString('en-IN');
-      render();
-    } catch(err) {
-      ui.hero.textContent='—'; ui.count.textContent='Directory data unavailable';
-      ui.results.innerHTML='<div class="empty-card"><h3>Directory data is temporarily unavailable</h3><p>Please reload the page later. No hospital information has been fabricated.</p></div>';
+    try{
+      const r=await fetch('data/india-admin.json');
+      if(!r.ok)throw new Error('District reference could not be loaded');
+      admin=await r.json();
+      fillStates();fillDistricts();
+      if(ui.districts)ui.districts.textContent=(admin.districts||[]).length.toLocaleString('en-IN')+' LGD Districts';
+      await loadResults(true);
+    }catch(error){
+      ui.count.textContent='Directory setup unavailable';
+      ui.results.innerHTML='<div class="empty-card"><h3>Directory filters are temporarily unavailable</h3><p>'+esc(error.message)+'</p></div>';
     }
-    [ui.search,ui.ownership,ui.facility,ui.speciality,ui.verified,ui.sort].forEach(el=>el.addEventListener('input',render));
-    ui.state.addEventListener('change',()=>{fillDistricts();render();});
-    ui.district.addEventListener('change',render);
-    ui.reset.addEventListener('click',()=>{
-      [ui.search,ui.state,ui.district,ui.ownership,ui.facility,ui.speciality,ui.verified].forEach(el=>el.value='');
-      fillDistricts(); render(); ui.search.focus();
-    });
+    ui.search.addEventListener('input',debounceSearch);
+    ui.state.addEventListener('change',()=>{fillDistricts();loadResults(true);});
+    ui.district.addEventListener('change',()=>loadResults(true));
+    ui.facility.addEventListener('change',()=>loadResults(true));
+    ui.sort.addEventListener('change',()=>loadResults(true));
+    ui.prev.addEventListener('click',()=>{if(offset>=PAGE_SIZE){offset-=PAGE_SIZE;loadResults(false);window.scrollTo({top:ui.results.getBoundingClientRect().top+window.scrollY-100,behavior:'smooth'});}});
+    ui.next.addEventListener('click',()=>{if(offset+PAGE_SIZE<total){offset+=PAGE_SIZE;loadResults(false);window.scrollTo({top:ui.results.getBoundingClientRect().top+window.scrollY-100,behavior:'smooth'});}});
+    ui.reset.addEventListener('click',()=>{ui.search.value='';ui.state.value='';ui.district.value='';ui.facility.value='';ui.sort.value='name';fillDistricts();loadResults(true);ui.search.focus();});
     ui.lang.addEventListener('click',()=>{
       const hindi=document.documentElement.lang!=='hi';
-      document.documentElement.lang=hindi?'hi':'en';
-      ui.lang.textContent=hindi?'English':'हिन्दी';
-      document.querySelector('h1').textContent=hindi?'अपने पास सही अस्पताल खोजें।':'Find the right hospital, closer to home.';
-      document.querySelector('.hero-lede').textContent=hindi?'राज्य, जिला, सुविधा के प्रकार और विशेषज्ञता के अनुसार सरकारी एवं निजी अस्पताल खोजें।':'Search government and private hospitals by state, district, facility type and speciality.';
+      document.documentElement.lang=hindi?'hi':'en';ui.lang.textContent=hindi?'English':'हिन्दी';
+      document.querySelector('h1').textContent=hindi?'अपने पास स्वास्थ्य सुविधा खोजें।':'Find a health facility closer to home.';
+      document.querySelector('.hero-lede').textContent=hindi?'राज्य, जिला और सुविधा के प्रकार के अनुसार स्वास्थ्य सुविधाएँ सीधे इसी वेबसाइट पर खोजें।':'Search hospitals and health facilities across India directly on this website. Filter live source records by state, district and facility type.';
     });
-    document.addEventListener('keydown',event=>{
-      if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();ui.search.focus();}
-    });
+    document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();ui.search.focus();}});
   }
   init();
 })();
