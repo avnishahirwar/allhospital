@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
-"""Build AllHospital.in as a free static GitHub Pages site."""
-import json, os, shutil
+"""Build AllHospital.in as a static, source-attributed GitHub Pages directory."""
+import html
+import json
+import os
+import re
+import shutil
+import unicodedata
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,6 +17,180 @@ BASE = os.environ.get(
     "ALLHOSPITAL_SITE_URL",
     "https://avnishahirwar.github.io/allhospital/"
 ).rstrip("/") + "/"
+
+def slug(value):
+    text = unicodedata.normalize("NFKD", str(value or "")).encode("ascii", "ignore").decode()
+    return re.sub(r"(^-|-$)", "", re.sub(r"[^a-z0-9]+", "-", text.lower()))
+
+def esc(value):
+    return html.escape(str(value or ""), quote=True)
+
+def site_link(path=""):
+    return BASE + str(path).lstrip("/")
+
+def hospital_path(h):
+    return "hospital/{}/{}/{}/".format(
+        slug(h.get("state")),
+        slug(h.get("district")),
+        slug(h.get("name")) + "-" + slug(h.get("id"))
+    )
+
+def page_shell(title, description, canonical, body, depth=0, jsonld=None):
+    asset = site_link("assets/css/styles.css")
+    favicon = site_link("assets/favicon.svg")
+    nav = site_link()
+    ld = ""
+    if jsonld is not None:
+        ld = '<script type="application/ld+json">' + json.dumps(
+            jsonld, ensure_ascii=False, separators=(",", ":")
+        ).replace("</", "<\\/") + "</script>"
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(title)}</title><meta name="description" content="{esc(description)}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="{esc(canonical)}">
+<meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{esc(canonical)}">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="{asset}"><link rel="icon" href="{favicon}" type="image/svg+xml">
+{ld}
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header"><div class="shell header-inner">
+<a class="brand" href="{nav}"><span class="brand-mark">+</span><span class="brand-copy"><strong>AllHospital.in</strong><small>DIRECTORY</small></span></a>
+<nav class="main-nav" aria-label="Main navigation"><a href="{nav}">Directory</a><a href="{site_link('about/')}">About</a><a href="{site_link('data-sources/')}">Data sources</a><a href="{site_link('listing-claim/')}">For hospitals</a></nav>
+</div></header>
+<main id="main" class="shell content-main">{body}</main>
+<footer class="site-footer"><div class="shell footer-bottom"><span>© {date.today().year} AllHospital.in · Independent information directory</span><span>For emergencies in India, call 112.</span></div></footer>
+</body></html>"""
+
+def hospital_card(h):
+    path = site_link(hospital_path(h))
+    address = ", ".join(str(x) for x in (
+        h.get("address"), h.get("city"), h.get("district"),
+        h.get("state"), h.get("pinCode")
+    ) if x)
+    status = h.get("verificationStatus") == "verified"
+    featured = h.get("featuredActive") is True
+    specs = " · ".join(h.get("specialities") or [])
+    badges = []
+    if featured:
+        badges.append('<span class="tag tag-featured">FEATURED</span>')
+    badges.append(
+        '<span class="tag tag-verified">✓ VERIFIED</span>' if status
+        else '<span class="tag tag-muted">UNVERIFIED</span>'
+    )
+    contact = []
+    if h.get("phone"):
+        contact.append(f'<a href="tel:{esc(re.sub(r"[^+0-9]", "", str(h["phone"])))}">Call hospital</a>')
+    if h.get("website") and str(h["website"]).startswith(("https://", "http://")):
+        contact.append(f'<a href="{esc(h["website"])}" target="_blank" rel="noopener noreferrer">Official website</a>')
+    return (
+        '<article class="hospital-card"><div class="hospital-card-top"><div>'
+        f'<div class="hospital-type">{esc(h.get("facilityType") or "Hospital")}</div>'
+        f'<h3><a href="{esc(path)}">{esc(h.get("name"))}</a></h3></div>'
+        f'<div class="badges">{"".join(badges)}</div></div>'
+        f'<p class="hospital-address">{esc(address or "Address not available in source record")}</p>'
+        f'<div class="hospital-meta">{esc(h.get("ownership"))}{" · " + esc(specs) if specs else ""}</div>'
+        f'{"<div class=\\"hospital-links\\">" + " · ".join(contact) + "</div>" if contact else ""}'
+        f'<p class="listing-source">Source: {esc(h.get("sourceName"))} · {esc(h.get("sourceUpdatedAt") or "Update date not available")}</p>'
+        '</article>'
+    )
+
+def hospital_detail(h):
+    path = hospital_path(h)
+    canonical = site_link(path)
+    state_path = "states/" + slug(h.get("state")) + "/"
+    district_path = "districts/" + slug(h.get("state")) + "/" + slug(h.get("district")) + "/"
+    name = str(h.get("name") or "Hospital")
+    address = ", ".join(str(x) for x in (
+        h.get("address"), h.get("city"), h.get("district"),
+        h.get("state"), h.get("pinCode")
+    ) if x)
+    photo = ""
+    if h.get("photoUrl") and h.get("photoRights"):
+        photo_url = str(h["photoUrl"])
+        if photo_url.startswith(("https://", "http://")):
+            photo = f'<figure><img src="{esc(photo_url)}" alt="{esc(name)}" loading="lazy" width="900"><figcaption>Image source and reuse rights: {esc(h.get("photoRights"))}</figcaption></figure>'
+    details = [
+        ("Facility type", h.get("facilityType")),
+        ("Ownership", h.get("ownership")),
+        ("Address", address),
+        ("PIN code", h.get("pinCode")),
+        ("Phone", h.get("phone")),
+        ("Email", h.get("email")),
+        ("Website", h.get("website")),
+        ("Operator / management", h.get("ownerName")),
+        ("Registration / accreditation", h.get("registrationId")),
+        ("Specialities", ", ".join(h.get("specialities") or [])),
+        ("Services", ", ".join(h.get("services") or [])),
+        ("Emergency service", h.get("emergencyAvailability")),
+        ("Last checked", h.get("lastChecked")),
+        ("Source updated", h.get("sourceUpdatedAt"))
+    ]
+    rows = []
+    for label, value in details:
+        if value:
+            if label == "Phone":
+                value = f'<a href="tel:{esc(re.sub(r"[^+0-9]", "", str(value)))}">{esc(value)}</a>'
+            elif label == "Email":
+                value = f'<a href="mailto:{esc(value)}">{esc(value)}</a>'
+            elif label == "Website" and str(value).startswith(("https://", "http://")):
+                value = f'<a href="{esc(value)}" rel="nofollow noopener noreferrer">{esc(value)}</a>'
+            else:
+                value = esc(value)
+            rows.append(f'<div class="profile-row"><dt>{esc(label)}</dt><dd>{value}</dd></div>')
+    status = h.get("verificationStatus") == "verified"
+    badge = '<span class="tag tag-verified">✓ VERIFIED</span>' if status else '<span class="tag tag-muted">UNVERIFIED</span>'
+    if h.get("featuredActive"):
+        badge += ' <span class="tag tag-featured">FEATURED LISTING</span>'
+    source_url = h.get("sourceUrl") or ""
+    source_link = f'<a href="{esc(source_url)}" rel="nofollow noopener noreferrer">{esc(h.get("sourceName") or "Source")}</a>' if str(source_url).startswith(("https://", "http://")) else esc(h.get("sourceName"))
+    body = f"""
+<p class="eyebrow eyebrow-dark">HOSPITAL PROFILE</p>
+<p class="breadcrumbs"><a href="{site_link()}">India</a> / <a href="{site_link(state_path)}">{esc(h.get("state"))}</a> / <a href="{site_link(district_path)}">{esc(h.get("district"))}</a></p>
+<h1>{esc(name)}</h1><p>{badge}</p>
+<p class="lead">{esc(h.get("facilityType") or "Hospital")} in {esc(h.get("district"))}, {esc(h.get("state"))}.</p>
+{photo}
+<section class="content-card"><h2>Hospital information</h2><dl class="profile-details">{"".join(rows) if rows else "<p>Detailed public contact information has not yet been supplied by a verified source.</p>"}</dl></section>
+<section class="content-card"><h2>Verification and listing status</h2>
+<p>{"This listing has a separate evidence review." if status else "This listing is currently unverified. Its presence in this directory is not an endorsement."}</p>
+<p>Paid or featured placement does not create a Verified badge.</p>
+</section>
+<section class="content-card"><h2>Source and update history</h2><p>Source: {source_link or "Not recorded"}</p>
+<p>Source URL: {f'<a href="{esc(source_url)}">{esc(source_url)}</a>' if source_url else "Not recorded"}</p>
+<p>Last checked by directory: {esc(h.get("lastChecked") or "Not recorded")}</p></section>
+<p class="notice">Call the hospital to confirm its current address, contact details and services before travelling. For emergencies in India, call 112.</p>
+<p><a href="{site_link()}">← Back to the directory</a></p>"""
+    jsonld = {
+        "@context": "https://schema.org",
+        "@type": "Hospital",
+        "name": name,
+        "url": canonical,
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": h.get("address"),
+            "addressLocality": h.get("city") or h.get("district"),
+            "addressRegion": h.get("state"),
+            "postalCode": h.get("pinCode"),
+            "addressCountry": "IN"
+        }
+    }
+    for key, prop in (("phone", "telephone"), ("email", "email"), ("website", "sameAs")):
+        if h.get(key):
+            jsonld[prop] = h[key]
+    if h.get("photoUrl") and h.get("photoRights"):
+        jsonld["image"] = h["photoUrl"]
+    if h.get("latitude") and h.get("longitude"):
+        jsonld["geo"] = {"@type":"GeoCoordinates","latitude":h["latitude"],"longitude":h["longitude"]}
+    return page_shell(
+        f"{name} in {h.get('district')}, {h.get('state')} | AllHospital.in",
+        f"Find contact details, location and public information for {name} in {h.get('district')}, {h.get('state')}.",
+        canonical, body, jsonld=jsonld
+    )
 
 def main():
     if OUT.exists():
@@ -49,27 +229,71 @@ def main():
     for route, (title, description, body) in pages.items():
         folder = OUT / route
         folder.mkdir(parents=True, exist_ok=True)
-        page = (
-            '<!doctype html><html lang="en"><head><meta charset="utf-8">'
-            '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>{title} | AllHospital.in</title>'
-            f'<meta name="description" content="{description}">'
-            f'<link rel="canonical" href="{BASE}{route}/">'
-            '<link rel="stylesheet" href="../assets/css/styles.css">'
-            '<link rel="icon" href="../assets/favicon.svg"></head><body>'
-            '<header class="site-header"><div class="shell header-inner">'
-            '<a class="brand" href="../index.html"><span class="brand-mark">+</span>'
-            '<span class="brand-copy"><strong>AllHospital.in</strong><small>DIRECTORY</small></span></a>'
-            '<nav class="main-nav"><a href="../index.html">Directory</a>'
-            '<a href="../data-sources/">Data sources</a><a href="../listing-claim/">For hospitals</a></nav>'
-            f'</div></header><main class="shell content-main">{body}'
-            '<p><a href="../index.html">← Back to directory</a></p></main>'
-            '<footer class="site-footer"><div class="shell footer-bottom">'
-            '© AllHospital.in · Independent information directory</div></footer></body></html>'
-        )
+        page = page_shell(title + " | AllHospital.in", description, site_link(route + "/"),
+                          f'<section class="content-card">{body}<p><a href="{site_link()}">← Back to directory</a></p></section>')
         (folder / "index.html").write_text(page, encoding="utf-8")
 
-    # Until the custom domain is purchased and connected, publish correct project-site canonicals.
+    hospital_data = json.loads((OUT / "data/hospitals.json").read_text(encoding="utf-8"))
+    admin_data = json.loads((OUT / "data/india-admin.json").read_text(encoding="utf-8"))
+    hospitals = [h for h in hospital_data.get("hospitals", []) if h.get("status") != "hidden"]
+    pages_count = 1 + len(pages)
+    sitemap_urls = [site_link()] + [site_link(route + "/") for route in pages]
+
+    # Publish useful state and district landing pages only when verified source-backed listings exist.
+    by_state = {}
+    by_district = {}
+    for h in hospitals:
+        by_state.setdefault(h.get("state"), []).append(h)
+        by_district.setdefault((h.get("state"), h.get("district")), []).append(h)
+
+    for state, items in by_state.items():
+        if not state or not items:
+            continue
+        route = "states/" + slug(state) + "/"
+        cards = "".join(hospital_card(h) for h in sorted(items, key=lambda x: x.get("name", "").casefold()))
+        body = f'<p class="eyebrow eyebrow-dark">STATE HOSPITAL DIRECTORY</p><h1>Hospitals in {esc(state)}</h1><p class="lead">Source-attributed public listings in {esc(state)}.</p><div class="hospital-grid">{cards}</div><p><a href="{site_link()}">← Back to India directory</a></p>'
+        folder = OUT / route
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "index.html").write_text(page_shell(
+            f"Hospitals in {state} | AllHospital.in",
+            f"Find government and private hospitals in {state}, India, with source-attributed public information.",
+            site_link(route), body
+        ), encoding="utf-8")
+        sitemap_urls.append(site_link(route))
+        pages_count += 1
+
+    for (state, district), items in by_district.items():
+        if not state or not district or not items:
+            continue
+        route = "districts/" + slug(state) + "/" + slug(district) + "/"
+        cards = "".join(hospital_card(h) for h in sorted(items, key=lambda x: x.get("name", "").casefold()))
+        body = f'<p class="eyebrow eyebrow-dark">DISTRICT HOSPITAL DIRECTORY</p><h1>Hospitals in {esc(district)}, {esc(state)}</h1><p class="lead">Government and private facilities with source details.</p><div class="hospital-grid">{cards}</div><p><a href="{site_link()}">← Back to India directory</a></p>'
+        folder = OUT / route
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "index.html").write_text(page_shell(
+            f"Hospitals in {district}, {state} | AllHospital.in",
+            f"Search hospitals in {district}, {state}. Review location, public contact information and source details.",
+            site_link(route), body
+        ), encoding="utf-8")
+        sitemap_urls.append(site_link(route))
+        pages_count += 1
+
+    for h in hospitals:
+        route = hospital_path(h)
+        folder = OUT / route
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "index.html").write_text(hospital_detail(h), encoding="utf-8")
+        sitemap_urls.append(site_link(route))
+        pages_count += 1
+
+    (OUT / "404.html").write_text(page_shell(
+        "Page not found | AllHospital.in",
+        "The requested AllHospital.in page could not be found.",
+        site_link("404.html"),
+        '<section class="content-card"><h1>Page not found</h1><p>The page may have moved or the hospital record may no longer be published.</p><p><a href="' + site_link() + '">Return to the directory</a></p></section>'
+    ), encoding="utf-8")
+
+    # Rewrite production-domain canonicals/links until the custom domain is purchased.
     for path in OUT.rglob("*"):
         if path.is_file() and path.suffix.lower() in {".html", ".txt", ".yaml", ".yml"}:
             text = path.read_text(encoding="utf-8")
@@ -78,22 +302,19 @@ def main():
             path.write_text(text, encoding="utf-8")
 
     (OUT / "robots.txt").write_text(
-        f"User-agent: *\nAllow: /\nDisallow: /data/incoming/\nSitemap: {BASE}sitemap.xml\n",
+        f"User-agent: *\\nAllow: /\\nSitemap: {BASE}sitemap.xml\\n",
         encoding="utf-8"
     )
-    urls = [BASE] + [BASE + route + "/" for route in pages]
-    today = __import__("datetime").date.today().isoformat()
-    sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n'
-    sitemap += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    today = date.today().isoformat()
+    sitemap = '<?xml version="1.0" encoding="UTF-8"?>\\n'
+    sitemap += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n'
     sitemap += "".join(
-        f"<url><loc>{url}</loc><lastmod>{today}</lastmod></url>\n"
-        for url in sorted(urls)
+        f"<url><loc>{esc(url)}</loc><lastmod>{today}</lastmod></url>\\n"
+        for url in sorted(set(sitemap_urls))
     )
-    sitemap += "</urlset>\n"
+    sitemap += "</urlset>\\n"
     (OUT / "sitemap.xml").write_text(sitemap, encoding="utf-8")
-
-    hospital_data = json.loads((OUT / "data/hospitals.json").read_text(encoding="utf-8"))
-    print(f"Built {len(urls)} pages and {len(hospital_data['hospitals'])} hospital profiles into {OUT}")
+    print(f"Built {pages_count} pages and {len(hospitals)} hospital profiles; loaded {len(admin_data.get('districts', []))} districts into {OUT}")
 
 if __name__ == "__main__":
     main()
