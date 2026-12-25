@@ -242,7 +242,7 @@ def main():
         if any(h.get("verificationStatus") == "verified" for h in hospital_data["hospitals"]):
             raise ValueError("Historical source import must not assign Verified badges")
         (OUT / "data" / "hospitals.json").write_text(
-            json.dumps(hospital_data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+            json.dumps(hospital_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
     else:
         hospital_data = json.loads((OUT / "data/hospitals.json").read_text(encoding="utf-8"))
