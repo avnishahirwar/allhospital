@@ -108,6 +108,14 @@ try:
         if summary and not row.get("sourceUrl") and not all(sr.get("sourceDocument") for sr in row.get("sourceRecords", [])):
             errors.append(f"Hospital record has no source URL or document provenance: {row.get('name')}")
 
+    if summary and (SITE / "index.html").exists():
+        homepage = (SITE / "index.html").read_text(encoding="utf-8")
+        expected_count = len(rows)
+        if f"Madhya Pradesh document lists ({expected_count} historic profiles)" not in homepage:
+            errors.append("Homepage Madhya Pradesh filter count does not match generated profiles")
+        if f"Browse the {expected_count} Madhya Pradesh document listings" not in homepage:
+            errors.append("Homepage Madhya Pradesh source link count does not match generated profiles")
+
     if not admin.get("districtSource", {}).get("officialUrl"):
         errors.append("LGD district source provenance is missing")
     if admin.get("districtSource", {}).get("rowCount") != 785:
