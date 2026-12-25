@@ -61,5 +61,18 @@ class DirectoryDataTests(unittest.TestCase):
         self.assertTrue(all(row.get("verificationStatus") == "unverified" for row in rows))
         self.assertFalse(any(row.get("currentStatus") == "active" for row in rows))
 
+    def test_mp_private_hospital_advisory_has_220_attributed_rows(self):
+        payload = (ROOT / "data/sources/mp-hospital-advisory.json.gz.b64").read_text(encoding="ascii").strip()
+        advisory = json.loads(gzip.decompress(base64.b64decode(payload)).decode("utf-8"))
+        rows = advisory["records"]
+        self.assertEqual(len(rows), 220)
+        self.assertEqual(advisory["importSummary"]["alreadyEmpanelledRows"], 146)
+        self.assertEqual(advisory["importSummary"]["temporaryEmpanelmentRows"], 74)
+        self.assertEqual(len({row["hospitalId"] for row in rows}), 220)
+        self.assertTrue(all(row.get("name") and row.get("district") and row.get("hospitalId") for row in rows))
+        self.assertTrue(all(row.get("section") in {"already_empanelled", "temporary_empanelment"} for row in rows))
+        self.assertEqual(advisory["source"]["sourceDocumentDate"], "2020-06-18")
+        self.assertTrue(all(not any(len(phone) == 20 for phone in row.get("phones", [])) for row in rows))
+
 if __name__ == "__main__":
     unittest.main()
