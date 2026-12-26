@@ -355,7 +355,7 @@ async function startRazorpayCheckout(request, env) {
     } else {
       checkoutType = "subscription";
       const planId = await getOrCreateRazorpayPlan(env, env.DB, row);
-      const totalCount = row.billing_cycle === "monthly" ? 1200 : 100;
+      const totalCount = row.billing_cycle === "monthly" ? 1200 : 30;
       const sub = await razorpayApi(env, "subscriptions", "POST", {
         plan_id: planId,
         total_count: totalCount,
@@ -405,13 +405,36 @@ async function startRazorpayCheckout(request, env) {
   }
 }
 
+async function paymentTransactionExists(env, paymentId, requestId, amountMinor) {
+  const row = await env.DB.prepare(
+    "SELECT request_id, amount_minor, currency, status FROM payment_transactions WHERE provider_payment_id=?"
+  ).bind(paymentId).first();
+  if (!row) return false;
+  if (row.request_id !== requestId || Number(row.amount_minor) !== Number(amountMinor) || row.currency !== "INR" || row.status !== "captured") {
+    throw new Error("A previously recorded payment ID does not match this transaction.");
+  }
+  return true;
+}
+
+async function storePaymentTransaction(env, paymentOrder, payment, subscriptionId = null) {
+  const paidAt = isoFromRazorpaySeconds(payment.created_at) || new Date().toISOString();
+  await env.DB.prepare(
+    "INSERT OR IGNORE INTO payment_transactions (transaction_id, provider_payment_id, request_id, payment_order_id, provider_order_id, provider_subscription_id, amount_minor, currency, status, captured_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'captured', ?)"
+  ).bind(
+    crypto.randomUUID(), payment.id, paymentOrder.request_id, paymentOrder.payment_order_id,
+    payment.order_id || null, subscriptionId || null, Number(payment.amount), payment.currency, paidAt
+  ).run();
+}
+
 async function recordOneTimePayment(env, paymentOrder, payment) {
   if (!isCapturedPayment(payment) ||
       payment.order_id !== paymentOrder.provider_order_id ||
       Number(payment.amount) !== paymentOrder.amount_minor || payment.currency !== paymentOrder.currency) {
     throw new Error("Captured payment details do not match the stored order.");
   }
+  if (await paymentTransactionExists(env, payment.id, paymentOrder.request_id, paymentOrder.amount_minor)) return;
   const paidAt = isoFromRazorpaySeconds(payment.created_at) || new Date().toISOString();
+  await storePaymentTransaction(env, paymentOrder, payment);
   await env.DB.prepare(
     "UPDATE payment_orders SET provider_payment_id=?, status='paid', signature_verified=1, paid_at=?, updated_at=CURRENT_TIMESTAMP WHERE payment_order_id=?"
   ).bind(payment.id, paidAt, paymentOrder.payment_order_id).run();
@@ -460,6 +483,12 @@ async function recordSubscriptionCharge(env, paymentOrder, subscription, payment
     throw new Error("Captured recurring payment details do not match the subscription plan.");
   }
 
+  if (await paymentTransactionExists(env, payment.id, paymentOrder.request_id, paymentOrder.amount_minor)) {
+    const existing = await env.DB.prepare(
+      "SELECT subscription_code, period_ends_at FROM hospital_subscriptions WHERE provider_subscription_id=?"
+    ).bind(subscription.id).first();
+    return { subscriptionCode: existing?.subscription_code || null, paidThrough: existing?.period_ends_at || null, duplicate: true };
+  }
   const paidAt = isoFromRazorpaySeconds(payment.created_at) || new Date().toISOString();
   const startAt = isoFromRazorpaySeconds(subscription.current_start) || paidAt;
   const endAt = isoFromRazorpaySeconds(subscription.current_end);
@@ -490,6 +519,7 @@ async function recordSubscriptionCharge(env, paymentOrder, subscription, payment
     ).run();
   }
 
+  await storePaymentTransaction(env, paymentOrder, payment, subscription.id);
   await env.DB.prepare(
     "UPDATE payment_orders SET provider_payment_id=?, status='paid', signature_verified=1, paid_at=?, updated_at=CURRENT_TIMESTAMP WHERE payment_order_id=?"
   ).bind(payment.id, paidAt, paymentOrder.payment_order_id).run();
