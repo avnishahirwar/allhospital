@@ -98,3 +98,14 @@
 - Updated the national feed count language to identify 165,111 as a mixed facility-record snapshot dated 26 December 2026, not a hospital census.
 - Explicitly disclosed that the 280 Madhya Pradesh document-based profiles are historical and currently unverified. The verification standards page does not claim an operational evidence-review workflow or verified facilities.
 - Automated build validation now requires the About, Data Sources and Verification pages and checks key source-limit statements, homepage links, sitemap presence and absence of the unrelated Friendly Calculator redirect.
+
+
+## Public originality and trust transparency — 26 December 2026
+
+- Added original About, Data Sources and Verification Standards page copy and linked the Verification page from the homepage, shared navigation and sitemap.
+- Removed the unused Friendly Calculator cross-domain redirect from AllHospital's generated page shell and homepage. AllHospital remains a separate site.
+- Public brand wording is “AllHospital” until the allhospital.in custom domain is purchased and connected. The Vercel project currently serves allhospital.vercel.app.
+- Corrected homepage labels to distinguish 36 official State/UT reference entries from 34 distinct State/UT labels currently returned by the live source.
+- Updated the national feed count language to identify 165,111 as a mixed facility-record snapshot dated 26 December 2026, not a hospital census.
+- Explicitly disclosed that the 280 Madhya Pradesh document-based profiles are historical and currently unverified. The verification standards page does not claim an operational evidence-review workflow or verified facilities.
+- Automated build validation now requires the About, Data Sources and Verification pages and checks key source-limit statements, homepage links, sitemap presence and absence of the unrelated Friendly Calculator redirect.
