@@ -41,3 +41,8 @@
 - No customer request has been submitted as a test record in the production database; do not create fake leads in production.
 - End-to-end form POST and admin-authenticated flows must be verified with an authorised test submission before opening the service to customers.
 - This document is an implementation record, not legal advice. Review privacy/consumer/service terms for each country before selling there.
+
+
+## Private admin and payment controls
+
+The private console is a distinct Cloudflare Worker protected by Cloudflare Access and exact-email allowlisting. It can review requests, issue/record invoices, activate one-time work or a monthly/annual subscription after cleared bank credit, renew, schedule cancellation at the end of the paid period, and resolve cancellation/privacy requests. A generic edit cannot mark an invoice paid. International activation and renewal are blocked until inward-remittance and tax arrangements are confirmed. The console and its APIs are served from the same protected Worker origin; the static public directory does not contain customer records.
