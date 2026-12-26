@@ -77,3 +77,16 @@
 .admin-record-actions button,.admin-record-actions select{font:inherit;font-size:11px;border:1px solid #cddde3;border-radius:7px;background:#f7fafb;padding:8px;color:var(--ink)}
 .admin-empty{border:1px dashed #cbd9df;border-radius:10px;padding:20px;color:var(--muted);font-size:13px}
 @media(max-width:700px){.form-card{padding:16px}.form-grid{grid-template-columns:1fr}.form-span{grid-column:auto}.admin-login{grid-template-columns:1fr}.admin-records{grid-template-columns:1fr}.admin-toolbar{align-items:flex-start;flex-direction:column}}
+
+/* Original AllHospital trust and methodology components */
+.verification-callout{background:var(--teal-soft);border:1px solid #cce5e2;border-left:4px solid var(--teal);border-radius:10px;padding:16px 18px;margin:18px 0;color:#1b4653;font-size:14px}
+.verification-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}
+.verification-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 5px 18px rgba(16,42,67,.035)}
+.verification-card h3{font-size:17px;color:var(--navy);margin:12px 0 7px}
+.verification-card p{font-size:13px;color:#526b79;margin:0}
+.verification-card .tag{display:inline-flex}
+.content-card h2{margin-top:25px}
+.content-card h2:first-of-type{margin-top:18px}
+.content-card ul{padding-left:22px}
+.content-card li{margin:7px 0}
+@media(max-width:760px){.verification-grid{grid-template-columns:1fr}}
