@@ -224,7 +224,7 @@ async function adminAction(request, env, path) {
     const req = await env.DB.prepare("SELECT * FROM subscription_requests WHERE request_id = ?").bind(match[1]).first();
     if (!req) return json({ ok: false, error: "Request not found." }, 404);
     if (["active","rejected","closed"].includes(req.status)) return json({ ok: false, error: "Request cannot be activated in its current state." }, 409);
-    if (req.country !== "India" && env.ALLOW_INTL_PAYMENTS !== "true") return json({ ok: false, error: "International payment activation is disabled until the receiving bank confirms inward remittance compliance." }, 409);
+    if ((req.country !== "India" || req.currency !== "INR") && env.ALLOW_INTL_PAYMENTS !== "true") return json({ ok: false, error: "International payment activation is disabled until the receiving bank confirms inward remittance compliance, documentation and charges." }, 409);
     const invoiceReference = text(body.invoiceReference, 100);
     const paymentReference = text(body.paymentReference, 120);
     if (!invoiceReference || !paymentReference) return json({ ok: false, error: "Record the invoice reference and confirmed bank payment reference." }, 400);
@@ -256,8 +256,9 @@ async function adminAction(request, env, path) {
   match = path.match(/^\/api\/admin\/subscriptions\/([0-9a-f-]+)\/renew$/i);
   if (match && request.method === "POST") {
     const body = await request.json();
-    const sub = await env.DB.prepare("SELECT * FROM hospital_subscriptions WHERE subscription_id = ?").bind(match[1]).first();
+    const sub = await env.DB.prepare("SELECT s.*, r.country, r.currency AS request_currency FROM hospital_subscriptions s JOIN subscription_requests r ON r.request_id = s.request_id WHERE s.subscription_id = ?").bind(match[1]).first();
     if (!sub) return json({ ok: false, error: "Subscription not found." }, 404);
+    if ((sub.country !== "India" || sub.request_currency !== "INR") && env.ALLOW_INTL_PAYMENTS !== "true") return json({ ok: false, error: "International payment renewal is disabled until inward-remittance compliance and bank arrangements are confirmed." }, 409);
     if (sub.cancel_at_period_end) return json({ ok: false, error: "This subscription is set to cancel at period end." }, 409);
     const invoiceReference = text(body.invoiceReference, 100);
     const paymentReference = text(body.paymentReference, 120);
