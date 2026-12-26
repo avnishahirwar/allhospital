@@ -65,3 +65,18 @@ Official Clinical Establishments registers are published state-by-state. Each st
 ## Subscription and public request workflow
 
 See [docs/SUBSCRIPTIONS-AND-INQUIRIES.md](docs/SUBSCRIPTIONS-AND-INQUIRIES.md). Customer subscription and claim requests are captured by the Cloudflare Worker into the private AllHospital D1 database. The form does not charge customers: accepted work is invoiced manually and starts after cleared bank/merchant UPI credit is confirmed. Automatic card billing and auto-debit are not enabled.
+
+
+## Subscription and customer self-service — 26 December 2026
+- Plans: /subscriptions/ with one-time Profile Setup, monthly and annual packages, and a public plan-request form.
+- Status lookup and cancellation request: added to the Plans & Services page. The customer uses the request/subscription reference and the same billing email used when submitting.
+- Hospital claim/correction: /listing-claim/.
+- Privacy data request: /privacy/.
+- Restricted admin console: /admin/requests/, marked noindex,nofollow and excluded from the sitemap. API access requires a Cloudflare Worker secret ADMIN_TOKEN; the key is never included in client-side files or Git.
+- Existing Worker: allhospital-public-requests; existing D1 database: allhospital-directory. New additive migration: migrations/0003_subscription_admin_lifecycle.sql.
+- Admins can review enquiries, record invoice status, activate one-time services or recurring subscriptions only after cleared bank credit, record manual renewals, approve/reject cancellations and resolve privacy requests.
+- Payment mode: manual invoice + bank transfer / bank-approved merchant UPI. No card checkout, payment gateway, UPI AutoPay, recurring debit or automatic renewal is configured.
+- International activation/renewal remains blocked until the receiving bank confirms inward-remittance documentation, applicable compliance and fees. No ALLOW_INTL_PAYMENTS setting is enabled.
+- No customer notification email is sent automatically. The owner must manually reply to the organisation, issue invoices, confirm credit, send subscription codes and check requests.
+- No patient records, symptoms, diagnoses, identity documents, bank credentials, UPI PINs or OTPs are accepted by the forms.
+- Free-tier anti-abuse controls are origin allowlisting, honeypot, daily hashed-network limit, per-email rate limit, field validation and no-store responses. Turnstile challenge is not enabled.
