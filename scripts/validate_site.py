@@ -31,6 +31,7 @@ if (SITE / "index.html").exists():
     for label, pattern in [
         ("title", r"<title>[^<]+</title>"),
         ("description", r'<meta name="description" content="[^"]+"'),
+        ("Google Search Console verification", r'<meta name="google-site-verification" content="yCU-M81QAz8gmhY1dFrABsdA4SfNsyAsbxq7-3Do_IQ">'),
         ("canonical", r'<link rel="canonical" href="https://[^"]+"'),
         ("H1", r"<h1[ >]"),
         ("state filter", r'id="stateFilter"'),
