@@ -134,5 +134,27 @@ class DirectoryDataTests(unittest.TestCase):
         self.assertNotIn("sessionStorage", worker)
         self.assertNotIn("Authorization", worker)
 
+
+    def test_original_about_data_sources_and_verification_pages(self):
+        site = ROOT / "_site"
+        about = (site / "about/index.html").read_text(encoding="utf-8")
+        sources = (site / "data-sources/index.html").read_text(encoding="utf-8")
+        verification = (site / "verification/index.html").read_text(encoding="utf-8")
+        homepage = (site / "index.html").read_text(encoding="utf-8")
+        sitemap = (site / "sitemap.xml").read_text(encoding="utf-8")
+
+        self.assertIn("independent public-information directory", about)
+        self.assertIn("280 unique profiles", sources)
+        self.assertIn("34 distinct State/UT labels", sources)
+        self.assertIn("36 official State/UT reference entries", sources)
+        self.assertIn("All 280 Madhya Pradesh document-based profiles are marked unverified", verification)
+        self.assertIn("Payment never changes", verification)
+        self.assertIn("verification/", homepage)
+        self.assertIn("/verification/", sitemap)
+        self.assertIn("36 official State/UT references", homepage)
+        self.assertIn("280 unique profiles", homepage)
+        self.assertNotIn("friendlycalculator.in", homepage)
+        self.assertNotIn("AllHospital.in", homepage)
+
 if __name__ == "__main__":
     unittest.main()
