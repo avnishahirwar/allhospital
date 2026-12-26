@@ -408,6 +408,34 @@ async function recordOneTimePayment(env, paymentOrder, payment) {
   });
 }
 
+async function ensurePendingRazorpaySubscription(env, paymentOrder, subscription) {
+  const existing = await env.DB.prepare(
+    "SELECT subscription_id FROM hospital_subscriptions WHERE provider_subscription_id=?"
+  ).bind(subscription.id).first();
+  if (existing) {
+    await env.DB.prepare(
+      "UPDATE hospital_subscriptions SET provider_subscription_status=?, updated_at=CURRENT_TIMESTAMP WHERE subscription_id=?"
+    ).bind(subscription.status || "authenticated", existing.subscription_id).run();
+    return existing.subscription_id;
+  }
+  const subscriptionId = crypto.randomUUID();
+  const subscriptionCode = "AHS-" + crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
+  await env.DB.prepare(
+    "INSERT INTO hospital_subscriptions (subscription_id, subscription_code, request_id, organization_name, plan_code, billing_cycle, amount_minor, currency, payment_status, subscription_status, provider_subscription_id, provider_subscription_status) VALUES (?, ?, ?, ?, ?, ?, ?, 'INR', 'pending', 'pending', ?, ?)"
+  ).bind(
+    subscriptionId, subscriptionCode, paymentOrder.request_id, paymentOrder.organization_name,
+    paymentOrder.plan_code, paymentOrder.billing_cycle, paymentOrder.amount_minor,
+    subscription.id, subscription.status || "authenticated"
+  ).run();
+  await env.DB.prepare(
+    "UPDATE subscription_requests SET status='awaiting_payment', payment_status='pending', updated_at=CURRENT_TIMESTAMP WHERE request_id=? AND payment_status<>'paid'"
+  ).bind(paymentOrder.request_id).run();
+  await addAdminEvent(env.DB, "razorpay_subscription_mandate_pending", paymentOrder.request_id, subscriptionId, {
+    providerSubscriptionId: subscription.id, providerStatus: subscription.status || "authenticated"
+  });
+  return subscriptionId;
+}
+
 async function recordSubscriptionCharge(env, paymentOrder, subscription, payment) {
   if (!subscription?.id || subscription.id !== paymentOrder.provider_subscription_id) {
     throw new Error("Razorpay subscription reference does not match the stored request.");
@@ -549,6 +577,7 @@ async function handleRazorpayWebhook(request, env) {
           "SELECT * FROM payment_orders WHERE provider_subscription_id=?"
         ).bind(subscription.id).first();
         if (row) {
+          await ensurePendingRazorpaySubscription(env, row, subscription);
           await env.DB.prepare(
             "UPDATE payment_orders SET status=CASE WHEN status='created' THEN 'authorized' ELSE status END, updated_at=CURRENT_TIMESTAMP WHERE payment_order_id=?"
           ).bind(row.payment_order_id).run();
@@ -589,6 +618,13 @@ async function handleRazorpayWebhook(request, env) {
         await env.DB.prepare(
           "UPDATE payment_orders SET status='failed', provider_payment_id=?, updated_at=CURRENT_TIMESTAMP WHERE provider_order_id=? AND status<>'paid'"
         ).bind(payment.id || null, payment.order_id).run();
+      } else if (payment?.subscription_id) {
+        await env.DB.prepare(
+          "UPDATE hospital_subscriptions SET subscription_status='paused', payment_status='failed', updated_at=CURRENT_TIMESTAMP WHERE provider_subscription_id=? AND subscription_status<>'cancelled'"
+        ).bind(payment.subscription_id).run();
+        await env.DB.prepare(
+          "UPDATE payment_orders SET status='failed', provider_payment_id=?, updated_at=CURRENT_TIMESTAMP WHERE provider_subscription_id=? AND status<>'paid'"
+        ).bind(payment.id || null, payment.subscription_id).run();
       }
     }
 
