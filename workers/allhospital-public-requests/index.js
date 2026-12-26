@@ -472,13 +472,16 @@ async function recordSubscriptionCharge(env, paymentOrder, subscription, payment
     const subscriptionId = crypto.randomUUID();
     const subscriptionCode = "AHS-" + crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
     await env.DB.prepare(
-      "INSERT INTO hospital_subscriptions (subscription_id, subscription_code, request_id, organization_name, plan_code, billing_cycle, amount_minor, currency, payment_status, subscription_status, payment_reference, period_starts_at, period_ends_at, next_renewal_at, provider_subscription_id, provider_subscription_status, activated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'paid', 'active', ?, ?, ?, ?, ?, ?, ?)"
+      "INSERT OR IGNORE INTO hospital_subscriptions (subscription_id, subscription_code, request_id, organization_name, plan_code, billing_cycle, amount_minor, currency, payment_status, subscription_status, payment_reference, period_starts_at, period_ends_at, next_renewal_at, provider_subscription_id, provider_subscription_status, activated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'paid', 'active', ?, ?, ?, ?, ?, ?, ?)"
     ).bind(
       subscriptionId, subscriptionCode, paymentOrder.request_id, paymentOrder.organization_name,
       paymentOrder.plan_code, paymentOrder.billing_cycle, paymentOrder.amount_minor, "INR",
       payment.id, startAt, endAt, nextAt, subscription.id, subscription.status || "active", paidAt
     ).run();
-    current = { subscription_id: subscriptionId, subscription_code: subscriptionCode };
+    current = await env.DB.prepare(
+      "SELECT subscription_id, subscription_code FROM hospital_subscriptions WHERE provider_subscription_id=?"
+    ).bind(subscription.id).first();
+    if (!current) throw new Error("The captured subscription charge could not be recorded.");
   } else {
     await env.DB.prepare(
       "UPDATE hospital_subscriptions SET payment_status='paid', subscription_status='active', provider_subscription_status=?, payment_reference=?, period_starts_at=COALESCE(?,period_starts_at), period_ends_at=COALESCE(?,period_ends_at), next_renewal_at=COALESCE(?,next_renewal_at), updated_at=CURRENT_TIMESTAMP WHERE subscription_id=?"
