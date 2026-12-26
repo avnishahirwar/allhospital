@@ -93,6 +93,10 @@ class DirectoryDataTests(unittest.TestCase):
         script = ROOT / "public/assets/js/subscription-requests.js"
         self.assertTrue(script.is_file())
         self.assertIn('/api/public-requests', script.read_text(encoding="utf-8"))
+        worker = (ROOT / "workers/allhospital-public-requests/index.js").read_text(encoding="utf-8")
+        self.assertIn("intake_rate_limits", worker)
+        self.assertIn("CF-Connecting-IP", worker)
+        self.assertNotIn("TURNSTILE_SECRET", worker)
 
 if __name__ == "__main__":
     unittest.main()
