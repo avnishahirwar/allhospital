@@ -154,6 +154,43 @@ try:
 except Exception as exc:
     errors.append(f"Invalid live query setup: {exc}")
 
+# Validate the public subscription self-service and private admin routes.
+try:
+    plans_page = (SITE / "subscriptions/index.html").read_text(encoding="utf-8")
+    claims_page = (SITE / "listing-claim/index.html").read_text(encoding="utf-8")
+    privacy_page = (SITE / "privacy/index.html").read_text(encoding="utf-8")
+    admin_page = (SITE / "admin/requests/index.html").read_text(encoding="utf-8")
+    for form_id in ("requestStatusForm", "cancellationForm"):
+        if f'id="{form_id}"' not in plans_page:
+            errors.append(f"Subscription page is missing {form_id}")
+    if "data-public-request-form" not in plans_page:
+        errors.append("Subscription request form is missing")
+    if "data-public-request-form" not in claims_page:
+        errors.append("Hospital claim/correction form is missing")
+    if 'id="privacyRequestForm"' not in privacy_page:
+        errors.append("Privacy request form is missing")
+    if 'id="adminLoginForm"' not in admin_page or 'id="adminPanel"' not in admin_page:
+        errors.append("Private admin console is incomplete")
+    if 'name="robots" content="noindex,nofollow"' not in admin_page:
+        errors.append("Admin console must be marked noindex,nofollow")
+    sitemap_text = (SITE / "sitemap.xml").read_text(encoding="utf-8")
+    if "/admin/requests/" in sitemap_text:
+        errors.append("Private admin console must not appear in sitemap")
+    for asset in ("assets/js/subscription-requests.js", "assets/js/subscription-admin.js"):
+        if not (SITE / asset).is_file():
+            errors.append(f"Missing subscription/user-flow JavaScript asset: {asset}")
+    worker_source = (ROOT / "workers/allhospital-public-requests/index.js").read_text(encoding="utf-8")
+    for route in ("/api/request-status", "/api/cancel-subscription", "/api/privacy-request", "/api/admin/requests"):
+        if route not in worker_source:
+            errors.append(f"Request-management Worker is missing route {route}")
+    if "ADMIN_TOKEN" not in worker_source:
+        errors.append("Private request-management API must require the admin secret")
+    config_routes = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8")).get("rewrites", [])
+    if not any(r.get("source") == "/api/:path*" and "allhospital-public-requests.avnishahirwar.workers.dev/api/:path*" in r.get("destination", "") for r in config_routes):
+        errors.append("Vercel must proxy lifecycle API routes to the existing request Worker")
+except Exception as exc:
+    errors.append(f"Invalid subscription/customer-management pages: {exc}")
+
 if errors:
     print("VALIDATION FAILED")
     for error in errors:
