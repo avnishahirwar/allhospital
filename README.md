@@ -60,3 +60,14 @@ Official Clinical Establishments registers are published state-by-state. Each st
 - MP CM Dashboard CMRF Hospital-wise Report is recorded as an official source candidate: https://cmdashboard.mp.gov.in/CMOPortal/CMRF/Admin/ReportForm/frmHospitalWiseReport.aspx. The report destination requires authorized login; no report rows have been imported. Import only an export obtained by an authorized user and retain its source date and permission/terms.
 - A separate Cloudflare D1 database named `allhospital-directory` has been provisioned on the Free plan in APAC. Schema includes hospital sources/records, claims, listing orders, verification reviews and audit events. It currently contains no published hospital records and has not yet been connected to the public website or a claim/payment API.
 - Do not claim that native screenshots or device-level printing can be blocked; browser-level controls cannot guarantee that.
+
+
+## Hospital subscriptions and customer requests — 26 December 2026
+- Public service page: `/listing-claim/`. It contains monthly plan selection, subscription enquiry, reference-based status lookup, cancellation request, hospital listing claim/correction and privacy request forms.
+- Admin console: `/admin/subscriptions/` (noindex). Requests and subscription records are protected by server-side admin authentication; use the Cloudflare Worker secret `ADMIN_TOKEN`.
+- API Worker: `allhospital-subscriptions` at `https://allhospital-subscriptions.avnishahirwar.workers.dev`.
+- D1 database: existing `allhospital-directory`, bound as Worker `DB`. New tables are added by `migrations/0002_subscription_management.sql`; existing hospital/listing data is not removed.
+- Domestic payment mode: manually issued invoice followed by bank transfer or bank-approved merchant UPI. Admin activates or renews only after the owner confirms actual credit in the receiving bank account and records invoice/payment references.
+- No card checkout, payment gateway, UPI AutoPay, card auto-renewal or automatic debit is enabled. International activation/renewal is blocked pending bank/CA confirmation.
+- Customer information is limited to organisation and business-contact details. Do not submit patient medical information, identity documents, passwords, payment PINs or OTPs.
+- This is an enquiry and manual subscription workflow, not a hands-free payment processor. The owner must respond to enquiries, issue/reconcile invoices, manually renew subscriptions and review cancellation/claim/privacy requests.
