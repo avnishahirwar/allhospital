@@ -74,5 +74,25 @@ class DirectoryDataTests(unittest.TestCase):
         self.assertEqual(advisory["source"]["sourceDocumentDate"], "2020-06-18")
         self.assertTrue(all(not any(len(phone) == 20 for phone in row.get("phones", [])) for row in rows))
 
+
+    def test_subscription_and_claim_routes_are_built(self):
+        site = ROOT / "_site"
+        subscriptions = (site / "subscriptions/index.html").read_text(encoding="utf-8")
+        claims = (site / "listing-claim/index.html").read_text(encoding="utf-8")
+        self.assertIn('data-public-request-form', subscriptions)
+        self.assertIn('name="billingCycle"', subscriptions)
+        self.assertIn('value="yearly"', subscriptions)
+        self.assertIn('data-sitekey="0x4AAAAAAHB5dxTBNmMcMidX"', subscriptions)
+        self.assertIn('data-public-request-form', claims)
+        self.assertIn('value="correction"', claims)
+
+    def test_public_request_worker_rewrite_is_configured(self):
+        config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+        routes = config.get("rewrites", [])
+        self.assertTrue(any(r.get("source") == "/api/public-requests" and "allhospital-public-requests.avnishahirwar.workers.dev/api/public-requests" in r.get("destination", "") for r in routes))
+        script = ROOT / "public/assets/js/subscription-requests.js"
+        self.assertTrue(script.is_file())
+        self.assertIn('/api/public-requests', script.read_text(encoding="utf-8"))
+
 if __name__ == "__main__":
     unittest.main()
