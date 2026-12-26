@@ -53,3 +53,30 @@ The private console is a distinct Cloudflare Worker protected by Cloudflare Acce
 ## Editorial transparency
 
 The public site distinguishes source-listed data from a documented Verified review and promotional Featured placement. Current national source limits, the 34-label live coverage gap and the 280 unverified historical Madhya Pradesh profiles are stated on the Data Sources and Methodology pages. The directory does not claim a clinical quality ranking or complete national census.
+
+
+## Razorpay checkout and recurring subscriptions — 26 December 2026
+
+### Implemented in the checkout branch (not yet production enabled)
+- Public checkout start, one-time Razorpay Orders, monthly/yearly Razorpay Subscriptions and a customer retry flow.
+- One-time checkout creates an INR order on the server; the customer pays in Razorpay Standard Checkout; the Worker checks the HMAC signature and fetches the payment before activation.
+- Monthly/yearly checkout creates a Razorpay Plan and Subscription on the server. The customer gives separate recurring mandate consent; a mandate/authentication event does not itself activate the paid service. Activation follows a captured plan payment verified by the server/webhook.
+- Signed webhook endpoint: `POST /api/razorpay/webhook`. It verifies the raw request body using `X-Razorpay-Signature`, uses `x-razorpay-event-id` for duplicate detection, and handles one-time paid, subscription charge/status, failure and cancellation events.
+- D1 tables: `razorpay_plans`, `payment_orders`, `payment_webhook_events`, and immutable `payment_transactions`. Each captured provider payment ID is unique to prevent duplicate fulfilment; recurring charge history is preserved.
+- Customer request-status lookup displays gateway state and recent captured payment IDs. The private Access-protected admin dashboard includes transaction history and schedules provider-side subscription cancellation at paid-period end.
+- Recurring mandate duration is bounded to a maximum of 30 years: 1200 monthly charges or 30 annual charges.
+
+### Pricing and payment boundaries
+- India/INR online checkout only. USD and other countries remain manual quotation requests.
+- The gateway fee is charged by Razorpay, not AllHospital; no separate AllHospital monthly gateway plan is configured. Razorpay's current public list price is 2% + applicable GST per successful domestic transaction and zero setup/AMC, subject to account-specific offers/eligibility. Review the Razorpay Dashboard before going live.
+- UPI AutoPay general mandate ceiling is ₹15,000 per transaction. Above that, customers may need an eligible card or e-mandate and the merchant's Razorpay Subscriptions settings must have supported methods enabled.
+- Live key IDs are detected by their `rzp_live_` prefix. Live charge creation is blocked unless server-side flags confirm merchant live enablement, legal seller details and tax review.
+- Keys/secrets are not in source code, HTML, GitHub or Notion. They must be added as Cloudflare Worker secrets to both the public request and admin Workers.
+- Payment success only activates a managed service order. Delivery of profile setup/listing/website maintenance remains an AllHospital operations task; there is no self-service clinical product or patient portal.
+
+### Not yet configured or verified
+- No Razorpay merchant API credentials have been added. No real or test payment was attempted. No charge can be taken until the merchant supplies Test/Live API keys and webhook secret.
+- Razorpay Dashboard must enable Subscriptions and configure the webhook URL `https://allhospital-public-requests.avnishahirwar.workers.dev/api/razorpay/webhook` with the order, payment and subscription events.
+- Test-mode end-to-end order, mandate, successful charge, failed charge, duplicate webhook, cancellation and refund reconciliation remain to be executed using merchant-owned test credentials.
+- Live-mode activation must remain disabled until Razorpay KYC, legal seller identity, settlement bank account, tax/GST treatment, invoice and refund/cancellation terms are confirmed.
+- The current Vercel production deployment quota has previously blocked new production deploys. The checkout branch must pass CI and then be merged/deployed when the existing free quota is available; no paid upgrade is authorised.
