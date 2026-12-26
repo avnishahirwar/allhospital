@@ -57,7 +57,7 @@ function renderRequests(rows){
   item(details,"Reference",r.request_id);item(details,"Type",r.request_type);item(details,"Contact",r.contact_name+" · "+r.contact_role);
   item(details,"Email / phone",r.email+" · "+r.phone);item(details,"Location",[r.district,r.state,r.country].filter(Boolean).join(", "));
   item(details,"Plan / billing",(r.plan_code||"—")+" · "+(r.billing_cycle||"—"));item(details,"Price",money(r.amount_minor,r.currency));
-  item(details,"Request / payment",r.status+" · "+r.payment_status);item(details,"Invoice / payment reference",(r.invoice_reference||"—")+" · "+(r.payment_reference||"—"));
+  item(details,"Request / payment",r.status+" · "+r.payment_status);item(details,"Gateway payment",r.gateway_payment_status||"—");item(details,"Gateway references",[r.gateway_order_id,r.gateway_subscription_id,r.gateway_payment_id].filter(Boolean).join(" · ")||"—",true);item(details,"Invoice / payment reference",(r.invoice_reference||"—")+" · "+(r.payment_reference||"—"));
   item(details,"Message",r.message,true);card.append(details);
   const controls=node("div",undefined,"controls");
   const reqStatus=select(["new","in_review","awaiting_payment","rejected","closed"],r.status);
@@ -87,7 +87,7 @@ function renderSubscriptions(rows){
   const card=node("article",undefined,"record");card.append(node("h3",r.organization_name||"Organisation"));
   const details=node("div",undefined,"details");
   item(details,"Subscription",r.subscription_code);item(details,"Request",r.request_id);item(details,"Plan / interval",r.plan_code+" · "+r.billing_cycle);
-  item(details,"Amount",money(r.amount_minor,r.currency));item(details,"Status / payment",r.subscription_status+" · "+r.payment_status);
+  item(details,"Amount",money(r.amount_minor,r.currency));item(details,"Status / payment",r.subscription_status+" · "+r.payment_status);item(details,"Razorpay subscription",r.provider_subscription_id||"Manual invoice");item(details,"Gateway status",r.provider_subscription_status||"—");
   item(details,"Paid through",r.period_ends_at);item(details,"Next renewal",r.next_renewal_at);item(details,"Invoice / payment",(r.invoice_reference||"—")+" · "+(r.payment_reference||"—"));
   card.append(details);
   const controls=node("div",undefined,"controls");const invoice=input("","New invoice reference");const paymentRef=input("","New cleared bank-credit reference");
@@ -99,7 +99,7 @@ function renderSubscriptions(rows){
     if(!confirm("Have you verified the cleared credit in the receiving bank account?"))return;
     await act("/api/admin/subscriptions/"+r.subscription_id+"/renew","POST",{invoiceReference:invoice.value,paymentReference:paymentRef.value,confirmClearedCredit:true});
    }));
-   actions.append(button("Stop future manual renewals",async()=>{
+   actions.append(button(r.provider_subscription_id ? "Cancel Razorpay renewal at period end" : "Stop future manual renewals",async()=>{
     if(!confirm("Set this subscription to stop at the end of its currently paid period? No refund is issued."))return;
     await act("/api/admin/subscriptions/"+r.subscription_id+"/cancel","POST",{reason:"Admin confirmed no future manual renewal."});
    },"danger"));
@@ -216,6 +216,24 @@ async function identityFor(request, env, ctx) {
   }
 }
 
+async function razorpayAdminApi(env, path, method = "POST", body = null) {
+  if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) {
+    throw new Error("Razorpay server credentials are not configured on the admin Worker.");
+  }
+  const auth = btoa(String(env.RAZORPAY_KEY_ID) + ":" + String(env.RAZORPAY_KEY_SECRET));
+  const response = await fetch("https://api.razorpay.com/v1/" + path.replace(/^\\//, ""), {
+    method,
+    headers: { "Authorization": "Basic " + auth, "Content-Type": "application/json", "Accept": "application/json" },
+    body: body === null ? undefined : JSON.stringify(body)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message = text(result?.error?.description || "Razorpay request failed.", 180);
+    throw new Error("Razorpay " + response.status + ": " + message);
+  }
+  return result;
+}
+
 async function addAdminEvent(db, eventType, requestId, subscriptionId, actor, details = {}) {
   await db.prepare(
     "INSERT INTO subscription_admin_events (request_id, subscription_id, event_type, details_json) VALUES (?, ?, ?, ?)"
@@ -224,8 +242,8 @@ async function addAdminEvent(db, eventType, requestId, subscriptionId, actor, de
 
 async function adminList(env, path) {
   const queries = {
-    "/api/admin/requests": "SELECT request_id, request_type, organization_name, facility_name, facility_url, contact_name, contact_role, email, phone, country, state, district, plan_code, billing_cycle, currency, amount_minor, message, status, payment_status, invoice_reference, payment_reference, admin_notes, created_at FROM subscription_requests ORDER BY created_at DESC LIMIT 100",
-    "/api/admin/subscriptions": "SELECT s.subscription_id, s.subscription_code, s.request_id, r.organization_name, r.email, r.contact_name, s.plan_code, s.billing_cycle, s.amount_minor, s.currency, s.payment_status, s.subscription_status, s.payment_reference, s.invoice_reference, s.period_starts_at, s.period_ends_at, s.next_renewal_at, s.cancel_at_period_end FROM hospital_subscriptions s LEFT JOIN subscription_requests r ON r.request_id = s.request_id ORDER BY s.created_at DESC LIMIT 100",
+    "/api/admin/requests": "SELECT r.request_id, r.request_type, r.organization_name, r.facility_name, r.facility_url, r.contact_name, r.contact_role, r.email, r.phone, r.country, r.state, r.district, r.plan_code, r.billing_cycle, r.currency, r.amount_minor, r.message, r.status, r.payment_status, r.invoice_reference, r.payment_reference, r.admin_notes, r.created_at, (SELECT p.status FROM payment_orders p WHERE p.request_id=r.request_id ORDER BY p.created_at DESC LIMIT 1) AS gateway_payment_status, (SELECT p.provider_order_id FROM payment_orders p WHERE p.request_id=r.request_id ORDER BY p.created_at DESC LIMIT 1) AS gateway_order_id, (SELECT p.provider_subscription_id FROM payment_orders p WHERE p.request_id=r.request_id ORDER BY p.created_at DESC LIMIT 1) AS gateway_subscription_id, (SELECT p.provider_payment_id FROM payment_orders p WHERE p.request_id=r.request_id ORDER BY p.created_at DESC LIMIT 1) AS gateway_payment_id FROM subscription_requests r ORDER BY r.created_at DESC LIMIT 100",
+    "/api/admin/subscriptions": "SELECT s.subscription_id, s.subscription_code, s.request_id, r.organization_name, r.email, r.contact_name, s.plan_code, s.billing_cycle, s.amount_minor, s.currency, s.payment_status, s.subscription_status, s.payment_reference, s.invoice_reference, s.period_starts_at, s.period_ends_at, s.next_renewal_at, s.cancel_at_period_end, s.provider_subscription_id, s.provider_subscription_status FROM hospital_subscriptions s LEFT JOIN subscription_requests r ON r.request_id = s.request_id ORDER BY s.created_at DESC LIMIT 100",
     "/api/admin/cancellations": "SELECT cancellation_id, reference_code, subscription_code, email, reason, status, created_at FROM subscription_cancellation_requests ORDER BY created_at DESC LIMIT 100",
     "/api/admin/privacy": "SELECT privacy_request_id, reference_code, email, request_type, details, status, created_at FROM privacy_data_requests ORDER BY created_at DESC LIMIT 100"
   };
@@ -308,6 +326,7 @@ async function adminAction(request, env, path, actor) {
     ).bind(match[1]).first();
     if (!sub) return json({ ok: false, error: "Subscription not found." }, 404);
     if ((sub.country !== "India" || sub.request_currency !== "INR") && env.ALLOW_INTL_PAYMENTS !== "true") return json({ ok: false, error: "International renewal is disabled until inward-remittance and tax requirements are confirmed." }, 409);
+    if (sub.provider_subscription_id) return json({ ok: false, error: "Razorpay manages renewals for this subscription. Manual renewal is disabled." }, 409);
     if (sub.cancel_at_period_end || !["active","paused"].includes(sub.subscription_status)) return json({ ok: false, error: "This subscription is not eligible for renewal." }, 409);
 
     const invoiceReference = text(body.invoiceReference, 100);
@@ -328,12 +347,23 @@ async function adminAction(request, env, path, actor) {
   if (match && request.method === "POST") {
     const body = await request.json();
     const note = text(body.reason, 600);
-    const result = await env.DB.prepare(
-      "UPDATE hospital_subscriptions SET cancel_at_period_end=1, updated_at=CURRENT_TIMESTAMP WHERE subscription_id=? AND subscription_status IN ('active','paused') AND cancel_at_period_end=0"
-    ).bind(match[1]).run();
-    if (!result.meta?.changes) return json({ ok: false, error: "Active subscription not found or cancellation already scheduled." }, 404);
-    await addAdminEvent(env.DB, "subscription_cancelled_at_paid_period_end", null, match[1], "primary_admin", { note });
-    return json({ ok: true, status: "cancel_at_period_end" });
+    const sub = await env.DB.prepare(
+      "SELECT subscription_id, request_id, provider_subscription_id, subscription_status, cancel_at_period_end FROM hospital_subscriptions WHERE subscription_id=?"
+    ).bind(match[1]).first();
+    if (!sub || !["active","paused"].includes(sub.subscription_status) || sub.cancel_at_period_end) {
+      return json({ ok: false, error: "Active subscription not found or cancellation already scheduled." }, 404);
+    }
+    let providerStatus = null;
+    if (sub.provider_subscription_id) {
+      const remote = await razorpayAdminApi(env, "subscriptions/" + encodeURIComponent(sub.provider_subscription_id) + "/cancel", "POST", { cancel_at_cycle_end: 1 });
+      if (remote.id !== sub.provider_subscription_id) return json({ ok: false, error: "Razorpay did not confirm the expected subscription cancellation." }, 502);
+      providerStatus = remote.status || "cancel_scheduled";
+    }
+    await env.DB.prepare(
+      "UPDATE hospital_subscriptions SET cancel_at_period_end=1, provider_subscription_status=COALESCE(?,provider_subscription_status), updated_at=CURRENT_TIMESTAMP WHERE subscription_id=?"
+    ).bind(providerStatus, match[1]).run();
+    await addAdminEvent(env.DB, "subscription_cancelled_at_paid_period_end", sub.request_id, match[1], "primary_admin", { note, providerStatus });
+    return json({ ok: true, status: "cancel_at_period_end", providerStatus });
   }
 
   match = path.match(/^\/api\/admin\/cancellations\/([0-9a-f-]+)\/resolve$/i);
@@ -344,16 +374,27 @@ async function adminAction(request, env, path, actor) {
     if (!["approved","rejected"].includes(status)) return json({ ok: false, error: "Choose approved or rejected." }, 400);
     const row = await env.DB.prepare("SELECT * FROM subscription_cancellation_requests WHERE cancellation_id=?").bind(match[1]).first();
     if (!row || ["approved","rejected"].includes(row.status)) return json({ ok: false, error: "Pending cancellation request not found." }, 404);
+    let providerStatus = null;
+    if (status === "approved") {
+      const sub = await env.DB.prepare(
+        "SELECT provider_subscription_id FROM hospital_subscriptions WHERE subscription_id=?"
+      ).bind(row.subscription_id).first();
+      if (sub?.provider_subscription_id) {
+        const remote = await razorpayAdminApi(env, "subscriptions/" + encodeURIComponent(sub.provider_subscription_id) + "/cancel", "POST", { cancel_at_cycle_end: 1 });
+        if (remote.id !== sub.provider_subscription_id) return json({ ok: false, error: "Razorpay did not confirm the expected cancellation." }, 502);
+        providerStatus = remote.status || "cancel_scheduled";
+      }
+    }
     await env.DB.prepare(
       "UPDATE subscription_cancellation_requests SET status=?, admin_notes=?, resolved_at=?, updated_at=CURRENT_TIMESTAMP WHERE cancellation_id=?"
     ).bind(status, notes, new Date().toISOString(), row.cancellation_id).run();
     if (status === "approved") {
       await env.DB.prepare(
-        "UPDATE hospital_subscriptions SET cancel_at_period_end=1, updated_at=CURRENT_TIMESTAMP WHERE subscription_id=?"
-      ).bind(row.subscription_id).run();
+        "UPDATE hospital_subscriptions SET cancel_at_period_end=1, provider_subscription_status=COALESCE(?,provider_subscription_status), updated_at=CURRENT_TIMESTAMP WHERE subscription_id=?"
+      ).bind(providerStatus, row.subscription_id).run();
     }
-    await addAdminEvent(env.DB, "customer_cancellation_resolved", null, row.subscription_id, "primary_admin", { status, notes });
-    return json({ ok: true, status });
+    await addAdminEvent(env.DB, "customer_cancellation_resolved", null, row.subscription_id, "primary_admin", { status, notes, providerStatus });
+    return json({ ok: true, status, providerStatus });
   }
 
   match = path.match(/^\/api\/admin\/privacy\/([0-9a-f-]+)\/resolve$/i);
