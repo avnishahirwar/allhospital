@@ -29,6 +29,7 @@ const PAGE = String.raw`<!doctype html>
 <div style="display:flex;justify-content:flex-end"><button class="btn secondary" id="refresh">Refresh records</button></div>
 <section class="panel"><h2>Incoming requests & invoices</h2><div id="requests" class="records"></div></section>
 <section class="panel"><h2>Active subscriptions & renewals</h2><div id="subscriptions" class="records"></div></section>
+<section class="panel"><h2>Captured payment history</h2><div id="transactions" class="records"></div></section>
 <section class="panel"><h2>Cancellation requests</h2><div id="cancellations" class="records"></div></section>
 <section class="panel"><h2>Privacy requests</h2><div id="privacy" class="records"></div></section>
 </div>
@@ -94,7 +95,7 @@ function renderSubscriptions(rows){
   controls.append(label("Invoice reference",invoice),label("Payment reference",paymentRef));
   const actions=node("div",undefined,"actions");
   if(["active","paused"].includes(r.subscription_status)&&!r.cancel_at_period_end){
-   actions.append(button("Record renewal after cleared credit",async()=>{
+   if(!r.provider_subscription_id) actions.append(button("Record renewal after cleared credit",async()=>{
     if(!invoice.value.trim()||!paymentRef.value.trim()){setStatus("Enter both invoice and cleared payment references.","error");return;}
     if(!confirm("Have you verified the cleared credit in the receiving bank account?"))return;
     await act("/api/admin/subscriptions/"+r.subscription_id+"/renew","POST",{invoiceReference:invoice.value,paymentReference:paymentRef.value,confirmClearedCredit:true});
@@ -105,6 +106,19 @@ function renderSubscriptions(rows){
    },"danger"));
   } else if(r.cancel_at_period_end){actions.append(node("span","Cancellation scheduled at paid-period end.","status"));}
   controls.append(actions);card.append(controls);root.append(card);
+ }
+}
+function renderTransactions(rows){
+ const root=$("transactions");root.replaceChildren();if(!rows.length)return sectionEmpty(root,"No captured gateway payments yet.");
+ for(const r of rows){
+  const card=node("article",undefined,"record");
+  card.append(node("h3",r.organization_name||"Payment"));
+  const details=node("div",undefined,"details");
+  item(details,"Razorpay payment ID",r.provider_payment_id,true);
+  item(details,"Request",r.request_id);item(details,"Subscription",r.subscription_code||r.provider_subscription_id||"One-time");
+  item(details,"Amount",money(r.amount_minor,r.currency));item(details,"Status",r.status);
+  item(details,"Captured at",r.captured_at);item(details,"Provider order",r.provider_order_id||"—");
+  card.append(details);root.append(card);
  }
 }
 function renderCancellations(rows){
@@ -139,8 +153,8 @@ async function resolve(kind,id,status){
 async function refresh(){
  setStatus("Loading private records…");
  try{
-  const results=await Promise.all([api("/api/admin/requests"),api("/api/admin/subscriptions"),api("/api/admin/cancellations"),api("/api/admin/privacy")]);
-  renderRequests(results[0].rows||[]);renderSubscriptions(results[1].rows||[]);renderCancellations(results[2].rows||[]);renderPrivacy(results[3].rows||[]);
+  const results=await Promise.all([api("/api/admin/requests"),api("/api/admin/subscriptions"),api("/api/admin/transactions"),api("/api/admin/cancellations"),api("/api/admin/privacy")]);
+  renderRequests(results[0].rows||[]);renderSubscriptions(results[1].rows||[]);renderTransactions(results[2].rows||[]);renderCancellations(results[3].rows||[]);renderPrivacy(results[4].rows||[]);
   $("requestCount").textContent=(results[0].rows||[]).length;$("subscriptionCount").textContent=(results[1].rows||[]).length;
   $("cancellationCount").textContent=(results[2].rows||[]).length;$("privacyCount").textContent=(results[3].rows||[]).length;
   $("dashboard").classList.remove("hidden");setStatus("Authenticated. Private records loaded.","ok");
@@ -221,7 +235,7 @@ async function razorpayAdminApi(env, path, method = "POST", body = null) {
     throw new Error("Razorpay server credentials are not configured on the admin Worker.");
   }
   const auth = btoa(String(env.RAZORPAY_KEY_ID) + ":" + String(env.RAZORPAY_KEY_SECRET));
-  const response = await fetch("https://api.razorpay.com/v1/" + path.replace(/^\\//, ""), {
+  const response = await fetch("https://api.razorpay.com/v1/" + path.replace(/^\//, ""), {
     method,
     headers: { "Authorization": "Basic " + auth, "Content-Type": "application/json", "Accept": "application/json" },
     body: body === null ? undefined : JSON.stringify(body)
@@ -244,6 +258,7 @@ async function adminList(env, path) {
   const queries = {
     "/api/admin/requests": "SELECT r.request_id, r.request_type, r.organization_name, r.facility_name, r.facility_url, r.contact_name, r.contact_role, r.email, r.phone, r.country, r.state, r.district, r.plan_code, r.billing_cycle, r.currency, r.amount_minor, r.message, r.status, r.payment_status, r.invoice_reference, r.payment_reference, r.admin_notes, r.created_at, (SELECT p.status FROM payment_orders p WHERE p.request_id=r.request_id ORDER BY p.created_at DESC LIMIT 1) AS gateway_payment_status, (SELECT p.provider_order_id FROM payment_orders p WHERE p.request_id=r.request_id ORDER BY p.created_at DESC LIMIT 1) AS gateway_order_id, (SELECT p.provider_subscription_id FROM payment_orders p WHERE p.request_id=r.request_id ORDER BY p.created_at DESC LIMIT 1) AS gateway_subscription_id, (SELECT p.provider_payment_id FROM payment_orders p WHERE p.request_id=r.request_id ORDER BY p.created_at DESC LIMIT 1) AS gateway_payment_id FROM subscription_requests r ORDER BY r.created_at DESC LIMIT 100",
     "/api/admin/subscriptions": "SELECT s.subscription_id, s.subscription_code, s.request_id, r.organization_name, r.email, r.contact_name, s.plan_code, s.billing_cycle, s.amount_minor, s.currency, s.payment_status, s.subscription_status, s.payment_reference, s.invoice_reference, s.period_starts_at, s.period_ends_at, s.next_renewal_at, s.cancel_at_period_end, s.provider_subscription_id, s.provider_subscription_status FROM hospital_subscriptions s LEFT JOIN subscription_requests r ON r.request_id = s.request_id ORDER BY s.created_at DESC LIMIT 100",
+    "/api/admin/transactions": "SELECT t.provider_payment_id, t.request_id, r.organization_name, s.subscription_code, t.provider_subscription_id, t.provider_order_id, t.amount_minor, t.currency, t.status, t.captured_at FROM payment_transactions t JOIN subscription_requests r ON r.request_id=t.request_id LEFT JOIN hospital_subscriptions s ON s.provider_subscription_id=t.provider_subscription_id ORDER BY t.captured_at DESC LIMIT 200",
     "/api/admin/cancellations": "SELECT cancellation_id, reference_code, subscription_code, email, reason, status, created_at FROM subscription_cancellation_requests ORDER BY created_at DESC LIMIT 100",
     "/api/admin/privacy": "SELECT privacy_request_id, reference_code, email, request_type, details, status, created_at FROM privacy_data_requests ORDER BY created_at DESC LIMIT 100"
   };
