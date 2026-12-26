@@ -81,8 +81,11 @@ async function requestStatus(request, env) {
     "SELECT request_id, request_type, plan_code, billing_cycle, currency, amount_minor, status, payment_status, created_at FROM subscription_requests WHERE request_id = ? AND lower(email) = ?"
   ).bind(reference, email).first();
   if (req) {
+    const paymentOrder = await env.DB.prepare(
+      "SELECT checkout_type, status, provider_order_id, provider_subscription_id, provider_payment_id, mode, paid_at, created_at FROM payment_orders WHERE request_id = ? ORDER BY created_at DESC LIMIT 1"
+    ).bind(req.request_id).first();
     const subscription = await env.DB.prepare(
-      "SELECT subscription_code, subscription_status, payment_status, period_ends_at, next_renewal_at, cancel_at_period_end FROM hospital_subscriptions WHERE request_id = ? ORDER BY created_at DESC LIMIT 1"
+      "SELECT subscription_code, subscription_status, payment_status, period_ends_at, next_renewal_at, cancel_at_period_end, provider_subscription_status FROM hospital_subscriptions WHERE request_id = ? ORDER BY created_at DESC LIMIT 1"
     ).bind(req.request_id).first();
     return json({
       ok: true, type: "request", referenceCode: req.request_id,
@@ -90,10 +93,19 @@ async function requestStatus(request, env) {
       billingCycle: req.billing_cycle, requestStatus: req.status,
       paymentStatus: req.payment_status, currency: req.currency,
       amount: req.amount_minor === null ? null : req.amount_minor / 100,
+      paymentOrder: paymentOrder ? {
+        checkoutType: paymentOrder.checkout_type,
+        status: paymentOrder.status,
+        gateway: "razorpay",
+        mode: paymentOrder.mode,
+        paidAt: paymentOrder.paid_at,
+        paymentReference: paymentOrder.provider_payment_id
+      } : null,
       subscription: subscription ? {
         referenceCode: subscription.subscription_code,
         status: subscription.subscription_status,
         paymentStatus: subscription.payment_status,
+        providerStatus: subscription.provider_subscription_status,
         paidThrough: subscription.period_ends_at,
         nextRenewalAt: subscription.next_renewal_at,
         cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end)
@@ -624,7 +636,13 @@ export default {
     if (request.method === "GET" && url.pathname === "/api/health") {
       try {
         await env.DB.prepare("SELECT 1 AS healthy").first();
-        return json({ ok: true, service: "AllHospital request management", database: "connected", paymentMode: "manual_invoice_bank_or_merchant_upi", automaticCharges: false });
+        return json({
+          ok: true, service: "AllHospital request management", database: "connected",
+          paymentMode: paymentGatewayReady(env) ? (isLiveRazorpay(env) ? "razorpay_live" : "razorpay_test") : "manual_fallback",
+          automaticCharges: paymentGatewayReady(env) && isLiveRazorpay(env) && env.RAZORPAY_LIVE_ENABLED === "true",
+          webhookConfigured: Boolean(env.RAZORPAY_WEBHOOK_SECRET),
+          onlineCurrency: "INR"
+        });
       } catch {
         return json({ ok: false, error: "Service temporarily unavailable." }, 503);
       }
