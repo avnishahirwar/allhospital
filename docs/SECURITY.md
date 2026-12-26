@@ -32,3 +32,12 @@
 - Country-specific privacy and consumer obligations must be reviewed before international sales.
 - Turnstile is not enabled; current free-tier anti-abuse controls are allowlisting, honeypot and rate limiting. Do not claim a managed CAPTCHA is active.
 - A website cannot reliably prevent OS-level screenshots or external-camera capture.
+
+
+## Private admin access
+
+- The admin console is hosted on a separate Cloudflare Worker hostname protected by a Cloudflare Access application with an exact-email Allow policy and short session duration.
+- The Worker independently requires `ctx.access.getIdentity()` and compares the verified email to the server-side secret binding `ADMIN_EMAIL`. Absence of an Access identity or mismatch returns 401; the admin API does not support browser bearer tokens or local/session storage secrets.
+- State-changing requests must have a matching same-origin `Origin` header. API records use `Cache-Control: private, no-store`; the page sets `X-Robots-Tag: noindex`, frame denial and a restrictive CSP.
+- The public request Worker remains separate and public. No account-wide Access policy was created.
+- Admin actions use bound SQL parameters and record audit events. Payment activation and renewal require invoice reference, bank/payment reference and explicit confirmation that cleared funds were observed in the receiving bank account. The generic request editor cannot mark paid.
