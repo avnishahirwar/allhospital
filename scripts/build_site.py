@@ -553,8 +553,11 @@ def main():
             f"adds {len(mp_hospitals)} Madhya Pradesh profiles from three historical source documents"
         )
         homepage_html = homepage_html.replace(
-            "Browse the 211 Madhya Pradesh document listings",
+            "Browse the __MP_PROFILE_COUNT__ Madhya Pradesh document listings",
             f"Browse the {len(mp_hospitals)} Madhya Pradesh document listings"
+        ).replace(
+            "__MP_PROFILE_COUNT__",
+            str(len(mp_hospitals))
         )
         homepage_path.write_text(homepage_html, encoding="utf-8")
     if mp_hospitals:
