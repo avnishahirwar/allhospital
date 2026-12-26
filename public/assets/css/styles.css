@@ -4,3 +4,18 @@
 .pagination{display:flex;align-items:center;justify-content:center;gap:18px;margin:24px 0}.pagination[hidden]{display:none}.pagination span{font-size:12px;color:#607784;font-weight:700}.pagination button:disabled{opacity:.45;cursor:not-allowed}.filter-field select:disabled{background:#f1f4f5;color:#8497a2;cursor:not-allowed}.hospital-card .hospital-meta{margin-top:8px}
 
 :focus-visible{outline:3px solid #0b7c82;outline-offset:3px}select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #0b7c82;outline-offset:3px}@media print{.site-header,.site-footer,.filters,.search-box,.pagination,.header-actions{display:none!important}}
+
+
+/* Hospital services page */
+.service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.service-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}
+.service-card h2{font-size:19px;color:var(--navy);margin:3px 0 8px}
+.service-card p{margin:8px 0;color:#526b79;font-size:13px}
+.service-eyebrow{font-size:9px!important;letter-spacing:1.6px;color:var(--teal)!important;font-weight:800}
+.service-price{font-size:23px!important;line-height:1.2;font-weight:800;color:var(--navy)!important}
+.service-price span{font-size:11px;font-weight:600;color:var(--muted)}
+.service-note{background:#eef6f7;border-left:3px solid var(--teal);padding:13px 15px;border-radius:6px;font-size:13px}
+.service-steps{padding-left:22px}
+.service-steps li{margin:8px 0}
+.service-warning{background:#fff7e8;border:1px solid #f0d9b0;border-radius:9px;padding:14px 16px;margin:18px 0;color:#624617;font-size:13px}
+@media(max-width:700px){.service-grid{grid-template-columns:1fr}.service-card{padding:16px}}
