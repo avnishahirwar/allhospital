@@ -4,6 +4,10 @@
   "outputDirectory": "_site",
   "rewrites": [
     {
+      "source": "/ads.txt",
+      "destination": "https://allhospital-public-requests.avnishahirwar.workers.dev/ads.txt"
+    },
+    {
       "source": "/api/hospital-facilities",
       "destination": "https://livingatlas.esri.in/server/rest/services/LivingAtlas/IND_Hospital_Directory/MapServer/0/query"
     },
