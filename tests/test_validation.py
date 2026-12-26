@@ -160,6 +160,10 @@ class DirectoryDataTests(unittest.TestCase):
         self.assertNotIn("D1 database is currently empty", llms)
         self.assertIn("methodology/", home)
         self.assertIn("contact/", home)
+        root_source = (ROOT / "public/index.html").read_text(encoding="utf-8")
+        self.assertNotIn("friendlycalculator.in", root_source)
+        self.assertNotIn("\\n<script>", root_source)
+        self.assertIn('href="https://allhospital.vercel.app/"', root_source)
 
 if __name__ == "__main__":
     unittest.main()
