@@ -1,0 +1,9 @@
+name = "allhospital-api"
+main = "index.js"
+compatibility_date = "2026-12-26"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "allhospital-directory"
+database_id = "e0bb6470-4dc2-4ea8-8be8-27465e0a6c84"
