@@ -229,5 +229,11 @@ class DirectoryDataTests(unittest.TestCase):
         self.assertIn('href="https://allhospital.vercel.app/"', root_source)
         self.assertIn("canonical.href", root_source)
 
+    def test_google_ads_txt_is_published_at_site_root(self):
+        ads = (ROOT / "_site/ads.txt").read_text(encoding="utf-8")
+        expected = "google.com, pub-7201974268016404, DIRECT, f08c47fec0942fa0"
+        self.assertEqual([line.strip() for line in ads.splitlines() if line.strip()], [expected])
+        self.assertTrue(ads.endswith("\n"))
+
 if __name__ == "__main__":
     unittest.main()

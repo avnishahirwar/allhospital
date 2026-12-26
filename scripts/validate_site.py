@@ -10,13 +10,21 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "_site"
 errors = []
 required = [
-    "index.html", "robots.txt", "sitemap.xml", "llms.txt",
+    "index.html", "robots.txt", "sitemap.xml", "llms.txt", "ads.txt",
     "api/openapi.yaml", "data/hospitals.json", "data/india-admin.json",
     "assets/css/styles.css", "assets/js/app.js", "assets/favicon.svg"
 ]
 for item in required:
     if not (SITE / item).is_file():
         errors.append(f"Missing required output: {item}")
+
+ads_txt_path = SITE / "ads.txt"
+if ads_txt_path.is_file():
+    ads_lines = [line.strip() for line in ads_txt_path.read_text(encoding="utf-8").splitlines() if line.strip() and not line.lstrip().startswith("#")]
+    expected_seller = "google.com, pub-7201974268016404, DIRECT, f08c47fec0942fa0"
+    if ads_lines.count(expected_seller) != 1:
+        errors.append("ads.txt must contain exactly one matching Google AdSense seller record")
+
 
 if (SITE / "index.html").exists():
     page = (SITE / "index.html").read_text(encoding="utf-8")
