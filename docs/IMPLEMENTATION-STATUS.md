@@ -73,3 +73,15 @@
 - Turnstile is not implemented or enabled; current free anti-abuse controls use origin allowlisting, honeypot, email rate limits and daily hashed-network limits.
 - No automated email/CRM notifications or automatic invoices are configured. Owner must monitor the admin console and respond manually.
 - User-facing routes are implemented in code; production status is pending current PR/CI review and production deployment verification.
+
+
+## Cloudflare Access protected admin console — 26 December 2026
+
+- A separate Cloudflare Worker `allhospital-admin` was deployed with the existing private D1 binding. It serves a noindex/no-store private console and authenticated APIs on its own workers.dev hostname; the public hospital directory and public request Worker remain separate.
+- The Worker is configured to fail closed unless Cloudflare Worker Access supplies a verified identity and the email matches the server-side `ADMIN_EMAIL` secret binding.
+- Cloudflare Access application `AllHospital Private Admin` was created for the dedicated Worker hostname with an exact-email Allow rule and a one-hour session. Preview URLs are disabled.
+- The `ADMIN_EMAIL` value is held only as a Cloudflare Worker secret; it is not in GitHub source, site HTML or Notion.
+- Private console includes request triage, invoice reference/status, payment confirmation, subscription activation/renewal, cancellation review and privacy-request handling. Directly setting payment status to paid is deliberately disallowed; paid status is only recorded through the confirmed-cleared-credit flow.
+- International payment activation and renewal remain blocked until receiving-bank, tax and documentation requirements are separately confirmed.
+- D1 read/list and action handlers use prepared statements; admin updates are audit-logged without persisting the administrator's email in event details. API responses are no-store. The admin app is not included in the public sitemap.
+- Production setup verified via Cloudflare APIs: Worker exists, D1 binding exists, workers.dev enabled, Access app and exact-email policy persisted, and `ADMIN_EMAIL` secret name is present. An authenticated browser session and actual user-side OTP login are still required to verify the complete Access sign-in and console flow.
