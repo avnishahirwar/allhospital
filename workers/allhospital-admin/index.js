@@ -252,7 +252,7 @@ async function adminAction(request, env, path, actor) {
       "UPDATE subscription_requests SET status=COALESCE(NULLIF(?,''),status), payment_status=COALESCE(NULLIF(?,''),payment_status), invoice_reference=COALESCE(NULLIF(?,''),invoice_reference), admin_notes=COALESCE(NULLIF(?,''),admin_notes), updated_at=CURRENT_TIMESTAMP WHERE request_id=?"
     ).bind(status, paymentStatus, invoiceReference, adminNotes, match[1]).run();
     if (!result.meta?.changes) return json({ ok: false, error: "Request not found." }, 404);
-    await addAdminEvent(env.DB, "request_updated", match[1], null, actor, { status, paymentStatus, invoiceReferenceSet: Boolean(invoiceReference) });
+    await addAdminEvent(env.DB, "request_updated", match[1], null, "primary_admin", { status, paymentStatus, invoiceReferenceSet: Boolean(invoiceReference) });
     return json({ ok: true });
   }
 
@@ -263,6 +263,7 @@ async function adminAction(request, env, path, actor) {
     if (!req) return json({ ok: false, error: "Request not found." }, 404);
     if (["active","rejected","closed"].includes(req.status)) return json({ ok: false, error: "Request cannot be activated in its current state." }, 409);
     if ((req.country !== "India" || req.currency !== "INR") && env.ALLOW_INTL_PAYMENTS !== "true") return json({ ok: false, error: "International activation is disabled until receiving-bank, tax and documentation requirements have been confirmed." }, 409);
+    if (!["invoice_issued","pending"].includes(req.payment_status)) return json({ ok: false, error: "Issue and record the invoice before activating this subscription." }, 409);
 
     const invoiceReference = text(body.invoiceReference || req.invoice_reference, 100);
     const paymentReference = text(body.paymentReference, 120);
@@ -275,7 +276,7 @@ async function adminAction(request, env, path, actor) {
       await env.DB.prepare(
         "UPDATE subscription_requests SET status='active', payment_status='paid', invoice_reference=?, payment_reference=?, payment_confirmed_at=?, updated_at=CURRENT_TIMESTAMP WHERE request_id=?"
       ).bind(invoiceReference, paymentReference, paidAt, req.request_id).run();
-      await addAdminEvent(env.DB, "one_time_service_paid_after_cleared_credit", req.request_id, null, actor, { invoiceReference, paymentReference });
+      await addAdminEvent(env.DB, "one_time_service_paid_after_cleared_credit", req.request_id, null, "primary_admin", { invoiceReference, paymentReference });
       return json({ ok: true, status: "active", message: "One-time service marked paid after bank-credit confirmation." });
     }
 
@@ -295,7 +296,7 @@ async function adminAction(request, env, path, actor) {
     await env.DB.prepare(
       "UPDATE subscription_requests SET status='active', payment_status='paid', invoice_reference=?, payment_reference=?, payment_confirmed_at=?, updated_at=CURRENT_TIMESTAMP WHERE request_id=?"
     ).bind(invoiceReference, paymentReference, paidAt, req.request_id).run();
-    await addAdminEvent(env.DB, "subscription_activated_after_cleared_credit", req.request_id, subscriptionId, actor, { invoiceReference, paymentReference });
+    await addAdminEvent(env.DB, "subscription_activated_after_cleared_credit", req.request_id, subscriptionId, "primary_admin", { invoiceReference, paymentReference });
     return json({ ok: true, status: "active", subscriptionCode, paidThrough: ends });
   }
 
@@ -319,7 +320,7 @@ async function adminAction(request, env, path, actor) {
     await env.DB.prepare(
       "UPDATE hospital_subscriptions SET payment_status='paid', payment_reference=?, invoice_reference=?, period_starts_at=?, period_ends_at=?, next_renewal_at=?, subscription_status='active', updated_at=CURRENT_TIMESTAMP WHERE subscription_id=?"
     ).bind(paymentReference, invoiceReference, base, ends, ends, sub.subscription_id).run();
-    await addAdminEvent(env.DB, "subscription_renewed_after_cleared_credit", sub.request_id, sub.subscription_id, actor, { invoiceReference, paymentReference });
+    await addAdminEvent(env.DB, "subscription_renewed_after_cleared_credit", sub.request_id, sub.subscription_id, "primary_admin", { invoiceReference, paymentReference });
     return json({ ok: true, status: "active", paidThrough: ends });
   }
 
@@ -331,7 +332,7 @@ async function adminAction(request, env, path, actor) {
       "UPDATE hospital_subscriptions SET cancel_at_period_end=1, updated_at=CURRENT_TIMESTAMP WHERE subscription_id=? AND subscription_status IN ('active','paused') AND cancel_at_period_end=0"
     ).bind(match[1]).run();
     if (!result.meta?.changes) return json({ ok: false, error: "Active subscription not found or cancellation already scheduled." }, 404);
-    await addAdminEvent(env.DB, "subscription_cancelled_at_paid_period_end", null, match[1], actor, { note });
+    await addAdminEvent(env.DB, "subscription_cancelled_at_paid_period_end", null, match[1], "primary_admin", { note });
     return json({ ok: true, status: "cancel_at_period_end" });
   }
 
@@ -351,7 +352,7 @@ async function adminAction(request, env, path, actor) {
         "UPDATE hospital_subscriptions SET cancel_at_period_end=1, updated_at=CURRENT_TIMESTAMP WHERE subscription_id=?"
       ).bind(row.subscription_id).run();
     }
-    await addAdminEvent(env.DB, "customer_cancellation_resolved", null, row.subscription_id, actor, { status, notes });
+    await addAdminEvent(env.DB, "customer_cancellation_resolved", null, row.subscription_id, "primary_admin", { status, notes });
     return json({ ok: true, status });
   }
 
@@ -366,7 +367,7 @@ async function adminAction(request, env, path, actor) {
       "UPDATE privacy_data_requests SET status=?, admin_notes=?, resolved_at=?, updated_at=CURRENT_TIMESTAMP WHERE privacy_request_id=?"
     ).bind(status, notes, status === "in_review" ? null : new Date().toISOString(), match[1]).run();
     if (!result.meta?.changes) return json({ ok: false, error: "Privacy request not found." }, 404);
-    await addAdminEvent(env.DB, "privacy_request_resolved", null, null, actor, { status, notes });
+    await addAdminEvent(env.DB, "privacy_request_resolved", null, null, "primary_admin", { status, notes });
     return json({ ok: true, status });
   }
 
@@ -392,7 +393,7 @@ async function fetchHandler(request, env, ctx) {
       if (request.method === "PATCH" || request.method === "POST") return await adminAction(request, env, url.pathname, actor.email);
       return json({ ok: false, error: "Method not allowed." }, 405);
     } catch (error) {
-      console.error(JSON.stringify({event:"admin_api_error",path:url.pathname,actor:actor.email,error:error instanceof Error?error.message:"unknown"}));
+      console.error(JSON.stringify({event:"admin_api_error",path:url.pathname,actor:"primary_admin",error:error instanceof Error?error.message:"unknown"}));
       return json({ ok: false, error: "The admin operation could not be completed. Check the record and try again." }, 500);
     }
   }
