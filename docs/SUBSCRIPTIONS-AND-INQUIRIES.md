@@ -46,3 +46,5 @@
 ## Private admin and payment controls
 
 The private console is a distinct Cloudflare Worker protected by Cloudflare Access and exact-email allowlisting. It can review requests, issue/record invoices, activate one-time work or a monthly/annual subscription after cleared bank credit, renew, schedule cancellation at the end of the paid period, and resolve cancellation/privacy requests. A generic edit cannot mark an invoice paid. International activation and renewal are blocked until inward-remittance and tax arrangements are confirmed. The console and its APIs are served from the same protected Worker origin; the static public directory does not contain customer records.
+
+- Public request intake does not expose admin lists or actions; the admin CRUD API is on a separate Access-protected Worker with server-side identity verification.
