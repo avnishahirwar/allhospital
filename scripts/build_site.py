@@ -400,7 +400,24 @@ def main():
         "listing-claim": (
             "For hospitals | Claim or correct a listing",
             "Information for hospitals that want to correct public directory details.",
-            "<h1>For hospitals and healthcare facilities</h1><p>This starter does not yet accept account registrations, document uploads or claim submissions. An official support contact and secure submission channel must be configured before accepting claims.</p><p>Do not send identity documents or confidential information through public GitHub issues.</p>"
+            """<h1>Digital presence services for hospitals and healthcare organisations</h1>
+<p>AllHospital is an independent hospital-information directory. Basic directory access remains free for the public. Our optional B2B services help hospitals keep approved public information organised and maintain their digital presence. Fees are for defined digital work only; they are not a clinical endorsement, a patient referral fee or a promise of search ranking.</p>
+<div class="service-grid">
+<article class="service-card"><p class="service-eyebrow">ONE-TIME</p><h2>Profile Setup</h2><p class="service-price">₹2,999 <span>/ setup</span></p><p>Institutional identity and contact review, formatting of a hospital-approved description, and links to official channels. Source and review status remain visible.</p></article>
+<article class="service-card"><p class="service-eyebrow">MONTHLY</p><h2>Presence Care</h2><p class="service-price">₹1,499 <span>/ month</span></p><p>One listing maintained, up to two factual updates each month, a quarterly contact recheck and a monthly change summary.</p></article>
+<article class="service-card"><p class="service-eyebrow">MONTHLY</p><h2>Website &amp; Directory Care</h2><p class="service-price">₹4,999 <span>/ month</span></p><p>Presence Care plus one small website or content update each month, technical profile checks and a monthly activity summary.</p></article>
+<article class="service-card"><p class="service-eyebrow">MULTI-LOCATION</p><h2>Healthcare Network</h2><p class="service-price">From ₹14,999 <span>/ month</span></p><p>Scoped support for five or more locations, centralised change requests and a monthly data-quality report.</p></article>
+</div>
+<h2>Optional project work</h2>
+<ul><li>Hospital microsite setup: from ₹7,500 one-time.</li><li>Additional location onboarding: from ₹999 per location.</li><li>Bulk data cleanup: quoted after source, volume and permitted-use review.</li></ul>
+<p class="service-note"><strong>International reference pricing:</strong> Profile Setup US$79; Presence Care US$49/month; Website &amp; Directory Care US$149/month; Healthcare Network from US$499/month; microsite from US$199; additional location from US$29. These are indicative pilot prices only. International onboarding begins only after an appropriate inward-payment route, invoice requirements and local compliance are confirmed.</p>
+<h2>How a service engagement works</h2>
+<ol class="service-steps"><li><strong>Scope:</strong> We agree in writing on the locations, updates, deliverables, exclusions and turnaround time.</li><li><strong>Invoice:</strong> You receive an invoice or pro-forma invoice from the verified service provider.</li><li><strong>Payment:</strong> Payment instructions are provided on that invoice. Work starts after the amount is confirmed in the receiving bank account.</li><li><strong>Delivery:</strong> Changes are made against approved source information, with a written completion summary.</li></ol>
+<div class="service-warning"><strong>Payment and contact status:</strong> Online card checkout, automatic subscriptions and claim/document uploads are not enabled yet. No payment is due through this page. Do not transfer money to an individual or scan an unverified QR code. The official enquiry channel and payment instructions must be published and verified before accepting orders.</div>
+<h2>What payment does not buy</h2>
+<ul><li>Payment never automatically grants a Verified badge. Verification is a separate evidence review with a stated scope and review date.</li><li>Payment does not buy an undisclosed ranking advantage, government recognition, clinical endorsement, patient referrals or guaranteed traffic.</li><li>We do not sell patient data or accept patient medical records, symptoms or treatment enquiries through this directory.</li></ul>
+<h2>Listing corrections and claims</h2>
+<p>This website does not yet accept account registrations, document uploads or online claim submissions. Do not send identity documents, patient information or confidential material through public GitHub issues. A secure official submission channel must be configured before claims are accepted.</p>"""
         ),
         "privacy": (
             "Privacy policy",
