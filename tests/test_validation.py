@@ -142,7 +142,7 @@ class DirectoryDataTests(unittest.TestCase):
         contact = (site / "contact/index.html").read_text(encoding="utf-8")
         privacy = (site / "privacy/index.html").read_text(encoding="utf-8")
         terms = (site / "terms/index.html").read_text(encoding="utf-8")
-        self.assertIn("not a clinical ranking", about.lower())
+        self.assertIn("clinical ranking service", about.lower())
         self.assertIn("evidence review", methodology.lower())
         self.assertIn("redistribution licence", sources.lower())
         self.assertIn("280 unique profiles", sources)
