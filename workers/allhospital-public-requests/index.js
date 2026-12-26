@@ -50,38 +50,6 @@ function validPhone(value) {
 }
 
 
-function safeEqual(a, b) {
-  const x = String(a || "");
-  const y = String(b || "");
-  let mismatch = x.length ^ y.length;
-  for (let i = 0; i < Math.max(x.length, y.length); i++) {
-    mismatch |= (x.charCodeAt(i) || 0) ^ (y.charCodeAt(i) || 0);
-  }
-  return mismatch === 0;
-}
-
-function makeReference(prefix) {
-  return prefix + "-" + crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
-}
-
-function addBillingPeriod(iso, cycle) {
-  const date = new Date(iso);
-  const monthsToAdd = cycle === "yearly" ? 12 : 1;
-  const monthIndex = date.getUTCMonth() + monthsToAdd;
-  const year = date.getUTCFullYear() + Math.floor(monthIndex / 12);
-  const month = monthIndex % 12;
-  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-  return new Date(Date.UTC(year, month, Math.min(date.getUTCDate(), lastDay),
-    date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds(), date.getUTCMilliseconds())).toISOString();
-}
-
-async function adminAuthenticated(request, env) {
-  const configured = env.ADMIN_TOKEN;
-  const header = request.headers.get("Authorization") || "";
-  const supplied = header.startsWith("Bearer ") ? header.slice(7) : "";
-  return Boolean(configured && supplied && safeEqual(configured, supplied));
-}
-
 async function recordPublicRateLimit(db, request) {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
@@ -188,149 +156,6 @@ async function submitPrivacyRequest(request, env) {
   return json({ ok: true, referenceCode: reference, message: "Privacy request received for review." }, 201);
 }
 
-async function adminList(env, path) {
-  const queries = {
-    "/api/admin/requests": "SELECT request_id, request_type, organization_name, facility_name, facility_url, contact_name, contact_role, email, phone, country, state, district, plan_code, billing_cycle, currency, amount_minor, message, status, payment_status, invoice_reference, payment_reference, created_at FROM subscription_requests ORDER BY created_at DESC LIMIT 100",
-    "/api/admin/subscriptions": "SELECT s.subscription_id, s.subscription_code, s.request_id, r.organization_name, r.email, r.contact_name, s.plan_code, s.billing_cycle, s.amount_minor, s.currency, s.payment_status, s.subscription_status, s.payment_reference, s.invoice_reference, s.period_starts_at, s.period_ends_at, s.next_renewal_at, s.cancel_at_period_end FROM hospital_subscriptions s LEFT JOIN subscription_requests r ON r.request_id = s.request_id ORDER BY s.created_at DESC LIMIT 100",
-    "/api/admin/cancellations": "SELECT cancellation_id, reference_code, subscription_code, email, reason, status, created_at FROM subscription_cancellation_requests ORDER BY created_at DESC LIMIT 100",
-    "/api/admin/privacy": "SELECT privacy_request_id, reference_code, email, request_type, details, status, created_at FROM privacy_data_requests ORDER BY created_at DESC LIMIT 100"
-  };
-  if (!queries[path]) return json({ ok: false, error: "Not found." }, 404);
-  const rows = await env.DB.prepare(queries[path]).all();
-  return json({ ok: true, rows: rows.results || [] });
-}
-
-async function adminAction(request, env, path) {
-  let match = path.match(/^\/api\/admin\/requests\/([0-9a-f-]+)$/i);
-  if (match && request.method === "PATCH") {
-    const body = await request.json();
-    const status = text(body.status, 30);
-    const paymentStatus = text(body.paymentStatus, 30);
-    const adminNotes = text(body.adminNotes, 600);
-    if (status && !["new","in_review","awaiting_payment","rejected","closed"].includes(status)) return json({ ok: false, error: "Invalid request status." }, 400);
-    if (paymentStatus && !["not_due","invoice_issued","pending","paid","failed","refunded","cancelled"].includes(paymentStatus)) return json({ ok: false, error: "Invalid payment status." }, 400);
-    const invoiceReference = text(body.invoiceReference, 100);
-    const result = await env.DB.prepare(
-      "UPDATE subscription_requests SET status = COALESCE(NULLIF(?, ''), status), payment_status = COALESCE(NULLIF(?, ''), payment_status), invoice_reference = COALESCE(NULLIF(?, ''), invoice_reference), admin_notes = COALESCE(NULLIF(?, ''), admin_notes), updated_at = CURRENT_TIMESTAMP WHERE request_id = ?"
-    ).bind(status, paymentStatus, invoiceReference, adminNotes, match[1]).run();
-    if (!result.meta?.changes) return json({ ok: false, error: "Request not found." }, 404);
-    await addAdminEvent(env.DB, "request_updated", match[1], null, { status, paymentStatus });
-    return json({ ok: true });
-  }
-
-  match = path.match(/^\/api\/admin\/requests\/([0-9a-f-]+)\/activate$/i);
-  if (match && request.method === "POST") {
-    const body = await request.json();
-    const req = await env.DB.prepare("SELECT * FROM subscription_requests WHERE request_id = ?").bind(match[1]).first();
-    if (!req) return json({ ok: false, error: "Request not found." }, 404);
-    if (["active","rejected","closed"].includes(req.status)) return json({ ok: false, error: "Request cannot be activated in its current state." }, 409);
-    if ((req.country !== "India" || req.currency !== "INR") && env.ALLOW_INTL_PAYMENTS !== "true") return json({ ok: false, error: "International payment activation is disabled until the receiving bank confirms inward remittance compliance, documentation and charges." }, 409);
-    const invoiceReference = text(body.invoiceReference, 100);
-    const paymentReference = text(body.paymentReference, 120);
-    if (!invoiceReference || !paymentReference) return json({ ok: false, error: "Record the invoice reference and confirmed bank payment reference." }, 400);
-    const paidAt = new Date().toISOString();
-    if (req.billing_cycle === "one_time") {
-      await env.DB.prepare(
-        "UPDATE subscription_requests SET status='active', payment_status='paid', invoice_reference=?, payment_reference=?, payment_confirmed_at=?, updated_at=CURRENT_TIMESTAMP WHERE request_id=?"
-      ).bind(invoiceReference, paymentReference, paidAt, req.request_id).run();
-      await addAdminEvent(env.DB, "one_time_service_paid", req.request_id, null, { invoiceReference, paymentReference });
-      return json({ ok: true, status: "active", message: "One-time service marked paid after bank confirmation." });
-    }
-    const billingCycle = req.billing_cycle;
-    if (!["monthly","yearly"].includes(billingCycle) || !req.amount_minor || req.amount_minor <= 0) return json({ ok: false, error: "Request does not contain a valid recurring plan amount." }, 400);
-    const subscriptionId = crypto.randomUUID();
-    const subscriptionCode = makeReference("AHS");
-    const starts = paidAt;
-    const ends = addBillingPeriod(starts, billingCycle);
-    await env.DB.prepare(
-      "INSERT INTO hospital_subscriptions (subscription_id, subscription_code, request_id, organization_name, plan_code, billing_cycle, amount_minor, currency, payment_status, subscription_status, payment_reference, invoice_reference, period_starts_at, period_ends_at, next_renewal_at, activated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'paid', 'active', ?, ?, ?, ?, ?, ?)"
-    ).bind(subscriptionId, subscriptionCode, req.request_id, req.organization_name, req.plan_code, billingCycle, req.amount_minor,
-      req.currency, paymentReference, invoiceReference, starts, ends, ends, paidAt).run();
-    await env.DB.prepare(
-      "UPDATE subscription_requests SET status='active', payment_status='paid', invoice_reference=?, payment_reference=?, payment_confirmed_at=?, updated_at=CURRENT_TIMESTAMP WHERE request_id=?"
-    ).bind(invoiceReference, paymentReference, paidAt, req.request_id).run();
-    await addAdminEvent(env.DB, "subscription_activated_after_manual_payment", req.request_id, subscriptionId, { invoiceReference, paymentReference });
-    return json({ ok: true, status: "active", subscriptionCode, paidThrough: ends });
-  }
-
-  match = path.match(/^\/api\/admin\/subscriptions\/([0-9a-f-]+)\/renew$/i);
-  if (match && request.method === "POST") {
-    const body = await request.json();
-    const sub = await env.DB.prepare("SELECT s.*, r.country, r.currency AS request_currency FROM hospital_subscriptions s JOIN subscription_requests r ON r.request_id = s.request_id WHERE s.subscription_id = ?").bind(match[1]).first();
-    if (!sub) return json({ ok: false, error: "Subscription not found." }, 404);
-    if ((sub.country !== "India" || sub.request_currency !== "INR") && env.ALLOW_INTL_PAYMENTS !== "true") return json({ ok: false, error: "International payment renewal is disabled until inward-remittance compliance and bank arrangements are confirmed." }, 409);
-    if (sub.cancel_at_period_end) return json({ ok: false, error: "This subscription is set to cancel at period end." }, 409);
-    const invoiceReference = text(body.invoiceReference, 100);
-    const paymentReference = text(body.paymentReference, 120);
-    if (!invoiceReference || !paymentReference) return json({ ok: false, error: "Invoice and confirmed payment references are required." }, 400);
-    const now = new Date().toISOString();
-    const base = sub.period_ends_at && new Date(sub.period_ends_at) > new Date(now) ? sub.period_ends_at : now;
-    const ends = addBillingPeriod(base, sub.billing_cycle);
-    await env.DB.prepare(
-      "UPDATE hospital_subscriptions SET payment_status='paid', payment_reference=?, invoice_reference=?, period_starts_at=?, period_ends_at=?, next_renewal_at=?, subscription_status='active', updated_at=CURRENT_TIMESTAMP WHERE subscription_id=?"
-    ).bind(paymentReference, invoiceReference, base, ends, ends, sub.subscription_id).run();
-    await addAdminEvent(env.DB, "subscription_renewed_after_manual_payment", sub.request_id, sub.subscription_id, { invoiceReference, paymentReference });
-    return json({ ok: true, status: "active", paidThrough: ends });
-  }
-
-  match = path.match(/^\/api\/admin\/subscriptions\/([0-9a-f-]+)\/cancel$/i);
-  if (match && request.method === "POST") {
-    const body = await request.json();
-    const note = text(body.reason, 600);
-    const result = await env.DB.prepare(
-      "UPDATE hospital_subscriptions SET cancel_at_period_end=1, updated_at=CURRENT_TIMESTAMP WHERE subscription_id=? AND subscription_status IN ('active','paused')"
-    ).bind(match[1]).run();
-    if (!result.meta?.changes) return json({ ok: false, error: "Active subscription not found." }, 404);
-    await addAdminEvent(env.DB, "admin_cancelled_at_period_end", null, match[1], { note });
-    return json({ ok: true, status: "cancel_at_period_end" });
-  }
-
-  match = path.match(/^\/api\/admin\/cancellations\/([0-9a-f-]+)\/resolve$/i);
-  if (match && request.method === "POST") {
-    const body = await request.json();
-    const status = text(body.status, 16);
-    const notes = text(body.notes, 600);
-    if (!["approved","rejected"].includes(status)) return json({ ok: false, error: "Choose approved or rejected." }, 400);
-    const row = await env.DB.prepare("SELECT * FROM subscription_cancellation_requests WHERE cancellation_id=?").bind(match[1]).first();
-    if (!row || row.status === "approved" || row.status === "rejected") return json({ ok: false, error: "Pending cancellation request not found." }, 404);
-    await env.DB.prepare(
-      "UPDATE subscription_cancellation_requests SET status=?, admin_notes=?, resolved_at=?, updated_at=CURRENT_TIMESTAMP WHERE cancellation_id=?"
-    ).bind(status, notes, new Date().toISOString(), row.cancellation_id).run();
-    if (status === "approved") {
-      await env.DB.prepare(
-        "UPDATE hospital_subscriptions SET cancel_at_period_end=1, updated_at=CURRENT_TIMESTAMP WHERE subscription_id=?"
-      ).bind(row.subscription_id).run();
-    }
-    await addAdminEvent(env.DB, "cancellation_request_resolved", null, row.subscription_id, { status, notes });
-    return json({ ok: true, status });
-  }
-
-  match = path.match(/^\/api\/admin\/privacy\/([0-9a-f-]+)\/resolve$/i);
-  if (match && request.method === "POST") {
-    const body = await request.json();
-    const status = text(body.status, 20);
-    const notes = text(body.notes, 600);
-    if (!["in_review","completed","rejected"].includes(status)) return json({ ok: false, error: "Invalid privacy request status." }, 400);
-    const result = await env.DB.prepare(
-      "UPDATE privacy_data_requests SET status=?, admin_notes=?, resolved_at=?, updated_at=CURRENT_TIMESTAMP WHERE privacy_request_id=?"
-    ).bind(status, notes, new Date().toISOString(), match[1]).run();
-    if (!result.meta?.changes) return json({ ok: false, error: "Privacy request not found." }, 404);
-    await addAdminEvent(env.DB, "privacy_request_resolved", null, null, { status, notes });
-    return json({ ok: true, status });
-  }
-
-  return json({ ok: false, error: "Not found." }, 404);
-}
-
-async function dispatchAdmin(request, env, path) {
-  if (!await adminAuthenticated(request, env)) {
-    return json({ ok: false, error: "Admin authentication required." }, 401);
-  }
-  if (request.method === "GET") return adminList(env, path);
-  if (request.method === "PATCH" || request.method === "POST") return adminAction(request, env, path);
-  return json({ ok: false, error: "Method not allowed." }, 405);
-}
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -379,10 +204,6 @@ export default {
       if (origin !== ALLOWED_ORIGIN) return json({ ok: false, error: "Origin not allowed." }, 403);
       try { return await submitPrivacyRequest(request, env); } catch { return json({ ok: false, error: "Privacy request could not be saved." }, 503); }
     }
-    if (url.pathname.startsWith("/api/admin/")) {
-      return await dispatchAdmin(request, env, url.pathname);
-    }
-
     if (url.pathname !== "/api/public-requests" || request.method !== "POST") {
       return json({ ok: false, error: "Not found." }, 404);
     }
