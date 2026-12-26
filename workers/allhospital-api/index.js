@@ -23,7 +23,7 @@ async function digest(text) {
   const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2,"0")).join("");
 }
-async function tokenFrom(request) {
+async function accessHash(request) {
   const h = request.headers.get("Authorization") || "";
   if (!h.startsWith("Bearer ")) return null;
   const token = h.slice(7).trim();
@@ -206,7 +206,7 @@ async function route(request,env,url) {
   });
   if (request.method === "POST" && path.endsWith("/create")) return createSubscription(request,env,origin);
   if (request.method === "POST" && path.endsWith("/webhook")) return webhook(request,env);
-  if (request.method === "POST" && path.endsWith("/return")) return providerReturn(env,url);
+  if ((request.method === "POST" || request.method === "GET") && path.endsWith("/return")) return providerReturn(env,url);
   if (request.method === "GET" && path.endsWith("/status")) return getStatus(request,env,origin,url);
   if (request.method === "POST" && path.endsWith("/cancel")) return cancelSubscription(request,env,origin);
   return response(origin,{error:"Not found."},404);
