@@ -115,7 +115,7 @@
       const razorpay = new window.Razorpay(options);
       razorpay.on("payment.failed", response => {
         const description = response?.error?.description || "Payment was not completed.";
-        show(output, description + " Your request remains saved; you can retry checkout.", "error");
+        show(output, description + " Your request remains saved; you can retry checkout using the same reference.", "error");
       });
       razorpay.open();
     });
@@ -153,14 +153,17 @@
     try {
       const result = await openCheckout(requestId, email, output, recurringConsent);
       if (result.status.paymentStatus === "paid") {
-        show(output, "Payment confirmed. Your service is active. Request reference: " + requestId +
+        show(output, "Payment confirmed and service order activated. The AllHospital operations team will now deliver the agreed managed service. Request reference: " + requestId +
           (result.status.subscription?.referenceCode ? " · Subscription: " + result.status.subscription.referenceCode : ""), "success");
         if (retryPanel) retryPanel.hidden = true;
       } else {
         show(output, "Razorpay has received the checkout authorisation. Service activation is waiting for its captured-payment confirmation. Keep this reference: " + requestId, "warning");
       }
     } catch (error) {
-      show(output, error.message || "Checkout could not be completed. Retry using the same request reference.", "error");
+      const message = error.code === "PAYMENTS_NOT_CONFIGURED"
+        ? "Your request is saved, but online checkout is not enabled yet. No payment was taken. Keep request reference " + requestId + " and do not pay using an unverified link."
+        : (error.message || "Checkout could not be completed. Do not pay again until you check the status. Request reference: " + requestId);
+      show(output, message + (error.code === "PAYMENTS_NOT_CONFIGURED" ? "" : " Request reference: " + requestId), "error");
     } finally {
       if (button) { button.disabled = false; button.textContent = "Pay / retry payment"; }
     }
@@ -243,8 +246,12 @@
     const reference = String(retryReference?.value || "").trim();
     const email = String(retryEmail?.value || "").trim().toLowerCase();
     if (!reference || !email) return;
-    const status = await fetchCustomerStatus(reference, email);
-    await retryCheckout(reference, email, retryOutput, retryButton, false, status.billingCycle || "one_time");
+    try {
+      const status = await fetchCustomerStatus(reference, email);
+      await retryCheckout(reference, email, retryOutput, retryButton, false, status.billingCycle || "one_time");
+    } catch (error) {
+      show(retryOutput, error.message || "Could not verify the request reference.", "error");
+    }
   });
 
   const statusForm = document.getElementById("requestStatusForm");
@@ -265,7 +272,8 @@
         if (result.amount !== null && result.amount !== undefined) message += " Amount: " + result.currency + " " + Number(result.amount).toLocaleString() + ".";
         if (result.paymentOrder) message += " Gateway: " + result.paymentOrder.gateway + " (" + result.paymentOrder.status + ", " + result.paymentOrder.mode + ").";
         if (result.subscription) message += " Subscription: " + result.subscription.referenceCode + " · " + result.subscription.status + " · Paid through: " + (result.subscription.paidThrough || "pending") + ".";
-        if (result.paymentStatus !== "paid") message += " Payment is not yet confirmed; service access is not active.";
+        if (result.paymentHistory?.length) message += " Confirmed captured payments: " + result.paymentHistory.length + " · Latest payment ID: " + result.paymentHistory[0].provider_payment_id + ".";
+        if (result.paymentStatus !== "paid") message += " Payment is not yet confirmed; your managed service order is not active.";
       } else if (result.type === "cancellation") {
         message = "Cancellation request: " + result.status + " · Subscription: " + result.subscriptionCode + ".";
       } else if (result.type === "privacy") {
