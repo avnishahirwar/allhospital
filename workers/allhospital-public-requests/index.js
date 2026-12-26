@@ -216,6 +216,11 @@ async function hmacSha256Hex(secret, message) {
   return bytesToHex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(message)));
 }
 
+function isCapturedPayment(payment) {
+  return Boolean(payment) && payment.status === "captured" &&
+    (payment.captured === true || payment.captured === 1 || payment.captured === "1");
+}
+
 function constantTimeEqual(left, right) {
   if (typeof left !== "string" || typeof right !== "string" || left.length !== right.length) return false;
   let difference = 0;
@@ -401,7 +406,7 @@ async function startRazorpayCheckout(request, env) {
 }
 
 async function recordOneTimePayment(env, paymentOrder, payment) {
-  if (!payment || payment.status !== "captured" || payment.captured !== true ||
+  if (!isCapturedPayment(payment) ||
       payment.order_id !== paymentOrder.provider_order_id ||
       Number(payment.amount) !== paymentOrder.amount_minor || payment.currency !== paymentOrder.currency) {
     throw new Error("Captured payment details do not match the stored order.");
@@ -450,8 +455,7 @@ async function recordSubscriptionCharge(env, paymentOrder, subscription, payment
   if (!subscription?.id || subscription.id !== paymentOrder.provider_subscription_id) {
     throw new Error("Razorpay subscription reference does not match the stored request.");
   }
-  if (!payment || payment.status !== "captured" || payment.captured !== true ||
-      payment.subscription_id !== subscription.id ||
+  if (!isCapturedPayment(payment) ||
       Number(payment.amount) !== paymentOrder.amount_minor || payment.currency !== paymentOrder.currency) {
     throw new Error("Captured recurring payment details do not match the subscription plan.");
   }
@@ -523,14 +527,11 @@ async function verifyRazorpayCheckout(request, env) {
   try {
     const payment = await razorpayApi(env, "payments/" + encodeURIComponent(paymentId));
     if (isSub) {
-      if (payment.subscription_id !== paymentOrder.provider_subscription_id) {
-        return json({ ok: false, error: "Payment is not linked to the expected subscription." }, 400);
-      }
       await env.DB.prepare(
         "UPDATE payment_orders SET provider_payment_id=?, signature_verified=1, status=CASE WHEN status='created' THEN 'authorized' ELSE status END, updated_at=CURRENT_TIMESTAMP WHERE payment_order_id=?"
       ).bind(paymentId, paymentOrder.payment_order_id).run();
 
-      if (payment.status === "captured" && Number(payment.amount) === paymentOrder.amount_minor && payment.currency === "INR") {
+      if (isCapturedPayment(payment) && Number(payment.amount) === paymentOrder.amount_minor && payment.currency === "INR") {
         const subscription = await razorpayApi(env, "subscriptions/" + encodeURIComponent(paymentOrder.provider_subscription_id));
         if (Number(subscription.paid_count || 0) > 0) {
           const saved = await recordSubscriptionCharge(env, paymentOrder, subscription, payment);
@@ -568,7 +569,18 @@ async function handleRazorpayWebhook(request, env) {
   const inserted = await env.DB.prepare(
     "INSERT OR IGNORE INTO payment_webhook_events (event_id, event_type, payload_sha256, processing_status) VALUES (?, ?, ?, 'received')"
   ).bind(eventId, eventType, payloadHash).run();
-  if (!inserted.meta?.changes) return json({ ok: true, duplicate: true });
+  if (!inserted.meta?.changes) {
+    const previous = await env.DB.prepare(
+      "SELECT payload_sha256, processing_status FROM payment_webhook_events WHERE event_id=?"
+    ).bind(eventId).first();
+    if (!previous || previous.payload_sha256 !== payloadHash) {
+      return json({ ok: false, error: "Webhook event ID collision or payload mismatch." }, 409);
+    }
+    if (previous.processing_status === "processed") return json({ ok: true, duplicate: true });
+    await env.DB.prepare(
+      "UPDATE payment_webhook_events SET processing_status='received', error_message=NULL WHERE event_id=?"
+    ).bind(eventId).run();
+  }
 
   try {
     if (eventType === "order.paid") {
@@ -577,23 +589,29 @@ async function handleRazorpayWebhook(request, env) {
       const row = await env.DB.prepare(
         "SELECT p.*, r.organization_name, r.plan_code, r.billing_cycle FROM payment_orders p JOIN subscription_requests r ON r.request_id=p.request_id WHERE p.provider_order_id=? AND p.checkout_type='order'"
       ).bind(order?.id || "").first();
-      if (row && order?.status === "paid" && payment?.status === "captured") {
+      if (row && order?.status === "paid" && isCapturedPayment(payment)) {
         await recordOneTimePayment(env, row, payment);
       }
     } else if (eventType === "subscription.authenticated" || eventType === "subscription.activated") {
       const subscription = event.payload?.subscription?.entity;
+      const payment = event.payload?.payment?.entity;
       if (subscription?.id) {
         const row = await env.DB.prepare(
           "SELECT p.*, r.organization_name, r.plan_code, r.billing_cycle FROM payment_orders p JOIN subscription_requests r ON r.request_id=p.request_id WHERE p.provider_subscription_id=?"
         ).bind(subscription.id).first();
         if (row) {
           await ensurePendingRazorpaySubscription(env, row, subscription);
-          await env.DB.prepare(
-            "UPDATE payment_orders SET status=CASE WHEN status='created' THEN 'authorized' ELSE status END, updated_at=CURRENT_TIMESTAMP WHERE payment_order_id=?"
-          ).bind(row.payment_order_id).run();
-          await env.DB.prepare(
-            "UPDATE subscription_requests SET status='awaiting_payment', payment_status='pending', updated_at=CURRENT_TIMESTAMP WHERE request_id=? AND payment_status<>'paid'"
-          ).bind(row.request_id).run();
+          if (eventType === "subscription.activated" && isCapturedPayment(payment) &&
+              Number(payment.amount) === row.amount_minor && payment.currency === "INR") {
+            await recordSubscriptionCharge(env, row, subscription, payment);
+          } else {
+            await env.DB.prepare(
+              "UPDATE payment_orders SET status=CASE WHEN status='created' THEN 'authorized' ELSE status END, updated_at=CURRENT_TIMESTAMP WHERE payment_order_id=?"
+            ).bind(row.payment_order_id).run();
+            await env.DB.prepare(
+              "UPDATE subscription_requests SET status='awaiting_payment', payment_status='pending', updated_at=CURRENT_TIMESTAMP WHERE request_id=? AND payment_status<>'paid'"
+            ).bind(row.request_id).run();
+          }
         }
       }
     } else if (eventType === "subscription.charged") {
@@ -602,8 +620,17 @@ async function handleRazorpayWebhook(request, env) {
       const row = await env.DB.prepare(
         "SELECT p.*, r.organization_name, r.plan_code, r.billing_cycle FROM payment_orders p JOIN subscription_requests r ON r.request_id=p.request_id WHERE p.provider_subscription_id=? AND p.checkout_type='subscription'"
       ).bind(subscription?.id || "").first();
-      if (row && payment?.status === "captured") {
+      if (row && isCapturedPayment(payment)) {
         await recordSubscriptionCharge(env, row, subscription, payment);
+      }
+    } else if (eventType === "subscription.pending" || eventType === "subscription.paused" || eventType === "subscription.resumed") {
+      const subscription = event.payload?.subscription?.entity;
+      if (subscription?.id) {
+        const localStatus = eventType === "subscription.pending" ? "paused" :
+          eventType === "subscription.paused" ? "paused" : "active";
+        await env.DB.prepare(
+          "UPDATE hospital_subscriptions SET subscription_status=?, provider_subscription_status=?, payment_status=CASE WHEN ?='paused' THEN 'failed' ELSE payment_status END, updated_at=CURRENT_TIMESTAMP WHERE provider_subscription_id=?"
+        ).bind(localStatus, subscription.status || eventType, localStatus, subscription.id).run();
       }
     } else if (eventType === "subscription.halted") {
       const subscription = event.payload?.subscription?.entity;
