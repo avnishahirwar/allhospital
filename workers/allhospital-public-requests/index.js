@@ -798,6 +798,19 @@ export default {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin");
 
+    // Serve the authorised AdSense seller declaration at the site's root through
+    // Vercel's explicit fallback rewrite as well as the static public/ads.txt file.
+    if (request.method === "GET" && url.pathname === "/ads.txt") {
+      return new Response("google.com, pub-7201974268016404, DIRECT, f08c47fec0942fa0\\n", {
+        status: 200,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "public, max-age=3600, s-maxage=86400",
+          "X-Content-Type-Options": "nosniff"
+        }
+      });
+    }
+
     if (request.method === "OPTIONS") {
       if (origin !== ALLOWED_ORIGIN) return json({ ok: false, error: "Origin not allowed." }, 403);
       return new Response(null, {
