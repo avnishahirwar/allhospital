@@ -86,6 +86,30 @@ class DirectoryDataTests(unittest.TestCase):
         self.assertIn('data-public-request-form', claims)
         self.assertIn('value="correction"', claims)
 
+    def test_subscription_status_cancel_privacy_and_admin_routes_are_built(self):
+        site = ROOT / "_site"
+        subscriptions = (site / "subscriptions/index.html").read_text(encoding="utf-8")
+        privacy = (site / "privacy/index.html").read_text(encoding="utf-8")
+        admin = (site / "admin/requests/index.html").read_text(encoding="utf-8")
+        self.assertIn('id="requestStatusForm"', subscriptions)
+        self.assertIn('id="cancellationForm"', subscriptions)
+        self.assertIn('id="privacyRequestForm"', privacy)
+        self.assertIn('Open secure admin console', admin)
+        self.assertNotIn('name="adminToken"', admin)
+        self.assertIn('https://allhospital-admin.avnishahirwar.workers.dev/', admin)
+        self.assertIn('noindex,nofollow', admin)
+        sitemap = (site / "sitemap.xml").read_text(encoding="utf-8")
+        self.assertNotIn("/admin/requests/", sitemap)
+        self.assertTrue((site / "assets/js/subscription-admin.js").is_file())
+        admin_worker = (ROOT / "workers/allhospital-admin/index.js").read_text(encoding="utf-8")
+        self.assertIn("ctx.access.getIdentity()", admin_worker)
+        self.assertIn('ADMIN_EMAIL_KEY = "ADMIN_EMAIL"', admin_worker)
+        self.assertIn("env[ADMIN_EMAIL_KEY]", admin_worker)
+        self.assertNotIn("sessionStorage", admin_worker)
+        public_worker = (ROOT / "workers/allhospital-public-requests/index.js").read_text(encoding="utf-8")
+        self.assertNotIn("dispatchAdmin", public_worker)
+        self.assertNotIn("ADMIN_TOKEN", public_worker)
+
     def test_public_request_worker_rewrite_is_configured(self):
         config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
         routes = config.get("rewrites", [])
@@ -97,6 +121,18 @@ class DirectoryDataTests(unittest.TestCase):
         self.assertIn("intake_rate_limits", worker)
         self.assertIn("CF-Connecting-IP", worker)
         self.assertNotIn("TURNSTILE_SECRET", worker)
+
+    def test_admin_worker_requires_cloudflare_access_and_private_d1(self):
+        worker = (ROOT / "workers/allhospital-admin/index.js").read_text(encoding="utf-8")
+        self.assertIn("ctx.access.getIdentity()", worker)
+        self.assertIn('ADMIN_EMAIL_KEY = "ADMIN_EMAIL"', worker)
+        self.assertIn("env[ADMIN_EMAIL_KEY]", worker)
+        self.assertIn("Cross-origin admin actions are not allowed", worker)
+        self.assertIn("Cache-Control", worker)
+        self.assertIn("confirmClearedCredit", worker)
+        self.assertIn('["invoice_issued","pending"]', worker)
+        self.assertNotIn("sessionStorage", worker)
+        self.assertNotIn("Authorization", worker)
 
 if __name__ == "__main__":
     unittest.main()

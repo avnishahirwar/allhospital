@@ -22,7 +22,11 @@ jobs:
         run: node --check public/assets/js/app.js
       - name: Check public request form JavaScript syntax
         run: node --check public/assets/js/subscription-requests.js
+      - name: Check admin console JavaScript syntax
+        run: node --check public/assets/js/subscription-admin.js
       - name: Check Cloudflare Worker JavaScript syntax
         run: node --check workers/allhospital-public-requests/index.js
+      - name: Check Cloudflare Access admin Worker JavaScript syntax
+        run: node --check workers/allhospital-admin/index.js
       - name: Run automated data tests
         run: python -m unittest discover -s tests -v
