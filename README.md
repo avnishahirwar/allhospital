@@ -60,3 +60,8 @@ Official Clinical Establishments registers are published state-by-state. Each st
 - MP CM Dashboard CMRF Hospital-wise Report is recorded as an official source candidate: https://cmdashboard.mp.gov.in/CMOPortal/CMRF/Admin/ReportForm/frmHospitalWiseReport.aspx. The report destination requires authorized login; no report rows have been imported. Import only an export obtained by an authorized user and retain its source date and permission/terms.
 - A separate Cloudflare D1 database named `allhospital-directory` has been provisioned on the Free plan in APAC. Schema includes hospital sources/records, claims, listing orders, verification reviews and audit events. It currently contains no published hospital records and has not yet been connected to the public website or a claim/payment API.
 - Do not claim that native screenshots or device-level printing can be blocked; browser-level controls cannot guarantee that.
+
+
+## Subscription and public request workflow
+
+See [docs/SUBSCRIPTIONS-AND-INQUIRIES.md](docs/SUBSCRIPTIONS-AND-INQUIRIES.md). Customer subscription and claim requests are captured by the Cloudflare Worker into the private AllHospital D1 database. The form does not charge customers: accepted work is invoiced manually and starts after cleared bank/merchant UPI credit is confirmed. Automatic card billing and auto-debit are not enabled.
