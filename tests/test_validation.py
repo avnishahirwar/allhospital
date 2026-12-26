@@ -146,7 +146,7 @@ class DirectoryDataTests(unittest.TestCase):
         self.assertIn("evidence review", methodology.lower())
         self.assertIn("redistribution licence", sources.lower())
         self.assertIn("280 unique profiles", sources)
-        self.assertIn("no public support phone number or email", contact.lower())
+        self.assertIn("dedicated public support phone number or email is not yet published", contact.lower())
         self.assertIn("raw IP address is not written", privacy)
         self.assertIn("no medical advice", terms.lower())
 
