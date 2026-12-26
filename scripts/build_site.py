@@ -398,26 +398,92 @@ def main():
             '<h1>Data sources and verification</h1><p>The State selector uses 36 State/UT references from the Ministry of Panchayati Raj LGD master. After a State is selected, the District dropdown shows the full current LGD district list (785 district references across India) and also preserves any additional exact/legacy district labels found in the live facility source. Districts with no exact live-source label remain selectable but may return no results; source labels are displayed separately to avoid silently mapping an older district name to a different current district. The Esri India Living Atlas layer reports 165,111 combined health-facility rows, not hospital-only rows. A separate Madhya Pradesh document-based supplement combines the 175-entry Ayushman Bharat MP Final Letter 2020 list, the 69-entry HRP Speciality list, and a separate 220-row private-hospital advisory (146 already-empanelled-list rows and 74 temporary-empanelment rows). Advisory records are merged into existing profiles by Hospital ID or an unambiguous exact name+district match to avoid duplicates. These historic document entries are not confirmation of current empanelment or current operation; the HRP PDF date is file metadata, not a verified effective date. The homepage defaults to 9 explicit hospital categories (2,024 rows); visitors can switch to Primary & community care (160,563), Other facility types (2,524), or All facilities (165,111). Counts are source query snapshots from 26 December 2026, not a complete national hospital census. The live state query currently returns 34 distinct state/UT labels: Andaman & Nicobar Islands, Ladakh and Lakshadweep are absent, and Kerala has only two rows. Available source fields include facility name, type, address, locality, district, state, PIN, landline and coordinates. Government/private ownership, speciality, email, website, owner/operator and photos are not exposed. Its service metadata does not state a current refresh date or redistribution licence; results are displayed source-listed, not independently verified.</p><ul><li><a href="https://data.gov.in/catalog/hospital-directory-national-health-portal">National Hospital Directory</a></li><li><a href="https://facility.abdm.gov.in/">ABDM Health Facility Registry</a></li><li><a href="https://livingatlas.esri.in/server/rest/services/LivingAtlas/IND_Hospital_Directory/MapServer/0">India Hospital Directory feature layer</a></li><li><a href="https://data.gov.in/catalog/local-government-directory-lgd">Local Government Directory</a></li><li><a href="https://ayushmanbharat.mp.gov.in/uploads/media/Final_letter_2020.pdf">Ayushman Bharat Madhya Pradesh — Final Letter 2020 hospital list</a> (historical; 175 rows)</li><li>HRP Speciality’s Empaneled Hospital list (user-supplied PDF; 69 rows; PDF metadata date only, effective date not confirmed)</li><li>Madhya Pradesh private hospital empanelment advisory (user-supplied PDF; 220 rows: 146 already-empanelled-list entries and 74 temporary-empanelment entries; PDF metadata date 2020-06-18, not a verified effective date)</li><li><a href="https://cmdashboard.mp.gov.in/CMOPortal/CMRF/Admin/ReportForm/frmHospitalWiseReport.aspx">Madhya Pradesh CM Dashboard — CMRF Hospital-wise Report</a> (authorized login required; separate source not yet imported)</li></ul><p>A paid featured placement is promotional. It never automatically grants a Verified badge.</p>'
         ),
         "listing-claim": (
-            "For hospitals | Claim or correct a listing",
-            "Information for hospitals that want to correct public directory details.",
-            """<h1>Digital presence services for hospitals and healthcare organisations</h1>
-<p>AllHospital is an independent hospital-information directory. Basic directory access remains free for the public. Our optional B2B services help hospitals keep approved public information organised and maintain their digital presence. Fees are for defined digital work only; they are not a clinical endorsement, a patient referral fee or a promise of search ranking.</p>
+            "Hospital services & subscriptions | AllHospital.in",
+            "Choose a monthly digital-presence plan, request a hospital listing correction, and manage manual-billing subscriptions.",
+            f"""<h1>Hospital services &amp; monthly subscriptions</h1>
+<p>AllHospital is an independent hospital-information directory. Basic directory access remains free. Optional paid plans cover defined digital-presence work only—not clinical endorsement, patient referrals or guaranteed search rankings.</p>
 <div class="service-grid">
-<article class="service-card"><p class="service-eyebrow">ONE-TIME</p><h2>Profile Setup</h2><p class="service-price">₹2,999 <span>/ setup</span></p><p>Institutional identity and contact review, formatting of a hospital-approved description, and links to official channels. Source and review status remain visible.</p></article>
-<article class="service-card"><p class="service-eyebrow">MONTHLY</p><h2>Presence Care</h2><p class="service-price">₹1,499 <span>/ month</span></p><p>One listing maintained, up to two factual updates each month, a quarterly contact recheck and a monthly change summary.</p></article>
-<article class="service-card"><p class="service-eyebrow">MONTHLY</p><h2>Website &amp; Directory Care</h2><p class="service-price">₹4,999 <span>/ month</span></p><p>Presence Care plus one small website or content update each month, technical profile checks and a monthly activity summary.</p></article>
-<article class="service-card"><p class="service-eyebrow">MULTI-LOCATION</p><h2>Healthcare Network</h2><p class="service-price">From ₹14,999 <span>/ month</span></p><p>Scoped support for five or more locations, centralised change requests and a monthly data-quality report.</p></article>
+<article class="service-card"><p class="service-eyebrow">ONE-TIME PROJECT</p><h2>Profile Setup</h2><p class="service-price">₹2,999 <span>/ setup</span></p><p>Institutional contact review, approved profile wording and official links.</p><a class="button button-outline" href="#subscriptionForm">Enquire about setup</a></article>
+<article class="service-card"><p class="service-eyebrow">MONTHLY</p><h2>Presence Care</h2><p class="service-price">₹1,499 <span>/ month</span></p><p>One listing, up to two factual updates/month, quarterly contact recheck and monthly summary.</p><button class="button button-outline" type="button" data-select-plan="presence_care">Choose Presence Care</button></article>
+<article class="service-card"><p class="service-eyebrow">MONTHLY</p><h2>Website &amp; Directory Care</h2><p class="service-price">₹4,999 <span>/ month</span></p><p>Presence Care plus one small website/content update/month and technical checks.</p><button class="button button-outline" type="button" data-select-plan="website_directory_care">Choose Website Care</button></article>
+<article class="service-card"><p class="service-eyebrow">5+ LOCATIONS · CUSTOM QUOTE</p><h2>Healthcare Network</h2><p class="service-price">From ₹14,999 <span>/ month</span></p><p>Centralised change requests and monthly data-quality report.</p><button class="button button-outline" type="button" data-select-plan="healthcare_network">Request network quote</button></article>
 </div>
-<h2>Optional project work</h2>
-<ul><li>Hospital microsite setup: from ₹7,500 one-time.</li><li>Additional location onboarding: from ₹999 per location.</li><li>Bulk data cleanup: quoted after source, volume and permitted-use review.</li></ul>
-<p class="service-note"><strong>International reference pricing:</strong> Profile Setup US$79; Presence Care US$49/month; Website &amp; Directory Care US$149/month; Healthcare Network from US$499/month; microsite from US$199; additional location from US$29. These are indicative pilot prices only. International onboarding begins only after an appropriate inward-payment route, invoice requirements and local compliance are confirmed.</p>
-<h2>How a service engagement works</h2>
-<ol class="service-steps"><li><strong>Scope:</strong> We agree in writing on the locations, updates, deliverables, exclusions and turnaround time.</li><li><strong>Invoice:</strong> You receive an invoice or pro-forma invoice from the verified service provider.</li><li><strong>Payment:</strong> Payment instructions are provided on that invoice. Work starts after the amount is confirmed in the receiving bank account.</li><li><strong>Delivery:</strong> Changes are made against approved source information, with a written completion summary.</li></ol>
-<div class="service-warning"><strong>Payment and contact status:</strong> Online card checkout, automatic subscriptions and claim/document uploads are not enabled yet. No payment is due through this page. Do not transfer money to an individual or scan an unverified QR code. The official enquiry channel and payment instructions must be published and verified before accepting orders.</div>
-<h2>What payment does not buy</h2>
-<ul><li>Payment never automatically grants a Verified badge. Verification is a separate evidence review with a stated scope and review date.</li><li>Payment does not buy an undisclosed ranking advantage, government recognition, clinical endorsement, patient referrals or guaranteed traffic.</li><li>We do not sell patient data or accept patient medical records, symptoms or treatment enquiries through this directory.</li></ul>
-<h2>Listing corrections and claims</h2>
-<p>This website does not yet accept account registrations, document uploads or online claim submissions. Do not send identity documents, patient information or confidential material through public GitHub issues. A secure official submission channel must be configured before claims are accepted.</p>"""
+<p class="service-note"><strong>International reference prices:</strong> Presence Care US$49/month, Website &amp; Directory Care US$149/month, Healthcare Network from US$499/month. These are pilot references only. Foreign-currency activation is disabled until the receiving bank and adviser confirm inward-remittance requirements and charges.</p>
+<h2>How monthly subscriptions work</h2>
+<ol class="service-steps"><li>Submit the organisation details and choose a plan.</li><li>We review the request and send a written scope and invoice.</li><li>Pay only to the beneficiary shown on that verified invoice using bank transfer or a bank-approved merchant UPI method.</li><li>Your subscription activates only after cleared credit is confirmed in the receiving bank account.</li><li>Each renewal uses a new monthly invoice and manual payment. No auto-debit, UPI AutoPay or recurring card charge is configured.</li></ol>
+<div class="service-warning"><strong>Payment safety:</strong> This page never asks for card data, UPI PIN, bank password or OTP. Do not pay without a verified invoice. Paid placement never creates a Verified badge.</div>
+
+<section class="form-card" id="subscription-enquiry" aria-labelledby="subscriptionHeading">
+<h2 id="subscriptionHeading">Request a monthly subscription</h2>
+<p>Organisation contact details only. Do not enter patient names, medical records, symptoms or diagnoses.</p>
+<form id="subscriptionForm" novalidate>
+<div class="form-grid">
+<div class="form-field"><label for="orgName">Hospital / organisation name *</label><input id="orgName" name="organisation" maxlength="160" required autocomplete="organization"></div>
+<div class="form-field"><label for="contactName">Your full name *</label><input id="contactName" name="contactName" maxlength="100" required autocomplete="name"></div>
+<div class="form-field"><label for="contactRole">Role / designation *</label><input id="contactRole" name="role" maxlength="80" required></div>
+<div class="form-field"><label for="businessEmail">Official work email *</label><input id="businessEmail" name="email" type="email" maxlength="254" required autocomplete="email"></div>
+<div class="form-field"><label for="businessPhone">Business contact number *</label><input id="businessPhone" name="phone" type="tel" maxlength="32" required autocomplete="tel"></div>
+<div class="form-field"><label for="businessCountry">Country *</label><select id="businessCountry" name="countryCode" required><option value="IN">India</option><option value="AE">United Arab Emirates</option><option value="GB">United Kingdom</option><option value="US">United States</option><option value="ZZ">Other</option></select></div>
+<div class="form-field"><label for="servicePlan">Monthly plan *</label><select id="servicePlan" name="planCode" required><option value="presence_care">Presence Care — ₹1,499 / US$49 monthly</option><option value="website_directory_care">Website &amp; Directory Care — ₹4,999 / US$149 monthly</option><option value="healthcare_network">Healthcare Network — custom quote (5+ locations)</option></select></div>
+<div class="form-field"><label for="locationsCount">Number of locations *</label><input id="locationsCount" name="locationsCount" type="number" min="1" max="10000" value="1" required></div>
+<div class="form-field form-field-full"><label for="serviceMessage">What support do you need? (no patient information)</label><textarea id="serviceMessage" name="message" maxlength="500" rows="3"></textarea></div>
+<div class="honeypot" aria-hidden="true"><label for="websiteTrap">Leave blank</label><input id="websiteTrap" name="website" tabindex="-1" autocomplete="off"></div>
+<div class="form-field form-field-full form-consent"><label><input name="consent" type="checkbox" required> I am authorised to enquire for this organisation and have read the <a href="{site_link('privacy/')}">Privacy Policy</a> and <a href="{site_link('terms/')}">Terms</a>.</label></div>
+</div>
+<button class="button" type="submit">Submit subscription request</button>
+<p id="subscriptionStatus" class="form-status" role="status" aria-live="polite"></p>
+</form>
+</section>
+
+<section class="form-card" aria-labelledby="statusHeading">
+<h2 id="statusHeading">Check request / subscription status</h2>
+<form id="requestStatusForm" novalidate>
+<div class="form-grid"><div class="form-field"><label for="statusReference">Request reference *</label><input id="statusReference" name="referenceCode" required maxlength="32"></div><div class="form-field"><label for="statusEmail">Billing email *</label><input id="statusEmail" name="email" type="email" required maxlength="254"></div></div>
+<button class="button button-outline" type="submit">Check status</button><p id="requestStatusMessage" class="form-status" role="status" aria-live="polite"></p>
+</form>
+</section>
+
+<section class="form-card" aria-labelledby="cancelHeading">
+<h2 id="cancelHeading">Request subscription cancellation</h2>
+<p>Cancellation is reviewed and stops future manual renewals; any already-paid period remains subject to the accepted service agreement.</p>
+<form id="cancellationForm" novalidate>
+<div class="form-grid"><div class="form-field"><label for="cancelReference">Subscription reference *</label><input id="cancelReference" name="subscriptionCode" required maxlength="32"></div><div class="form-field"><label for="cancelEmail">Billing email *</label><input id="cancelEmail" name="email" type="email" required maxlength="254"></div><div class="form-field form-field-full"><label for="cancelReason">Reason *</label><textarea id="cancelReason" name="reason" rows="2" maxlength="500" required></textarea></div><div class="form-field form-field-full form-consent"><label><input type="checkbox" name="consent" required> I am authorised to request cancellation.</label></div></div>
+<button class="button button-outline" type="submit">Submit cancellation request</button><p id="cancellationStatus" class="form-status" role="status" aria-live="polite"></p>
+</form>
+</section>
+
+<section class="form-card" aria-labelledby="claimHeading">
+<h2 id="claimHeading">Claim or correct a hospital listing</h2>
+<p>Only authorised institutional representatives should submit a request. Do not upload identity documents or patient records.</p>
+<form id="claimForm" novalidate>
+<div class="form-grid">
+<div class="form-field"><label for="facilityName">Hospital / facility name *</label><input id="facilityName" name="facilityName" required maxlength="160"></div>
+<div class="form-field"><label for="facilityState">State / UT *</label><input id="facilityState" name="state" required maxlength="80"></div>
+<div class="form-field"><label for="facilityDistrict">District *</label><input id="facilityDistrict" name="district" required maxlength="80"></div>
+<div class="form-field"><label for="profileUrl">AllHospital profile URL</label><input id="profileUrl" name="profileUrl" type="url" maxlength="500"></div>
+<div class="form-field"><label for="claimantName">Authorised contact name *</label><input id="claimantName" name="claimantName" required maxlength="100"></div>
+<div class="form-field"><label for="claimantRole">Role / designation *</label><input id="claimantRole" name="claimantRole" required maxlength="80"></div>
+<div class="form-field"><label for="claimEmail">Official institutional email *</label><input id="claimEmail" name="email" type="email" required maxlength="254"></div>
+<div class="form-field"><label for="claimPhone">Institutional contact phone *</label><input id="claimPhone" name="phone" type="tel" required maxlength="32"></div>
+<div class="form-field form-field-full"><label for="authorityNote">Your authority to act for the facility *</label><textarea id="authorityNote" name="authorityNote" rows="2" required maxlength="500"></textarea></div>
+<div class="form-field"><label for="evidenceUrl">Public official evidence URL (optional)</label><input id="evidenceUrl" name="evidenceUrl" type="url" maxlength="500"></div>
+<div class="form-field"><label for="correctionDetails">Details to add / correct</label><textarea id="correctionDetails" name="correctionDetails" rows="2" maxlength="800"></textarea></div>
+<div class="form-field form-field-full form-consent"><label><input type="checkbox" name="consent" required> I am authorised to submit this request and agree to the Privacy Policy.</label></div>
+</div>
+<div class="honeypot" aria-hidden="true"><label for="claimWebsiteTrap">Leave blank</label><input id="claimWebsiteTrap" name="website" tabindex="-1" autocomplete="off"></div>
+<button class="button" type="submit">Submit claim / correction</button><p id="claimStatus" class="form-status" role="status" aria-live="polite"></p>
+</form>
+</section>
+
+<section class="form-card" aria-labelledby="privacyHeading">
+<h2 id="privacyHeading">Privacy data request</h2>
+<form id="privacyRequestForm" novalidate>
+<div class="form-grid"><div class="form-field"><label for="privacyEmail">Contact email *</label><input id="privacyEmail" name="email" type="email" required maxlength="254"></div><div class="form-field"><label for="privacyType">Request type *</label><select id="privacyType" name="requestType"><option value="access">Access my data</option><option value="correction">Correct my data</option><option value="deletion">Request deletion</option><option value="other">Other</option></select></div><div class="form-field form-field-full"><label for="privacyDetails">Details</label><textarea id="privacyDetails" name="details" rows="2" maxlength="700"></textarea></div></div>
+<button class="button button-outline" type="submit">Submit privacy request</button><p id="privacyStatus" class="form-status" role="status" aria-live="polite"></p>
+</form>
+</section>
+<div class="service-warning"><strong>Important:</strong> Subscription activation and renewal are manual. This page does not collect card data or create automatic debits. Pay only against a verified invoice. Payment does not confer a Verified badge.</div>
+<script defer src="{site_link('assets/js/subscriptions.js')}"></script>"""
         ),
         "privacy": (
             "Privacy policy | AllHospital.in",
