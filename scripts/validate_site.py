@@ -169,22 +169,31 @@ try:
         errors.append("Hospital claim/correction form is missing")
     if 'id="privacyRequestForm"' not in privacy_page:
         errors.append("Privacy request form is missing")
-    if 'id="adminLoginForm"' not in admin_page or 'id="adminPanel"' not in admin_page:
-        errors.append("Private admin console is incomplete")
+    if 'Open secure admin console' not in admin_page or 'https://allhospital-admin.avnishahirwar.workers.dev/' not in admin_page:
+        errors.append("Public admin page must link to the separate protected admin Worker")
+    if 'adminLoginForm' in admin_page or 'adminToken' in admin_page or 'sessionStorage' in admin_page:
+        errors.append("Public admin page must not collect or store credentials")
     if 'name="robots" content="noindex,nofollow"' not in admin_page:
-        errors.append("Admin console must be marked noindex,nofollow")
+        errors.append("Admin portal link must be marked noindex,nofollow")
     sitemap_text = (SITE / "sitemap.xml").read_text(encoding="utf-8")
     if "/admin/requests/" in sitemap_text:
-        errors.append("Private admin console must not appear in sitemap")
+        errors.append("Admin portal must not appear in sitemap")
     for asset in ("assets/js/subscription-requests.js", "assets/js/subscription-admin.js"):
         if not (SITE / asset).is_file():
             errors.append(f"Missing subscription/user-flow JavaScript asset: {asset}")
     worker_source = (ROOT / "workers/allhospital-public-requests/index.js").read_text(encoding="utf-8")
-    for route in ("/api/request-status", "/api/cancel-subscription", "/api/privacy-request", "/api/admin/requests"):
+    for route in ("/api/request-status", "/api/cancel-subscription", "/api/privacy-request"):
         if route not in worker_source:
-            errors.append(f"Request-management Worker is missing route {route}")
-    if "ADMIN_TOKEN" not in worker_source:
-        errors.append("Private request-management API must require the admin secret")
+            errors.append(f"Public request Worker is missing route {route}")
+    if "/api/admin/" in worker_source or "dispatchAdmin" in worker_source or "ADMIN_TOKEN" in worker_source:
+        errors.append("Admin API must not be exposed on the public request Worker")
+    admin_worker = (ROOT / "workers/allhospital-admin/index.js").read_text(encoding="utf-8")
+    if "ctx.access.getIdentity()" not in admin_worker or "env.ADMIN_EMAIL" not in admin_worker:
+        errors.append("Dedicated admin Worker must require a verified Cloudflare Access identity")
+    if "/api/admin/requests" not in admin_worker or "confirmClearedCredit" not in admin_worker:
+        errors.append("Dedicated admin Worker is missing protected request/payment actions")
+    if "sessionStorage" in admin_worker or "Authorization" in admin_worker:
+        errors.append("Dedicated admin Worker must not use browser bearer-token authentication")
     config_routes = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8")).get("rewrites", [])
     if not any(r.get("source") == "/api/:path*" and "allhospital-public-requests.avnishahirwar.workers.dev/api/:path*" in r.get("destination", "") for r in config_routes):
         errors.append("Vercel must proxy lifecycle API routes to the existing request Worker")
