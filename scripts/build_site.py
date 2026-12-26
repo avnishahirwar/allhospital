@@ -459,25 +459,14 @@ def main():
     pages["privacy"] = (privacy_title, privacy_description, privacy_body + privacy_additions)
 
     pages["admin/requests"] = (
-        "AllHospital Admin | Requests and subscriptions",
-        "Private operational console for AllHospital business requests and subscription management.",
+        "AllHospital private admin portal",
+        "Private operational console for AllHospital subscription requests.",
         """<section class="admin-console">
-<h1>AllHospital admin console</h1>
-<p>This page displays private organisation contact and billing records. Access is checked by the API. Keep your admin key private and log out after use.</p>
-<form id="adminLoginForm" class="admin-login" novalidate>
-<label>Admin access key<input id="adminToken" type="password" required autocomplete="current-password"></label>
-<button class="button" type="submit">Unlock admin console</button><button class="button button-outline" id="adminLogout" type="button">Log out</button>
-<p id="adminStatus" class="form-status" role="status" aria-live="polite"></p>
-</form>
-<div id="adminPanel" hidden>
-<div class="admin-toolbar"><p id="adminCounts">Loading records…</p><button type="button" class="button button-outline" id="adminRefresh">Refresh</button></div>
-<section class="admin-section"><h2>Incoming requests</h2><div id="adminRequests" class="admin-records"></div></section>
-<section class="admin-section"><h2>Subscriptions</h2><div id="adminSubscriptions" class="admin-records"></div></section>
-<section class="admin-section"><h2>Cancellation requests</h2><div id="adminCancellations" class="admin-records"></div></section>
-<section class="admin-section"><h2>Privacy data requests</h2><div id="adminPrivacy" class="admin-records"></div></section>
-</div>
-</section>
-<script defer src="/assets/js/subscription-admin.js"></script>"""
+<h1>AllHospital private admin portal</h1>
+<p>The operations console is hosted separately and protected by Cloudflare Access. Sign in using the pre-authorised administrator email to view private customer requests, subscription status, invoices, cancellation and privacy queues.</p>
+<p><a class="button" href="https://allhospital-admin.avnishahirwar.workers.dev/">Open secure admin console</a></p>
+<p class="service-warning">This page contains no customer records and no password or access-token field. Do not share the secure portal address or sign-in codes.</p>
+</section>"""
     )
 
     for route, (title, description, body) in pages.items():
