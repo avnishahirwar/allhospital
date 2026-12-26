@@ -235,5 +235,16 @@ class DirectoryDataTests(unittest.TestCase):
         self.assertEqual([line.strip() for line in ads.splitlines() if line.strip()], [expected])
         self.assertTrue(ads.endswith("\n"))
 
+
+    def test_ads_txt_is_served_at_root_and_contains_exact_google_record(self):
+        expected = "google.com, pub-7201974268016404, DIRECT, f08c47fec0942fa0"
+        ads_lines = [line.strip() for line in (ROOT / "public/ads.txt").read_text(encoding="utf-8").splitlines() if line.strip()]
+        self.assertEqual(ads_lines.count(expected), 1)
+        config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+        self.assertTrue(any(r.get("source") == "/ads.txt" and r.get("destination") == "https://allhospital-public-requests.avnishahirwar.workers.dev/ads.txt" for r in config.get("rewrites", [])))
+        worker = (ROOT / "workers/allhospital-public-requests/index.js").read_text(encoding="utf-8")
+        self.assertIn('url.pathname === "/ads.txt"', worker)
+        self.assertIn(expected, worker)
+
 if __name__ == "__main__":
     unittest.main()
