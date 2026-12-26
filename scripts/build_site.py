@@ -37,7 +37,7 @@ def hospital_path(h):
         slug(h.get("name")) + "-" + slug(h.get("id"))
     )
 
-def page_shell(title, description, canonical, body, depth=0, jsonld=None):
+def page_shell(title, description, canonical, body, depth=0, jsonld=None, robots="index,follow,max-image-preview:large"):
     asset = site_link("assets/css/styles.css")
     favicon = site_link("assets/favicon.svg")
     nav = site_link()
@@ -51,7 +51,7 @@ def page_shell(title, description, canonical, body, depth=0, jsonld=None):
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{esc(description)}">
-<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="robots" content="{esc(robots)}">
 <link rel="canonical" href="{esc(canonical)}">\n<script>
 (function () {{
   var path = window.location.pathname;
@@ -419,17 +419,79 @@ def main():
         )
     }
 
+
+    # Customer self-service journeys and the restricted admin shell are added
+    # to the existing subscription/request implementation without replacing it.
+    subscription_title, subscription_description, subscription_body = pages["subscriptions"]
+    subscription_additions = r"""
+<section class="form-card" aria-labelledby="requestStatusHeading">
+<h2 id="requestStatusHeading">Check request / subscription status</h2>
+<p>Enter the request reference and the same work email used when you submitted the form.</p>
+<form id="requestStatusForm" novalidate>
+<div class="form-grid"><label>Request / cancellation / privacy reference *<input name="referenceCode" maxlength="80" required></label><label>Work email *<input name="email" type="email" maxlength="254" required></label></div>
+<button class="button button-outline" type="submit">Check status</button>
+<p id="requestStatusMessage" class="form-status" role="status" aria-live="polite"></p>
+</form>
+</section>
+<section class="form-card" aria-labelledby="cancelHeading">
+<h2 id="cancelHeading">Request subscription cancellation</h2>
+<p>Use your subscription reference shown in the status result and the same billing email. We review cancellation and stop future manual renewals after approval. No automatic debit is active.</p>
+<form id="cancellationForm" novalidate>
+<div class="form-grid"><label>Subscription reference *<input name="subscriptionCode" maxlength="80" required></label><label>Billing email *<input name="email" type="email" maxlength="254" required></label><label class="form-span">Reason for cancellation *<textarea name="reason" rows="3" maxlength="700" required></textarea></label></div>
+<label class="consent-row"><input type="checkbox" name="consent" required><span>I am authorised to request cancellation for this organisation.</span></label>
+<button class="button button-outline" type="submit">Submit cancellation request</button>
+<p id="cancellationStatus" class="form-status" role="status" aria-live="polite"></p>
+</form>
+</section>
+"""
+    pages["subscriptions"] = (subscription_title, subscription_description, subscription_body.replace("</script>", "</script>" + subscription_additions, 1))
+
+    privacy_title, privacy_description, privacy_body = pages["privacy"]
+    privacy_additions = r"""
+<h2>Request access, correction or deletion</h2>
+<p>Use this form to request access to, correction of, or deletion of business contact details submitted to AllHospital. Some records may need to be retained for legal, tax, security or accounting purposes.</p>
+<form id="privacyRequestForm" class="request-form" novalidate>
+<div class="form-grid"><label>Work email used on the request *<input name="email" type="email" maxlength="254" required></label><label>Request type *<select name="requestType"><option value="access">Access my data</option><option value="correction">Correct my data</option><option value="deletion">Request deletion</option><option value="other">Other privacy question</option></select></label><label class="form-span">Details (do not include patient information)<textarea name="details" rows="3" maxlength="1200"></textarea></label></div>
+<button class="button button-outline" type="submit">Submit privacy request</button><p id="privacyRequestStatus" class="form-status" role="status" aria-live="polite"></p>
+</form>
+<script defer src="/assets/js/subscription-requests.js"></script>
+"""
+    pages["privacy"] = (privacy_title, privacy_description, privacy_body + privacy_additions)
+
+    pages["admin/requests"] = (
+        "AllHospital Admin | Requests and subscriptions",
+        "Private operational console for AllHospital business requests and subscription management.",
+        """<section class="admin-console">
+<h1>AllHospital admin console</h1>
+<p>This page displays private organisation contact and billing records. Access is checked by the API. Keep your admin key private and log out after use.</p>
+<form id="adminLoginForm" class="admin-login" novalidate>
+<label>Admin access key<input id="adminToken" type="password" required autocomplete="current-password"></label>
+<button class="button" type="submit">Unlock admin console</button><button class="button button-outline" id="adminLogout" type="button">Log out</button>
+<p id="adminStatus" class="form-status" role="status" aria-live="polite"></p>
+</form>
+<div id="adminPanel" hidden>
+<div class="admin-toolbar"><p id="adminCounts">Loading records…</p><button type="button" class="button button-outline" id="adminRefresh">Refresh</button></div>
+<section class="admin-section"><h2>Incoming requests</h2><div id="adminRequests" class="admin-records"></div></section>
+<section class="admin-section"><h2>Subscriptions</h2><div id="adminSubscriptions" class="admin-records"></div></section>
+<section class="admin-section"><h2>Cancellation requests</h2><div id="adminCancellations" class="admin-records"></div></section>
+<section class="admin-section"><h2>Privacy data requests</h2><div id="adminPrivacy" class="admin-records"></div></section>
+</div>
+</section>
+<script defer src="/assets/js/subscription-admin.js"></script>"""
+    )
+
     for route, (title, description, body) in pages.items():
         folder = OUT / route
         folder.mkdir(parents=True, exist_ok=True)
         page = page_shell(title + " | AllHospital.in", description, site_link(route + "/"),
-                          f'<section class="content-card">{body}<p><a href="{site_link()}">← Back to directory</a></p></section>')
+                          f'<section class="content-card">{body}<p><a href="{site_link()}">← Back to directory</a></p></section>',
+                          robots="noindex,nofollow" if route == "admin/requests" else "index,follow,max-image-preview:large")
         (folder / "index.html").write_text(page, encoding="utf-8")
 
     admin_data = json.loads((OUT / "data/india-admin.json").read_text(encoding="utf-8"))
     hospitals = [h for h in hospital_data.get("hospitals", []) if h.get("status") != "hidden"]
     pages_count = 1 + len(pages)
-    sitemap_urls = [site_link()] + [site_link(route + "/") for route in pages]
+    sitemap_urls = [site_link()] + [site_link(route + "/") for route in pages if route != "admin/requests"]
 
     # Publish useful state and district landing pages only when verified source-backed listings exist.
     by_state = {}
