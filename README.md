@@ -101,3 +101,8 @@ See [docs/SUBSCRIPTIONS-AND-INQUIRIES.md](docs/SUBSCRIPTIONS-AND-INQUIRIES.md). 
 - The Madhya Pradesh document supplement contains 280 unique profiles, all unverified. It is not a current empanelment register.
 - Source-layer redistribution rights and refresh cadence were not specified in the Esri metadata reviewed on 26 December 2026; do not claim the layer's licence is cleared.
 - Canonical hostname is the confirmed Vercel domain `https://allhospital.vercel.app/`. The `allhospital.in` hostname is not currently attached to the Vercel project.
+
+
+## Razorpay checkout implementation status
+
+AllHospital's Razorpay integration is being added on a separate branch. It includes server-created INR orders for one-time services, recurring Razorpay Subscriptions, explicit mandate consent, server-side signature/payment verification, signed webhooks and a unique captured-payment ledger. This does not go live until the code is merged/deployed and the merchant supplies API credentials and webhook secret via Cloudflare Worker secrets. No gateway credentials belong in Git or browser code. International checkout remains disabled. Managed services are delivered by the AllHospital operations team after captured-payment confirmation.

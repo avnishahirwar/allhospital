@@ -108,3 +108,12 @@
 .trust-step p{font-size:12px;line-height:1.65;color:#607784;margin:0}
 .trust-links{grid-column:1/-1;border-top:1px solid #d8e5e8;padding-top:15px;font-size:12px;font-weight:750}
 @media(max-width:760px){.editorial-grid,.source-card-grid{grid-template-columns:1fr}.trust-detail-grid{grid-template-columns:1fr;gap:18px}.trust-detail-grid h2{font-size:22px}.trust-step{border-left:0;border-top:1px solid #cfdfe4;padding:14px 0 0}.trust-links{grid-column:auto}.method-step{grid-template-columns:36px 1fr;gap:10px}}
+
+/* Razorpay checkout and recurring consent */
+.recurring-consent{margin:15px 0;padding:12px 14px;background:#f1f7f8;border:1px solid #d7e6e9;border-radius:9px;line-height:1.65}
+.recurring-consent input{margin-top:3px}
+.recurring-consent strong{color:var(--navy)}
+.payment-retry-panel{margin-top:24px;border:1px solid var(--teal);background:#fbfefe}
+.payment-retry-panel[hidden]{display:none!important}
+.form-status[data-state="warning"]{color:#8b5b08;background:#fff8e8;border:1px solid #f2dfb2;padding:10px 12px;border-radius:8px}
+.form-status[data-state="error"]{color:#9d2b2b}

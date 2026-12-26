@@ -132,7 +132,54 @@ class DirectoryDataTests(unittest.TestCase):
         self.assertIn("confirmClearedCredit", worker)
         self.assertIn('["invoice_issued","pending"]', worker)
         self.assertNotIn("sessionStorage", worker)
-        self.assertNotIn("Authorization", worker)
+        self.assertNotIn('Authorization": "Bearer ', worker)
+
+
+    def test_razorpay_checkout_webhooks_and_recurring_payment_safety(self):
+        site = ROOT / "_site"
+        plans = (site / "subscriptions/index.html").read_text(encoding="utf-8")
+        privacy = (site / "privacy/index.html").read_text(encoding="utf-8")
+        terms = (site / "terms/index.html").read_text(encoding="utf-8")
+        self.assertIn("Continue to secure payment", plans)
+        self.assertIn('name="recurringConsent"', plans)
+        self.assertIn('id="paymentRetryForm"', plans)
+        self.assertIn("Razorpay processes one-time payments", privacy)
+        self.assertIn("recurring mandates are processed by Razorpay", terms)
+
+        worker = (ROOT / "workers/allhospital-public-requests/index.js").read_text(encoding="utf-8")
+        for marker in (
+            "/api/checkout/start", "/api/checkout/verify", "/api/razorpay/webhook",
+            "RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET",
+            "X-Razorpay-Signature", "x-razorpay-event-id", "hmacSha256Hex",
+            "payment_transactions", "isCapturedPayment", "subscription.charged",
+            "payment.failed", "BILLING_LEGAL_SELLER_CONFIRMED", "BILLING_TAX_CONFIRMED"
+        ):
+            self.assertIn(marker, worker)
+        self.assertIn('const totalCount = row.billing_cycle === "monthly" ? 1200 : 30;', worker)
+        self.assertIn("RECURRING_CONSENT_REQUIRED", worker)
+        self.assertIn("paymentTransactionExists", worker)
+
+        frontend = (ROOT / "public/assets/js/subscription-requests.js").read_text(encoding="utf-8")
+        self.assertIn("checkout.razorpay.com/v1/checkout.js", frontend)
+        self.assertIn("/api/checkout/start", frontend)
+        self.assertIn("/api/checkout/verify", frontend)
+        self.assertIn("PAYMENTS_NOT_CONFIGURED", frontend)
+        self.assertIn("paymentHistory", frontend)
+
+        admin = (ROOT / "workers/allhospital-admin/index.js").read_text(encoding="utf-8")
+        self.assertIn("razorpayAdminApi", admin)
+        self.assertIn("/api/admin/transactions", admin)
+        self.assertIn("payment_transactions", admin)
+        self.assertIn("Manual renewal is disabled", admin)
+
+        migrations = (ROOT / "migrations/0004_razorpay_payments.sql").read_text(encoding="utf-8")
+        ledger = (ROOT / "migrations/0005_payment_transaction_ledger.sql").read_text(encoding="utf-8")
+        self.assertIn("CREATE TABLE IF NOT EXISTS payment_orders", migrations)
+        self.assertIn("CREATE TABLE IF NOT EXISTS payment_webhook_events", migrations)
+        self.assertIn("CREATE TABLE IF NOT EXISTS payment_transactions", ledger)
+        self.assertIn("provider_payment_id TEXT NOT NULL UNIQUE", ledger)
+        self.assertNotIn("rzp_live_", frontend)
+        self.assertNotIn("RAZORPAY_KEY_SECRET", frontend)
 
     def test_trust_pages_and_source_limitations_are_built(self):
         site = ROOT / "_site"

@@ -98,3 +98,17 @@
 - Added homepage guidance that source-listed does not mean verified, operational, empanelled or endorsed. Featured placement is promotional and separate from verification.
 - Updated llms.txt and identified the Hindi switch as a partial headline/introduction preview, not a full translation.
 - Canonical hostname remains the confirmed Vercel project domain https://allhospital.vercel.app/. The allhospital.in custom hostname is not currently attached to the Vercel project.
+
+
+## Razorpay payment integration — code work in progress, 26 December 2026
+
+- New branch: `feat/razorpay-checkout-and-recurring-billing`.
+- Additive migrations `0004_razorpay_payments.sql` and `0005_payment_transaction_ledger.sql` were applied to the existing Cloudflare D1 database. Existing directory and request records were retained.
+- Added server-side Razorpay order creation for one-time Profile Setup and Plan/Subscription creation for monthly/yearly packages. Online checkout is restricted to India/INR.
+- Added one-time signature verification, fetched-payment validation, signed webhook handling, duplicate-event control, recurring-payment lifecycle, customer checkout retry/status and payment-history display.
+- Added explicit recurring mandate consent, payment-event history, admin transaction panel, and gateway-side cancellation at paid-period end.
+- Live mode is gated behind merchant live key, `RAZORPAY_LIVE_ENABLED`, `BILLING_LEGAL_SELLER_CONFIRMED` and `BILLING_TAX_CONFIRMED`.
+- Current external provider account has not been configured with Razorpay merchant credentials or webhook secret. No test or live payment has been run.
+- The new frontend is not deployed to Vercel production. GitHub CI and the PR are still pending. Existing production continues to use the previous manual invoice flow until the PR passes CI and a production deployment becomes available.
+- Payment provider fees: Razorpay currently lists 2% + GST per successful domestic transaction, with zero setup and AMC; eligible new-account promotions may differ. No billing upgrade or paid hosting change has been made.
+- Outstanding owner setup: add test/live Key ID and Key Secret and webhook secret to both Cloudflare Workers as secrets; create webhook endpoint configuration and event subscriptions in Razorpay Dashboard; test one-time and recurring flows; then confirm legal seller, settlement account, GST/tax and cancellation/refund policy before enabling live.
