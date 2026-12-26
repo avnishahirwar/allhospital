@@ -1,4 +1,4 @@
-# AllHospital.in
+# AllHospital
 
 > Independent India-wide directory search for hospitals and health facilities. Results are displayed on this website and filtered live by state, district and facility type.
 
@@ -13,8 +13,8 @@
 
 ## Live source and coverage
 - Facility source: https://livingatlas.esri.in/server/rest/services/LivingAtlas/IND_Hospital_Directory/MapServer/0
-- The source currently reports 165,111 health-facility records, not hospitals alone. Types include SubCentres, PHCs, CHCs, District/Sub-District Hospitals, Medical Colleges Hospitals and other facilities.
-- The State selector uses 36 States/UTs from the Ministry of Panchayati Raj Local Government Directory master (785 district references retained for cross-checking). After State selection, the District dropdown loads distinct district values live from the facility source so names match its records.
+- In the source snapshot dated 26 December 2026, the layer reported 165,111 health-facility records, not hospitals alone. Types include SubCentres, PHCs, CHCs, District/Sub-District Hospitals, Medical Colleges Hospitals and other facilities.
+- The State selector uses 36 official State/UT reference entries from the Ministry of Panchayati Raj Local Government Directory master (785 district references retained for cross-checking); the current live facility layer returned 34 distinct State/UT labels. After State selection, the District dropdown loads distinct district values live from the facility source so names match its records.
 - Results are queried 50 at a time and filtered by state, district, facility type and facility name/address/locality/PIN.
 - The homepage defaults to 9 explicit hospital categories (2,024 source records as checked 26 December 2026). Other groups: Primary & community care 160,563; other facility types 2,524; all health facilities 165,111. These are mixed source categories and not a verified national hospital census.
 - The source layer's latest refresh date and redistribution licence are not stated in its service metadata. Results are labelled source-listed, not independently verified.
@@ -57,9 +57,20 @@
 
 ## Madhya Pradesh document-based records
 - Separate local directory supplement: merged Madhya Pradesh profiles from three historical source documents — 175 Ayushman Bharat MP Final Letter 2020 rows, 69 HRP Speciality list rows, and 220 rows from the MP private-hospital advisory (146 already-empanelled section rows; 74 temporary-empanelment section rows).
-- The base Final Letter/HRP import contains 211 unique profiles after 33 HRP overlaps. The additional advisory is deduplicated by Hospital ID, then unambiguous exact name+district. Its 18 June 2020 date is PDF metadata only; it is not a verified effective date.
+- The Final Letter/HRP base import contained 211 unique profiles after 33 overlaps. The separate advisory was deduplicated by Hospital ID, then unambiguous exact name+district, producing 69 additions and 280 total unique profiles. Its 18 June 2020 date is PDF metadata only; it is not a verified effective date.
 - Browse: https://allhospital.vercel.app/madhya-pradesh/empanelled-hospitals/
 - Structured records: /data/hospitals.json
 - 2020 source PDF: https://ayushmanbharat.mp.gov.in/uploads/media/Final_letter_2020.pdf
 - The HRP list is a user-supplied PDF. Its 2025-08-20 file metadata date is not a confirmed effective date.
 - Every historical entry is unverified. Current empanelment, operation, contact details and present bed capacity have not been independently checked. Advisory contacts are shown only as transcribed from that document; temporary-list inclusion does not indicate active status. Bed strength is labelled as a value in the 2020 Final Letter only.
+
+
+## Current About and verification standards
+- Public brand: AllHospital. Current website: https://allhospital.vercel.app/. The allhospital.in custom domain is not yet purchased/connected; do not cite it as the live site.
+- About: /about/
+- Data sources and coverage: /data-sources/
+- Verification standards: /verification/
+- Claim and correction requests: /listing-claim/
+- Current status: All 280 Madhya Pradesh document-based profiles remain unverified. National Esri records are source-listed only and are not individually verified by AllHospital.
+- A source-listing is not current operation or empanelment evidence. A future Verified badge requires a documented evidence review and a visible review date/scope. Payment or featured placement never grants verification.
+- AllHospital is not a government service, healthcare provider, emergency dispatch service, medical advice service, clinical quality rating platform or patient referral service.
