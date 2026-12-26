@@ -25,7 +25,6 @@
       if (!form.reportValidity()) return;
       const tokenField = form.querySelector('[name="cf-turnstile-response"]');
       const turnstileToken = tokenField ? tokenField.value : "";
-      if (!turnstileToken) { show(status, "Complete the security check before submitting.", "error"); return; }
       const data = Object.fromEntries(new FormData(form).entries());
       data.consent = form.querySelector('[name="consent"]')?.checked === true;
       data.turnstileToken = turnstileToken;
@@ -49,7 +48,6 @@
           submit.disabled = false;
           submit.textContent = form.querySelector('[name="requestType"]')?.value === "subscription" ? "Send plan request" : "Submit claim / correction request";
         }
-        if (window.turnstile) { try { window.turnstile.reset(); } catch {} }
       }
     });
   }
