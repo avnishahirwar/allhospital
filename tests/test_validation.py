@@ -134,5 +134,32 @@ class DirectoryDataTests(unittest.TestCase):
         self.assertNotIn("sessionStorage", worker)
         self.assertNotIn("Authorization", worker)
 
+    def test_trust_pages_and_source_limitations_are_built(self):
+        site = ROOT / "_site"
+        about = (site / "about/index.html").read_text(encoding="utf-8")
+        methodology = (site / "methodology/index.html").read_text(encoding="utf-8")
+        sources = (site / "data-sources/index.html").read_text(encoding="utf-8")
+        contact = (site / "contact/index.html").read_text(encoding="utf-8")
+        privacy = (site / "privacy/index.html").read_text(encoding="utf-8")
+        terms = (site / "terms/index.html").read_text(encoding="utf-8")
+        self.assertIn("clinical ranking service", about.lower())
+        self.assertIn("evidence review", methodology.lower())
+        self.assertIn("redistribution licence", sources.lower())
+        self.assertIn("280 unique profiles", sources)
+        self.assertIn("dedicated public support phone number or email is not yet published", contact.lower())
+        self.assertIn("raw IP address is not written", privacy)
+        self.assertIn("no medical advice", terms.lower())
+
+    def test_source_counts_and_canonical_domain_are_consistent(self):
+        site = ROOT / "_site"
+        home = (site / "index.html").read_text(encoding="utf-8")
+        llms = (site / "llms.txt").read_text(encoding="utf-8")
+        self.assertIn("https://allhospital.vercel.app/", home)
+        self.assertIn("34 distinct State/UT labels", home)
+        self.assertIn("280 unique profiles", llms)
+        self.assertNotIn("D1 database is currently empty", llms)
+        self.assertIn("methodology/", home)
+        self.assertIn("contact/", home)
+
 if __name__ == "__main__":
     unittest.main()

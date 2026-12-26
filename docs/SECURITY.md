@@ -1,46 +1,36 @@
 # AllHospital security model
 
 ## Architecture
-- Public directory: static site hosted independently on Vercel, with public source-attributed facility data.
-- Public organisation request intake and lifecycle API: Cloudflare Worker allhospital-public-requests.
-- Private request/subscription records: existing Cloudflare D1 database allhospital-directory; the new migration is additive.
-- Admin UI: static /admin/requests/, marked noindex,nofollow and excluded from sitemap. All private reads and writes require a Bearer token checked on the Worker using the Cloudflare secret ADMIN_TOKEN.
+- Public directory: static website on Vercel; it contains public source-attributed facility information, not customer records.
+- Public request API: Cloudflare Worker `allhospital-public-requests` bound to the private AllHospital D1 database.
+- Private operations: separate Cloudflare Worker `allhospital-admin`, protected by an exact-email Cloudflare Access Allow policy and a one-hour session.
+- The admin Worker independently checks the verified Access identity against its server-side `ADMIN_EMAIL` secret binding. The browser holds no admin bearer token or password.
+- The public request Worker does not expose admin list, invoice, activation or renewal endpoints.
 
-## Controls in the request path
-- Exact same-origin allowlist for https://allhospital.vercel.app.
-- Request size and field length limits, email and phone validation, HTTPS-only public facility links, honeypot.
-- Daily SHA-256 network hash rate limit and per-email rate limit; raw IP is not stored in the request tables.
+## Request-path controls
+- Exact same-origin allowlist; bounded request bodies and field lengths; email/phone validation; HTTPS-only public listing URLs; honeypot.
+- Daily SHA-256 network-hash rate limit and per-email rate limit. The raw client IP is not written to the AllHospital request tables; hosting providers may still process connection metadata.
 - Prepared SQL statements with bound values.
-- JSON responses use Cache-Control: no-store, X-Content-Type-Options: nosniff, and Referrer-Policy: no-referrer.
-- Admin endpoints require the Worker secret; token is kept in sessionStorage only for the current browser tab and never embedded in static HTML/JS.
-- Admin console uses textContent and DOM elements for record rendering; submitted record strings are not inserted as raw HTML.
-- Payment activation/renewal only occurs after manual confirmation of actual cleared bank credit and recorded invoice/payment references.
-- No patient data, identity document upload, card data, UPI PIN, OTP or bank credential is accepted.
-- Request lifecycle actions produce D1 admin event records.
+- API responses use `Cache-Control: no-store`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`.
+- Admin APIs require Cloudflare Access identity and same-origin state-changing requests. Private data is not placed in the static site or sitemap.
+- Admin state changes are written to a D1 audit/event table. Record rendering uses DOM text nodes rather than injecting submitted customer values as HTML.
 
-## Payment and privacy boundaries
-- No card gateway, card tokenisation, automatic charge, UPI AutoPay or recurring debit is enabled.
-- International activation/renewal is blocked until bank and compliance arrangements are confirmed.
-- Paid promotion never creates a Verified badge or medical endorsement.
-- Public data may be incomplete or stale; source attribution and verification status remain separate.
+## Payment controls
+- The generic request editor cannot mark a request paid.
+- Activation and renewal require an invoice reference, bank/payment reference and explicit operator confirmation that cleared credit is visible in the receiving account.
+- No card gateway, card tokenisation, automatic charge, UPI AutoPay, recurring debit, automated refund or automatic renewal is configured.
+- International activation and renewal remain disabled pending receiving-bank, tax and compliance review.
+- Payment never creates a Verified badge, paid ranking, clinical endorsement or patient-referral guarantee.
 
-## Operational limitations and required controls
-- No automatic email notification, invoice generation, payment webhook or automated renewal scheduler is configured. The owner must review the private admin page, send invoices/replies, reconcile cleared funds and mark renewals manually.
-- Keep ADMIN_TOKEN only as a Cloudflare Worker secret. Rotate it if exposed. Never store it in GitHub, Notion, HTML or a public document.
-- Enable MFA on GitHub and Cloudflare accounts, use least privilege, review logs, and maintain appropriate D1 backup/retention.
-- The owner must verify the legal seller name, business bank account, merchant UPI classification, bank fees, invoice/tax requirements and cancellation/refund terms with the bank/CA.
-- Country-specific privacy and consumer obligations must be reviewed before international sales.
-- Turnstile is not enabled; current free-tier anti-abuse controls are allowlisting, honeypot and rate limiting. Do not claim a managed CAPTCHA is active.
-- A website cannot reliably prevent OS-level screenshots or external-camera capture.
+## Data boundaries
+- Customer request data is organisation/business contact information only. The forms do not accept patient records, diagnosis, treatment information, identity documents, card information, UPI PINs or OTPs.
+- Public hospital records remain source-listed/unverified unless a separate evidence review is completed.
+- The 280 historical Madhya Pradesh profiles are unverified. Current empanelment and operation are not rechecked.
+- Turnstile is not enabled; do not claim a managed CAPTCHA is active.
 
-
-## Private admin access
-
-- The admin console is hosted on a separate Cloudflare Worker hostname protected by a Cloudflare Access application with an exact-email Allow policy and short session duration.
-- The Worker independently requires `ctx.access.getIdentity()` and compares the verified email to the server-side secret binding `ADMIN_EMAIL`. Absence of an Access identity or mismatch returns 401; the admin API does not support browser bearer tokens or local/session storage secrets.
-- State-changing requests must have a matching same-origin `Origin` header. API records use `Cache-Control: private, no-store`; the page sets `X-Robots-Tag: noindex`, frame denial and a restrictive CSP.
-- The public request Worker remains separate and public. No account-wide Access policy was created.
-- Admin actions use bound SQL parameters and record audit events. Payment activation and renewal require invoice reference, bank/payment reference and explicit confirmation that cleared funds were observed in the receiving bank account. The generic request editor cannot mark paid.
-
-
-The public request Worker intentionally does not expose admin list/update/activation routes. Customer forms can submit requests and check their own references only; staff operations run on the separate Cloudflare Access-protected admin Worker.
+## Operational limitations
+- No automated email notification, invoice generation, payment webhook, bank reconciliation, recurring debit or renewal scheduler is configured. The operator must check the Admin Console and respond manually.
+- Keep Worker secrets in Cloudflare only. Do not commit or copy them into GitHub, HTML, Notion, support tickets or chat.
+- Confirm legal seller identity, privacy contact, retention schedule, invoice/tax treatment and cancellation/refund terms before accepting live orders.
+- Review country-specific privacy and consumer rules before international expansion.
+- An authenticated owner browser session and real end-to-end form/admin test are still required before public launch is described as fully verified.

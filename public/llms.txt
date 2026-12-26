@@ -1,65 +1,56 @@
-# AllHospital.in
+# AllHospital
 
-> Independent India-wide directory search for hospitals and health facilities. Results are displayed on this website and filtered live by state, district and facility type.
+> Independent public-information directory for discovering source-listed hospitals and health facilities in India. The service is not a government website, healthcare provider, emergency service, medical advice service or clinical ranking platform.
 
-## Live directory
-- Website: https://allhospital.vercel.app/
-- Live query route: /api/hospital-facilities
-- Administrative area reference: /data/india-admin.json
-- Static source-schema placeholder: /data/hospitals.json
-- OpenAPI description: /api/openapi.yaml
+## Primary website
+- Canonical website: https://allhospital.vercel.app/
+- Current Vercel project domain: https://allhospital.vercel.app/
+- Search API: /api/hospital-facilities
+- Public organisation request API: /api/public-requests
+- Status, cancellation and privacy request APIs: /api/request-status, /api/cancel-subscription, /api/privacy-request
 - Sitemap: /sitemap.xml
 - Robots: /robots.txt
 
-## Live source and coverage
-- Facility source: https://livingatlas.esri.in/server/rest/services/LivingAtlas/IND_Hospital_Directory/MapServer/0
-- The source currently reports 165,111 health-facility records, not hospitals alone. Types include SubCentres, PHCs, CHCs, District/Sub-District Hospitals, Medical Colleges Hospitals and other facilities.
-- The State selector uses 36 States/UTs from the Ministry of Panchayati Raj Local Government Directory master (785 district references retained for cross-checking). After State selection, the District dropdown loads distinct district values live from the facility source so names match its records.
-- Results are queried 50 at a time and filtered by state, district, facility type and facility name/address/locality/PIN.
-- The homepage defaults to 9 explicit hospital categories (2,024 source records as checked 26 December 2026). Other groups: Primary & community care 160,563; other facility types 2,524; all health facilities 165,111. These are mixed source categories and not a verified national hospital census.
-- The source layer's latest refresh date and redistribution licence are not stated in its service metadata. Results are labelled source-listed, not independently verified.
+## Search source and counts
+- National live source: Esri India Living Atlas, Hospital Directory of India feature layer: https://livingatlas.esri.in/server/rest/services/LivingAtlas/IND_Hospital_Directory/MapServer/0
+- Snapshot checked: 26 December 2026. The layer reports 165,111 mixed health-facility rows; this is not 165,111 hospitals and not a complete national hospital census.
+- Source facility types include sub-centres, primary health centres, community health centres, dispensaries, clinics and hospitals.
+- Available source fields: facility name, type, address, locality, district, State, PIN, landline and coordinates. The live layer does not provide ownership, speciality, email, website, operator, photos or evidence of present operation.
+- The service metadata reviewed on 26 December 2026 did not specify a current refresh date, copyright attribution or redistribution licence. The site links to the source and does not claim ownership or assume bulk-reuse permission.
+- The Local Government Directory reference provides 36 State/UT entries and 785 district references for filters. These are administrative references, not proof of source coverage.
+- The live layer query returns 34 distinct State/UT labels at the snapshot. Andaman & Nicobar Islands, Ladakh and Lakshadweep are absent; Kerala returns two rows. A selectable district may return no results.
+- Directory search queries the upstream source on demand and returns 50 results per page.
 
-## Source fields and known gaps
-- Available: facility name, facility type, address, locality, district, state, PIN code, landline and coordinates.
-- Not supplied: government/private ownership, speciality, email, website, owner/operator name, photos, operational status and evidence for a Verified badge.
-- Missing fields must not be inferred. A facility in the source is not automatically verified.
-- The live layer currently returns 34 distinct state/UT labels: Andaman & Nicobar Islands, Ladakh and Lakshadweep are not present in its state query, and Kerala currently has only two records. DNH and Daman & Diu are separate source values. Source district names may be older or spelled differently from current LGD.
+## Madhya Pradesh document supplement
+- 280 unique profiles (hospital entries) from three historical inputs: 175 Ayushman Bharat MP Final Letter 2020 rows, 69 HRP Speciality list rows and 220 MP private-hospital advisory rows.
+- The first two lists deduplicate to 211 profiles after 33 overlaps. The 220-row advisory adds 69 profiles after matching by Hospital ID or an unambiguous exact name-and-district match.
+- The advisory includes 146 already-empanelled-list entries and 74 temporary-empanelment-list entries; its 18 June 2020 date is PDF metadata, not a confirmed effective date.
+- All 280 profiles are unverified. Current empanelment, operating status, bed capacity and transcribed contact details have not been independently rechecked.
+- Browse: /madhya-pradesh/empanelled-hospitals/
 
-## Other official sources for future enrichment
-- National Hospital Directory catalogue: https://data.gov.in/catalog/hospital-directory-national-health-portal
+## Labels and editorial rules
+- SOURCE LISTED: present in an identified upstream source; not proof of current operation.
+- UNVERIFIED: a separate evidence review has not been completed.
+- VERIFIED: reserved for a documented evidence review with a visible scope and review date. Payment cannot grant verification.
+- FEATURED: promotional placement, separate from clinical quality and verification. No paid clinical ranking or guaranteed patient referrals.
+- Missing source fields are not inferred. No fake reviews, invented contact details or fabricated medical claims are published.
+
+## Other sources not yet integrated into live search
+- National Hospital Directory catalogue: https://data.gov.in/catalog/hospital-directory-national-health-portal (catalogue reports 2015 publication and 2018 update).
 - ABDM Health Facility Registry: https://facility.abdm.gov.in/
-- Clinical Establishments state register page: https://clinicalestablishments.mohfw.gov.in/en/node/1390
 - Local Government Directory: https://data.gov.in/catalog/local-government-directory-lgd
+- Clinical Establishments registers: https://clinicalestablishments.mohfw.gov.in/en/node/1390
+- Madhya Pradesh CMRF hospital report requires authorised portal access; no records from it are included.
 
-## Verification and paid placement
-- Featured placement is promotional, not a quality rating.
-- A Verified badge requires separate evidence review and visible review date.
-- Payment must never automatically grant a Verified badge.
+## Privacy and customer data
+- Hospital business enquiries, listing claims/corrections, cancellation and privacy requests are stored in a private Cloudflare D1 database, not published in the directory.
+- Public forms do not request patient records, symptoms, diagnosis, treatment data, card details, UPI PINs or OTPs.
+- The directory is free to browse. Optional B2B service requests are not checkout. Accepted work is invoiced manually; payment is reconciled against cleared bank credit.
+- There is no card checkout, UPI AutoPay, automatic debit or automatic renewal. USD amounts on the service page are indicative enquiry references only; international activation/payment is disabled pending receiving-bank and compliance review.
+- Privacy form: /privacy/. Corrections: /listing-claim/. Hospital services: /subscriptions/. General contact guidance: /contact/.
 
-## Limitations
-- This is an independent information directory, not a government service, hospital, emergency service or medical advice provider.
-- Confirm addresses, telephone numbers, services and current operation directly with each facility.
-- Public pages cannot prevent native screenshots or external camera captures.
-
-
-## Madhya Pradesh CMRF source candidate
-- CMRF Hospital-wise Report: https://cmdashboard.mp.gov.in/CMOPortal/CMRF/Admin/ReportForm/frmHospitalWiseReport.aspx
-- Access status: requires authorized portal login; the report URL is not publicly retrievable without an authenticated session.
-- No records from this report are included yet. Only an export obtained under authorized access and with permitted reuse terms can be processed.
-
-## India district coverage
-- The district selector presents the complete 785-record LGD master by State/UT, plus separately labelled exact legacy district values found in the live facility source.
-- A district with no source record is still selectable, but may return zero facilities until an eligible source contributes records.
-
-## Structured backend readiness
-- A separate Cloudflare D1 database named allhospital-directory stores source registry and schemas for hospitals, claims, listing orders, verification reviews and audit events. The database is currently empty of hospital profiles and is not yet wired to production APIs.
-
-
-## Madhya Pradesh document-based records
-- Separate local directory supplement: merged Madhya Pradesh profiles from three historical source documents — 175 Ayushman Bharat MP Final Letter 2020 rows, 69 HRP Speciality list rows, and 220 rows from the MP private-hospital advisory (146 already-empanelled section rows; 74 temporary-empanelment section rows).
-- The base Final Letter/HRP import contains 211 unique profiles after 33 HRP overlaps. The additional advisory is deduplicated by Hospital ID, then unambiguous exact name+district. Its 18 June 2020 date is PDF metadata only; it is not a verified effective date.
-- Browse: https://allhospital.vercel.app/madhya-pradesh/empanelled-hospitals/
-- Structured records: /data/hospitals.json
-- 2020 source PDF: https://ayushmanbharat.mp.gov.in/uploads/media/Final_letter_2020.pdf
-- The HRP list is a user-supplied PDF. Its 2025-08-20 file metadata date is not a confirmed effective date.
-- Every historical entry is unverified. Current empanelment, operation, contact details and present bed capacity have not been independently checked. Advisory contacts are shown only as transcribed from that document; temporary-list inclusion does not indicate active status. Bed strength is labelled as a value in the 2020 Final Letter only.
+## Operational caveats
+- Confirm a facility's address, phone, operating status, services, scheme eligibility and availability directly before travelling.
+- The public search depends on the upstream source and may be unavailable if that service changes.
+- A dedicated public support phone/email is not yet published. Contact routes are provided through the public forms.
+- The website is an information directory and must not be used for medical advice, emergency dispatch or clinical decisions. In India, call 112 for emergencies.

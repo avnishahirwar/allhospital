@@ -91,3 +91,13 @@ See [docs/SUBSCRIPTIONS-AND-INQUIRIES.md](docs/SUBSCRIPTIONS-AND-INQUIRIES.md). 
 - The public subscription/request pages and directory do not change when the private admin console is updated.
 
 - Public request API does not expose admin CRUD routes; private admin actions are served only by the separate Access-protected Worker.
+
+
+## Editorial trust and source policy
+
+- Public content is generated from the build script and static homepage source. The Methodology, Data Sources, About, Contact, Privacy and Terms pages describe the source coverage and limits.
+- The national Esri layer is a mixed health-facility source (165,111 rows in the 26 December 2026 snapshot), not a hospital-only census.
+- The Local Government Directory contributes filter references (36 State/UT entries and 785 district records); the live Esri query has 34 distinct State/UT labels at the same snapshot.
+- The Madhya Pradesh document supplement contains 280 unique profiles, all unverified. It is not a current empanelment register.
+- Source-layer redistribution rights and refresh cadence were not specified in the Esri metadata reviewed on 26 December 2026; do not claim the layer's licence is cleared.
+- Canonical hostname is the confirmed Vercel domain `https://allhospital.vercel.app/`. The `allhospital.in` hostname is not currently attached to the Vercel project.

@@ -87,3 +87,14 @@
 - Production setup verified via Cloudflare APIs: Worker exists, D1 binding exists, workers.dev enabled, Access app and exact-email policy persisted, and `ADMIN_EMAIL` secret name is present. An authenticated browser session and actual user-side OTP login are still required to verify the complete Access sign-in and console flow.
 
 - The older token-based admin endpoints were removed from the public request Worker in the secure-admin branch. Staff read/write APIs exist only on the dedicated Access-protected admin Worker.
+
+
+## Editorial trust and source transparency — 26 December 2026
+
+- Rewrote About, Data Sources, Privacy and Terms pages in plain language; added Methodology and Contact routes.
+- Standardised the Madhya Pradesh supplement at 280 unique profiles: 211 from the Final Letter/HRP documents after overlaps, plus 69 new profiles from the 220-row advisory. All 280 remain unverified.
+- Distinguished the 36 State/UT and 785 district LGD filter references from the live Esri source's 34 distinct State/UT labels.
+- Disclosed that Esri layer metadata reviewed on 26 December 2026 did not specify a refresh date or redistribution licence; no licence clearance is claimed.
+- Added homepage guidance that source-listed does not mean verified, operational, empanelled or endorsed. Featured placement is promotional and separate from verification.
+- Updated llms.txt and identified the Hindi switch as a partial headline/introduction preview, not a full translation.
+- Canonical hostname remains the confirmed Vercel project domain https://allhospital.vercel.app/. The allhospital.in custom hostname is not currently attached to the Vercel project.

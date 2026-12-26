@@ -282,10 +282,13 @@
     ui.next.addEventListener('click',()=>{if(offset+PAGE_SIZE<total){offset+=PAGE_SIZE;loadResults(false);window.scrollTo({top:ui.results.getBoundingClientRect().top+window.scrollY-100,behavior:'smooth'});}});
     ui.reset.addEventListener('click',()=>{ui.search.value='';ui.state.value='';ui.district.value='';ui.facilityGroup.value='hospitals';ui.facility.value='';ui.sort.value='name';resetDistricts();loadResults(true);ui.search.focus();});
     ui.lang.addEventListener('click',()=>{
-      const hindi=document.documentElement.lang!=='hi';
-      document.documentElement.lang=hindi?'hi':'en';ui.lang.textContent=hindi?'English':'हिन्दी';
-      document.querySelector('h1').textContent=hindi?'अपने पास स्वास्थ्य सुविधा खोजें।':'Find a health facility closer to home.';
-      document.querySelector('.hero-lede').textContent=hindi?'राज्य, जिला और सुविधा के प्रकार के अनुसार स्वास्थ्य सुविधाएँ सीधे इसी वेबसाइट पर खोजें।':'Search hospitals and health facilities across India directly on this website. Filter live source records by state, district and facility type.';
+      const title=document.querySelector('.hero h1');
+      const lede=document.querySelector('.hero-lede');
+      const hindi=title?.lang!=='hi';
+      if(title){title.lang=hindi?'hi':'en';title.textContent=hindi?'अपने पास अस्पताल और स्वास्थ्य सुविधा खोजें।':'Find the right hospital or health facility, closer to home.';}
+      if(lede){lede.lang=hindi?'hi':'en';lede.textContent=hindi?'राज्य, जिला और सुविधा के प्रकार के अनुसार अस्पताल और स्वास्थ्य सुविधाएँ खोजें।':'Search hospitals and health facilities across India directly on this website. Filter live source records by state, district and facility type.';}
+      ui.lang.textContent=hindi?'English':'हिन्दी झलक';
+      ui.lang.setAttribute('aria-label',hindi?'Show the English homepage introduction':'Preview the Hindi homepage headline and introduction');
     });
     document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();ui.search.focus();}});
   }

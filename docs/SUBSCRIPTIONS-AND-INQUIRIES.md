@@ -14,7 +14,7 @@
 3. Cancellation: a subscriber enters the subscription code and billing email, then submits a reason. An authorised admin reviews it; approval stops future manual renewals at the paid-period end.
 4. Hospital claim/correction: /listing-claim/ accepts organisation-level claims and factual corrections. Submission is not independent verification.
 5. Privacy rights: /privacy/ accepts access/correction/deletion/other requests for business contact records.
-6. Admin management: /admin/requests/ is marked noindex and excluded from the sitemap. The static page contains no secrets; the Worker checks the Bearer token server-side.
+6. Admin management: /admin/requests/ is a noindex portal page; the private console is a separate Cloudflare Worker protected by Cloudflare Access and an exact-email allowlist. The admin Worker also verifies the Access identity server-side.
 
 ## Payment flow
 - A plan form is an enquiry/request, not checkout. No money is collected by the website.
@@ -30,8 +30,8 @@
 - Public request intake and lifecycle API: Cloudflare Worker allhospital-public-requests.
 - Private records: existing Cloudflare D1 database allhospital-directory; no separate competing subscription database is used.
 - Migration migrations/0003_subscription_admin_lifecycle.sql adds invoice/payment references, subscription codes, cancellation requests, privacy requests and audit-event rows. Existing hospital and listing records are not deleted or replaced.
-- Routes: POST /api/public-requests, POST /api/request-status, POST /api/cancel-subscription, POST /api/privacy-request; protected admin routes under /api/admin/*.
-- Admin requires Cloudflare Worker secret ADMIN_TOKEN. It must never be committed to GitHub, embedded in browser source or stored in Notion.
+- Public routes: POST /api/public-requests, POST /api/request-status, POST /api/cancel-subscription and POST /api/privacy-request. Admin read/write APIs exist only on the separate Access-protected Worker.
+- Admin access requires Cloudflare Access with an exact-email Allow policy and a server-side ADMIN_EMAIL secret binding. The public Worker has no admin CRUD routes.
 - Public anti-abuse controls: same-origin allowlist, field/size validation, honeypot, daily hashed network limit, per-email submission limit, prepared SQL statements and Cache-Control: no-store. Turnstile is not implemented/enabled.
 
 ## What remains an operational responsibility
@@ -48,3 +48,8 @@
 The private console is a distinct Cloudflare Worker protected by Cloudflare Access and exact-email allowlisting. It can review requests, issue/record invoices, activate one-time work or a monthly/annual subscription after cleared bank credit, renew, schedule cancellation at the end of the paid period, and resolve cancellation/privacy requests. A generic edit cannot mark an invoice paid. International activation and renewal are blocked until inward-remittance and tax arrangements are confirmed. The console and its APIs are served from the same protected Worker origin; the static public directory does not contain customer records.
 
 - Public request intake does not expose admin lists or actions; the admin CRUD API is on a separate Access-protected Worker with server-side identity verification.
+
+
+## Editorial transparency
+
+The public site distinguishes source-listed data from a documented Verified review and promotional Featured placement. Current national source limits, the 34-label live coverage gap and the 280 unverified historical Madhya Pradesh profiles are stated on the Data Sources and Methodology pages. The directory does not claim a clinical quality ranking or complete national census.
