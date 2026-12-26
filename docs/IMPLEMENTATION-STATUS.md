@@ -152,3 +152,10 @@ This dated status supersedes the earlier “Razorpay is being added / not deploy
 - Only after Razorpay returns the matching subscription reference does the request become approved and the local subscription receive `cancel_at_period_end=1`.
 - If Razorpay is unavailable, credentials are not configured, or the provider response cannot be confirmed, the request remains pending in the Access-protected admin queue. The customer is explicitly told that cancellation is not yet confirmed.
 - The current live payment environment remains manual fallback until test credentials and webhook secret are added. This change does not enable or initiate charges.
+
+
+## Google AdSense ads.txt — 26 December 2026
+
+- Added the supplied Google AdSense seller declaration to `public/ads.txt`, copied by the static build to `_site/ads.txt`.
+- Expected public root path: `https://allhospital.vercel.app/ads.txt`.
+- CI validates that the exact Google seller record occurs once. Adding the seller record does not itself grant AdSense approval or prove that the publisher ID belongs to the intended account; owner should compare it with the AdSense Account information screen and use “Check for updates” after production deployment.
