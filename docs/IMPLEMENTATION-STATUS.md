@@ -85,3 +85,5 @@
 - International payment activation and renewal remain blocked until receiving-bank, tax and documentation requirements are separately confirmed.
 - D1 read/list and action handlers use prepared statements; admin updates are audit-logged without persisting the administrator's email in event details. API responses are no-store. The admin app is not included in the public sitemap.
 - Production setup verified via Cloudflare APIs: Worker exists, D1 binding exists, workers.dev enabled, Access app and exact-email policy persisted, and `ADMIN_EMAIL` secret name is present. An authenticated browser session and actual user-side OTP login are still required to verify the complete Access sign-in and console flow.
+
+- The older token-based admin endpoints were removed from the public request Worker in the secure-admin branch. Staff read/write APIs exist only on the dedicated Access-protected admin Worker.
