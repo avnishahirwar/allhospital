@@ -277,7 +277,11 @@ async function startRazorpayCheckout(request, env) {
     ok: false, code: "PAYMENTS_NOT_CONFIGURED",
     error: "Online payments are not enabled yet. Your request is saved; please contact AllHospital for the invoice."
   }, 503);
-  if (isLiveRazorpay(env) && env.RAZORPAY_LIVE_ENABLED !== "true") {
+  if (isLiveRazorpay(env) && (
+    env.RAZORPAY_LIVE_ENABLED !== "true" ||
+    env.BILLING_LEGAL_SELLER_CONFIRMED !== "true" ||
+    env.BILLING_TAX_CONFIRMED !== "true"
+  )) {
     return json({ ok: false, error: "Live payments are locked until merchant KYC, legal seller and tax settings are confirmed." }, 503);
   }
 
@@ -293,7 +297,13 @@ async function startRazorpayCheckout(request, env) {
     return json({ ok: false, error: "The selected plan does not have a valid checkout amount." }, 400);
   }
   if (["monthly", "yearly"].includes(row.billing_cycle) && !row.billing_consented_at) {
-    return json({ ok: false, error: "Explicit recurring-payment consent is required before creating a mandate." }, 400);
+    if (body.recurringConsent !== true) {
+      return json({ ok: false, code: "RECURRING_CONSENT_REQUIRED", error: "Please review and accept the recurring-payment terms before creating a mandate." }, 400);
+    }
+    const consentAt = new Date().toISOString();
+    await env.DB.prepare(
+      "UPDATE subscription_requests SET billing_consent_version='razorpay-recurring-v1', billing_consented_at=?, updated_at=CURRENT_TIMESTAMP WHERE request_id=? AND billing_consented_at IS NULL"
+    ).bind(consentAt, requestId).run();
   }
   if (!["one_time", "monthly", "yearly"].includes(row.billing_cycle)) {
     return json({ ok: false, error: "Unsupported billing interval." }, 400);
@@ -574,7 +584,7 @@ async function handleRazorpayWebhook(request, env) {
       const subscription = event.payload?.subscription?.entity;
       if (subscription?.id) {
         const row = await env.DB.prepare(
-          "SELECT * FROM payment_orders WHERE provider_subscription_id=?"
+          "SELECT p.*, r.organization_name, r.plan_code, r.billing_cycle FROM payment_orders p JOIN subscription_requests r ON r.request_id=p.request_id WHERE p.provider_subscription_id=?"
         ).bind(subscription.id).first();
         if (row) {
           await ensurePendingRazorpaySubscription(env, row, subscription);
