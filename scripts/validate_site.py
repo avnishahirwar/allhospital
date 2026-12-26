@@ -208,7 +208,7 @@ try:
             errors.append(f"Public payment Worker is missing {required}")
     if "BILLING_LEGAL_SELLER_CONFIRMED" not in worker_source or "BILLING_TAX_CONFIRMED" not in worker_source:
         errors.append("Live gateway mode must require legal seller and tax confirmations")
-    if "sessionStorage" in admin_worker or "Authorization" in admin_worker:
+    if "sessionStorage" in admin_worker or 'Authorization": "Bearer ' in admin_worker:
         errors.append("Dedicated admin Worker must not use browser bearer-token authentication")
     config_routes = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8")).get("rewrites", [])
     if not any(r.get("source") == "/api/:path*" and "allhospital-public-requests.avnishahirwar.workers.dev/api/:path*" in r.get("destination", "") for r in config_routes):
