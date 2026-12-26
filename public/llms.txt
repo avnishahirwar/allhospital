@@ -22,7 +22,7 @@
 - Directory search queries the upstream source on demand and returns 50 results per page.
 
 ## Madhya Pradesh document supplement
-- 280 unique hospital profiles from three historical inputs: 175 Ayushman Bharat MP Final Letter 2020 rows, 69 HRP Speciality list rows and 220 MP private-hospital advisory rows.
+- 280 unique profiles (hospital entries) from three historical inputs: 175 Ayushman Bharat MP Final Letter 2020 rows, 69 HRP Speciality list rows and 220 MP private-hospital advisory rows.
 - The first two lists deduplicate to 211 profiles after 33 overlaps. The 220-row advisory adds 69 profiles after matching by Hospital ID or an unambiguous exact name-and-district match.
 - The advisory includes 146 already-empanelled-list entries and 74 temporary-empanelment-list entries; its 18 June 2020 date is PDF metadata, not a confirmed effective date.
 - All 280 profiles are unverified. Current empanelment, operating status, bed capacity and transcribed contact details have not been independently rechecked.
