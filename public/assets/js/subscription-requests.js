@@ -23,12 +23,8 @@
       event.preventDefault();
       show(status, "", "");
       if (!form.reportValidity()) return;
-      const tokenField = form.querySelector('[name="cf-turnstile-response"]');
-      const turnstileToken = tokenField ? tokenField.value : "";
       const data = Object.fromEntries(new FormData(form).entries());
       data.consent = form.querySelector('[name="consent"]')?.checked === true;
-      data.turnstileToken = turnstileToken;
-      delete data["cf-turnstile-response"];
       if (submit) { submit.disabled = true; submit.textContent = "Submitting…"; }
       try {
         const response = await fetch("/api/public-requests", {
