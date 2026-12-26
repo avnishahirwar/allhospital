@@ -23,7 +23,7 @@
 
 ## Data and security
 - Public requests use a Cloudflare Worker and the existing allhospital-directory D1 database.
-- Requests use a strict origin allowlist, Turnstile challenge, request validation, a honeypot, no-store responses and bounded request size.
+- Requests use a strict origin allowlist, IP-hash daily rate limit, request validation, a honeypot, no-store responses and bounded request size.
 - Business contact information is private and is not published in the public directory.
 - The Turnstile secret must remain a Worker secret and must never be committed to GitHub or Notion.
 - Free-tier limits apply; no paid Cloudflare service is activated automatically.
@@ -32,3 +32,8 @@
 - Configure Worker secret TURNSTILE_SECRET in Cloudflare Dashboard for allhospital-public-requests, then perform a real end-to-end form test.
 - Add an authenticated private request-management dashboard and admin notifications before scaling. Do not expose D1 rows publicly.
 - Confirm legal seller identity, privacy contact, retention schedule, tax/invoice treatment and refund/cancellation terms before accepting live paid orders.
+
+
+## Free request abuse controls
+
+The public intake Worker validates same-origin requests, uses a honeypot, limits each email to three submissions per ten minutes, and limits each network hash to ten accepted-format submissions per UTC day. The IP address itself is not stored; a daily SHA-256 hash is kept in the D1 rate-limit table. This is a basic MVP control, not a replacement for a managed bot challenge under heavy abuse.
