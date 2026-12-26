@@ -154,6 +154,42 @@ try:
 except Exception as exc:
     errors.append(f"Invalid live query setup: {exc}")
 
+# Validate the subscription, claim, cancellation, privacy and admin user journeys.
+for relative in [
+    "listing-claim/index.html", "privacy/index.html", "terms/index.html",
+    "admin/subscriptions/index.html", "assets/js/subscriptions.js",
+    "assets/js/subscriptions-admin.js"
+]:
+    if not (SITE / relative).is_file():
+        errors.append(f"Missing customer/admin page or asset: {relative}")
+
+try:
+    service_page = (SITE / "listing-claim/index.html").read_text(encoding="utf-8")
+    for form_id in ("subscriptionForm", "requestStatusForm", "cancellationForm", "claimForm", "privacyRequestForm"):
+        if f'id="{form_id}"' not in service_page:
+            errors.append(f"Hospital services page missing form {form_id}")
+    if "subscriptions.js" not in service_page:
+        errors.append("Hospital services page missing its form controller")
+    admin_page = (SITE / "admin/subscriptions/index.html").read_text(encoding="utf-8")
+    if 'name="robots" content="noindex,nofollow"' not in admin_page:
+        errors.append("Admin console must be noindex,nofollow")
+    if "subscriptions-admin.js" not in admin_page:
+        errors.append("Admin console missing its protected UI controller")
+    sitemap_text = (SITE / "sitemap.xml").read_text(encoding="utf-8")
+    if "/admin/subscriptions/" in sitemap_text:
+        errors.append("Private admin console must not appear in sitemap")
+    if "UPI PIN" not in service_page or "automatic" not in service_page.lower():
+        errors.append("Payment safety / no-automatic-debit disclosure missing")
+    worker = (ROOT / "workers/subscriptions-api/index.js").read_text(encoding="utf-8")
+    for route in ("/api/requests", "/api/request-status", "/api/cancel-requests",
+                  "/api/claims", "/api/privacy-requests", "/api/admin/requests"):
+        if route not in worker:
+            errors.append(f"Subscription API missing route: {route}")
+    if "ADMIN_TOKEN" not in worker or "env.DB" not in worker:
+        errors.append("Subscription API missing server-side admin auth or D1 binding")
+except Exception as exc:
+    errors.append(f"Invalid subscription/user-flow setup: {exc}")
+
 if errors:
     print("VALIDATION FAILED")
     for error in errors:
