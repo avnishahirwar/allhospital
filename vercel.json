@@ -10,6 +10,10 @@
     {
       "source": "/api/public-requests",
       "destination": "https://allhospital-public-requests.avnishahirwar.workers.dev/api/public-requests"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "https://allhospital-public-requests.avnishahirwar.workers.dev/api/:path*"
     }
   ]
 }
