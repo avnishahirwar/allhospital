@@ -86,6 +86,20 @@ class DirectoryDataTests(unittest.TestCase):
         self.assertIn('data-public-request-form', claims)
         self.assertIn('value="correction"', claims)
 
+    def test_subscription_status_cancel_privacy_and_admin_routes_are_built(self):
+        site = ROOT / "_site"
+        subscriptions = (site / "subscriptions/index.html").read_text(encoding="utf-8")
+        privacy = (site / "privacy/index.html").read_text(encoding="utf-8")
+        admin = (site / "admin/requests/index.html").read_text(encoding="utf-8")
+        self.assertIn('id="requestStatusForm"', subscriptions)
+        self.assertIn('id="cancellationForm"', subscriptions)
+        self.assertIn('id="privacyRequestForm"', privacy)
+        self.assertIn('id="adminLoginForm"', admin)
+        self.assertIn('noindex,nofollow', admin)
+        sitemap = (site / "sitemap.xml").read_text(encoding="utf-8")
+        self.assertNotIn("/admin/requests/", sitemap)
+        self.assertTrue((site / "assets/js/subscription-admin.js").is_file())
+
     def test_public_request_worker_rewrite_is_configured(self):
         config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
         routes = config.get("rewrites", [])
