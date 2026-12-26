@@ -233,7 +233,7 @@ class DirectoryDataTests(unittest.TestCase):
         ads = (ROOT / "_site/ads.txt").read_text(encoding="utf-8")
         expected = "google.com, pub-7201974268016404, DIRECT, f08c47fec0942fa0"
         self.assertEqual([line.strip() for line in ads.splitlines() if line.strip()], [expected])
-        self.assertEqual(ads.endswith("\\n"), True)
+        self.assertTrue(ads.endswith("\n"))
 
 if __name__ == "__main__":
     unittest.main()
