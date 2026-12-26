@@ -52,7 +52,12 @@
 - A district with no source record is still selectable, but may return zero facilities until an eligible source contributes records.
 
 ## Structured backend readiness
-- A separate Cloudflare D1 database named allhospital-directory stores source registry and schemas for hospitals, claims, listing orders, verification reviews and audit events. The database is currently empty of hospital profiles and is not yet wired to production APIs.
+- Cloudflare D1 database allhospital-directory is connected to the public organisation-request API and the separate Cloudflare Access-protected admin Worker for private request and subscription lifecycle records.
+- The D1 database is not the public hospital directory source. Public hospital information is built from the version-controlled Madhya Pradesh source payload and the live Esri query.
+- The public organisation form stores business-contact requests, not patient or clinical data. Customer records are not exposed by public listing routes.
+- The admin console is hosted separately and requires Cloudflare Access. Do not expose its private hostname, records or credentials in public content.
+- Payments remain manual invoice + bank transfer or bank-approved merchant UPI. No card checkout, AutoPay, recurring debit or automatic renewal is active.
+- Automatic emails, invoice generation and payment webhooks are not configured. An authorised operator reviews requests and reconciles cleared funds manually.
 
 
 ## Madhya Pradesh document-based records
