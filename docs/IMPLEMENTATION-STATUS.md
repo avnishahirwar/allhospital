@@ -53,3 +53,11 @@
 - All source-based profiles remain explicitly unverified; current empanelment and operating status are not rechecked. The advisory contributes source-listed email addresses and phone numbers where present; these contacts have not been independently revalidated. Its 18 June 2020 date is PDF metadata, not a confirmed effective date. Blank website/photo/specialty/operator fields are not inferred.
 - The build decodes the compressed base and advisory import payloads, merges by Hospital ID (or an unambiguous exact name+district match), and publishes the merged records in public `/data/hospitals.json`. It creates static profile pages and the MP directory page and adds the URLs to sitemap.
 - The live Esri national directory remains an independent search source; its query behaviour is unchanged.
+
+
+## Subscription request implementation — 26 December 2026
+
+- Added monthly and annual package presentation and organisation request forms for subscriptions and listing claims/corrections.
+- Added Cloudflare Worker/D1 public request intake and Turnstile challenge; requests are private and no patient information is collected.
+- No card checkout, automatic renewal, payment gateway or self-service payment is enabled. Invoices and renewal collection are manual. Do not mark subscriptions active until cleared payment is verified.
+- Remaining security activation: configure the Turnstile secret as a Worker secret, then complete a real end-to-end form test. Private request-management UI, notifications and legal/invoice operational details remain future controls.
