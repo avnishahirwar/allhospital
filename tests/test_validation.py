@@ -82,7 +82,7 @@ class DirectoryDataTests(unittest.TestCase):
         self.assertIn('data-public-request-form', subscriptions)
         self.assertIn('name="billingCycle"', subscriptions)
         self.assertIn('value="yearly"', subscriptions)
-        self.assertIn('data-sitekey="0x4AAAAAAHB5dxTBNmMcMidX"', subscriptions)
+        self.assertIn('class="form-security-note"', subscriptions)
         self.assertIn('data-public-request-form', claims)
         self.assertIn('value="correction"', claims)
 
