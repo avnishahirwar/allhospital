@@ -61,3 +61,15 @@
 - Added Cloudflare Worker/D1 public request intake and Turnstile challenge; requests are private and no patient information is collected.
 - No card checkout, automatic renewal, payment gateway or self-service payment is enabled. Invoices and renewal collection are manual. Do not mark subscriptions active until cleared payment is verified.
 - Remaining security activation: configure the Turnstile secret as a Worker secret, then complete a real end-to-end form test. Private request-management UI, notifications and legal/invoice operational details remain future controls.
+
+
+## Subscription self-service and private operations — 26 December 2026
+- Added request/status and customer cancellation forms to /subscriptions/; added privacy data request form to /privacy/.
+- Added private admin console at /admin/requests/; the page is noindex and excluded from sitemap. Private API endpoints use Worker secret ADMIN_TOKEN.
+- Added migration migrations/0003_subscription_admin_lifecycle.sql to existing allhospital-directory D1: invoice/payment references, payment-confirmed time, subscription codes, cancellation requests, privacy requests and admin lifecycle events. The existing hospital and intake records are preserved.
+- Worker allhospital-public-requests now includes reference/email status lookup, cancellation/privacy intake, protected admin lists/status updates, activation after bank-credit confirmation, manual renewal and cancellation resolution.
+- Payment stays manual: invoice + bank transfer/approved merchant UPI. No payment gateway, card checkout, auto-debit, UPI AutoPay or automated renewal is live.
+- Foreign country or USD activation/renewal is blocked unless a future bank/compliance review explicitly enables it. No international-payment enable flag is currently set.
+- Turnstile is not implemented or enabled; current free anti-abuse controls use origin allowlisting, honeypot, email rate limits and daily hashed-network limits.
+- No automated email/CRM notifications or automatic invoices are configured. Owner must monitor the admin console and respond manually.
+- User-facing routes are implemented in code; production status is pending current PR/CI review and production deployment verification.
