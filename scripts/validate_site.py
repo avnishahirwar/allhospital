@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "_site"
 errors = []
 required = [
-    "index.html", "robots.txt", "sitemap.xml", "llms.txt",
+    "index.html", "robots.txt", "sitemap.xml", "llms.txt", "about/index.html", "data-sources/index.html", "verification/index.html",
     "api/openapi.yaml", "data/hospitals.json", "data/india-admin.json",
     "assets/css/styles.css", "assets/js/app.js", "assets/favicon.svg"
 ]
@@ -199,6 +199,30 @@ try:
         errors.append("Vercel must proxy lifecycle API routes to the existing request Worker")
 except Exception as exc:
     errors.append(f"Invalid subscription/customer-management pages: {exc}")
+
+
+# Validate the public provenance and verification explanations.
+try:
+    about_page = (SITE / "about/index.html").read_text(encoding="utf-8")
+    source_page = (SITE / "data-sources/index.html").read_text(encoding="utf-8")
+    verification_page = (SITE / "verification/index.html").read_text(encoding="utf-8")
+    homepage = (SITE / "index.html").read_text(encoding="utf-8")
+    sitemap_text = (SITE / "sitemap.xml").read_text(encoding="utf-8")
+    if "independent public-information directory" not in about_page:
+        errors.append("About page is missing the original directory purpose statement")
+    for phrase in ("280 unique profiles", "34 distinct State/UT labels", "36 official State/UT reference entries"):
+        if phrase not in source_page:
+            errors.append(f"Data source page is missing the coverage clarification: {phrase}")
+    if "All 280 Madhya Pradesh document-based profiles are marked unverified" not in verification_page:
+        errors.append("Verification page must disclose the current unverified status")
+    if "Payment never changes" not in verification_page:
+        errors.append("Verification page must separate payment from verification")
+    if "/verification/" not in homepage or "/verification/" not in sitemap_text:
+        errors.append("Verification standards page must be linked and included in the sitemap")
+    if "friendlycalculator.in" in homepage or "AllHospital.in" in homepage:
+        errors.append("Homepage contains an unrelated domain reference or unconnected custom-domain brand")
+except Exception as exc:
+    errors.append(f"Invalid public trust and verification pages: {exc}")
 
 if errors:
     print("VALIDATION FAILED")
