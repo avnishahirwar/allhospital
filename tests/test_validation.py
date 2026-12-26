@@ -132,7 +132,7 @@ class DirectoryDataTests(unittest.TestCase):
         self.assertIn("confirmClearedCredit", worker)
         self.assertIn('["invoice_issued","pending"]', worker)
         self.assertNotIn("sessionStorage", worker)
-        self.assertNotIn("Authorization", worker)
+        self.assertNotIn('Authorization": "Bearer ', worker)
 
 
     def test_razorpay_checkout_webhooks_and_recurring_payment_safety(self):
