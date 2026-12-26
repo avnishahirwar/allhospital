@@ -138,3 +138,10 @@ This dated status supersedes the earlier “Razorpay is being added / not deploy
 - Customer request status: on the subscription page, use the request reference and same billing email.
 - Admin portal link: `https://allhospital.vercel.app/admin/requests/`
 - Direct Access-protected Admin Worker: `https://allhospital-admin.avnishahirwar.workers.dev/`
+
+
+## Google AdSense authorized seller declaration
+
+The build publishes `public/ads.txt` to the domain root. The current Google AdSense seller record is:
+`google.com, pub-7201974268016404, DIRECT, f08c47fec0942fa0`.
+This declares the supplied publisher ID; it does not itself approve the site or guarantee ad serving.
