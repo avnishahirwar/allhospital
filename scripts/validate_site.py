@@ -169,6 +169,13 @@ try:
         errors.append("Hospital claim/correction form is missing")
     if 'id="privacyRequestForm"' not in privacy_page:
         errors.append("Privacy request form is missing")
+    if 'name="recurringConsent"' not in plans_page or 'id="paymentRetryForm"' not in plans_page:
+        errors.append("Razorpay recurring consent or payment retry form is missing")
+    if "Razorpay processes one-time payments" not in privacy_page:
+        errors.append("Privacy notice must describe Razorpay payment data processing")
+    terms_page = (SITE / "terms/index.html").read_text(encoding="utf-8")
+    if "server-side confirmation of a captured payment" not in terms_page:
+        errors.append("Terms must state that service activation follows server-verified captured payment")
     if 'Open secure admin console' not in admin_page or 'https://allhospital-admin.avnishahirwar.workers.dev/' not in admin_page:
         errors.append("Public admin page must link to the separate protected admin Worker")
     if 'adminLoginForm' in admin_page or 'adminToken' in admin_page or 'sessionStorage' in admin_page:
@@ -182,7 +189,7 @@ try:
         if not (SITE / asset).is_file():
             errors.append(f"Missing subscription/user-flow JavaScript asset: {asset}")
     worker_source = (ROOT / "workers/allhospital-public-requests/index.js").read_text(encoding="utf-8")
-    for route in ("/api/request-status", "/api/cancel-subscription", "/api/privacy-request"):
+    for route in ("/api/request-status", "/api/cancel-subscription", "/api/privacy-request", "/api/checkout/start", "/api/checkout/verify", "/api/razorpay/webhook"):
         if route not in worker_source:
             errors.append(f"Public request Worker is missing route {route}")
     if "/api/admin/" in worker_source or "dispatchAdmin" in worker_source or "ADMIN_TOKEN" in worker_source:
@@ -192,6 +199,15 @@ try:
         errors.append("Dedicated admin Worker must require a verified Cloudflare Access identity")
     if "/api/admin/requests" not in admin_worker or "confirmClearedCredit" not in admin_worker:
         errors.append("Dedicated admin Worker is missing protected request/payment actions")
+    if "/api/admin/transactions" not in admin_worker or "payment_transactions" not in admin_worker:
+        errors.append("Private admin Worker is missing captured payment history")
+    if "razorpayAdminApi" not in admin_worker or "cancel_at_cycle_end: 1" not in admin_worker:
+        errors.append("Private admin Worker is missing provider-side subscription cancellation")
+    for required in ("RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET", "payment_transactions", "isCapturedPayment", "RECURRING_CONSENT_REQUIRED"):
+        if required not in worker_source:
+            errors.append(f"Public payment Worker is missing {required}")
+    if "BILLING_LEGAL_SELLER_CONFIRMED" not in worker_source or "BILLING_TAX_CONFIRMED" not in worker_source:
+        errors.append("Live gateway mode must require legal seller and tax confirmations")
     if "sessionStorage" in admin_worker or "Authorization" in admin_worker:
         errors.append("Dedicated admin Worker must not use browser bearer-token authentication")
     config_routes = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8")).get("rewrites", [])
