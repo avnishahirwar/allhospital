@@ -106,3 +106,35 @@ See [docs/SUBSCRIPTIONS-AND-INQUIRIES.md](docs/SUBSCRIPTIONS-AND-INQUIRIES.md). 
 ## Razorpay checkout implementation status
 
 AllHospital's Razorpay integration is being added on a separate branch. It includes server-created INR orders for one-time services, recurring Razorpay Subscriptions, explicit mandate consent, server-side signature/payment verification, signed webhooks and a unique captured-payment ledger. This does not go live until the code is merged/deployed and the merchant supplies API credentials and webhook secret via Cloudflare Worker secrets. No gateway credentials belong in Git or browser code. International checkout remains disabled. Managed services are delivered by the AllHospital operations team after captured-payment confirmation.
+
+
+## Razorpay and protected admin deployment status — 26 December 2026, verified 11:20 IST
+
+This dated status supersedes the earlier “Razorpay is being added / not deployed” wording above.
+
+### Deployed
+
+- GitHub main includes Razorpay checkout and recurring billing at commit `d98c6105d2fb542403d01c7448f002eae771458e`. GitHub validation, build and GitHub Pages deployment checks completed successfully.
+- Vercel production deployment `dpl_CTCPyKjPAE8n2Jk5iQPS35fc8Y2n` is READY and was promoted to the canonical alias `https://allhospital.vercel.app/`. The live `/subscriptions/` page was fetched after promotion and contains the Razorpay checkout explanation, recurring-payment consent and subscription request/status forms.
+- The production `/api/health` endpoint responds successfully and confirms the D1 connection. Current live result: `paymentMode=manual_fallback`, `automaticCharges=false`, `webhookConfigured=false`, `onlineCurrency=INR`.
+- Cloudflare Worker `allhospital-public-requests` was updated from the main-branch source (version `96ef1970-7fec-4ee8-9027-2df4f15b4fcb`) with the same D1 binding. It handles public requests, customer status/cancellation/privacy, Razorpay checkout start/verify and signed webhook intake. It contains no admin list/update routes.
+- Cloudflare Worker `allhospital-admin` was updated from the main-branch source (version `f4837b22-c694-48ce-9c5c-d5dea536a094`) with the same D1 binding and payment transaction history.
+- The separate Cloudflare Access application `AllHospital Private Admin` remains enabled for `allhospital-admin.avnishahirwar.workers.dev`, with an exact owner-email Allow rule and a one-hour session. The Admin Worker independently verifies the Access identity against its server-side `ADMIN_EMAIL` secret. The actual interactive owner OTP/sign-in and dashboard session have not yet been completed in this environment.
+
+### Payment readiness — not live yet
+
+- D1 migrations 0004 and 0005 are applied. Tables `razorpay_plans`, `payment_orders`, `payment_webhook_events` and `payment_transactions` exist alongside the existing request/subscription tables.
+- Current aggregate D1 counts at verification: `payment_orders=0`, `payment_transactions=0`, `payment_webhook_events=0`, `razorpay_plans=0`, `subscription_requests=0`, `hospital_subscriptions=0`. No test or live payment has been attempted.
+- Cloudflare public Worker secret inventory currently does not include `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` or `RAZORPAY_WEBHOOK_SECRET`. No merchant keys or webhook secret have been supplied/configured. Therefore the checkout API intentionally returns a not-configured/manual fallback state and cannot take a payment.
+- The frontend is live but is not a claim that payment processing is live. Never describe the gateway as accepting money until the live health endpoint reports the configured state and a complete test-mode flow has been reconciled.
+- Only the public request Worker needs Razorpay API keys and webhook secret in its Cloudflare Worker Secrets. The Admin Worker needs only its existing Access identity secret; it reads the private payment ledger and does not need Razorpay API credentials.
+- Test first: add Razorpay test Key ID, Key Secret and Webhook Secret as Cloudflare secrets on `allhospital-public-requests`; configure the Razorpay webhook URL `https://allhospital-public-requests.avnishahirwar.workers.dev/api/razorpay/webhook`; subscribe to `order.paid`, `payment.failed`, `subscription.authenticated`, `subscription.activated`, `subscription.charged`, `subscription.pending`, `subscription.paused`, `subscription.resumed`, `subscription.halted`, `subscription.cancelled` and `subscription.completed`; then verify checkout, captured ledger rows, duplicate-event idempotency, failed payment and cancellation.
+- Live mode remains blocked until the merchant has completed Razorpay KYC, confirmed legal seller/beneficiary, settlement bank account, GST/tax handling, invoices and refund/cancellation policy, then explicitly enables the live key and server-side live confirmation flags. USD/international checkout remains disabled.
+- No paid Cloudflare/Vercel plan was activated. Existing production directory pages and hospital data were not removed or rewritten.
+
+### Operator URLs
+
+- Customer subscription page: `https://allhospital.vercel.app/subscriptions/`
+- Customer request status: on the subscription page, use the request reference and same billing email.
+- Admin portal link: `https://allhospital.vercel.app/admin/requests/`
+- Direct Access-protected Admin Worker: `https://allhospital-admin.avnishahirwar.workers.dev/`
