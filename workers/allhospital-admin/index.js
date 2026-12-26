@@ -280,6 +280,12 @@ async function adminAction(request, env, path, actor) {
     const req = await env.DB.prepare("SELECT * FROM subscription_requests WHERE request_id=?").bind(match[1]).first();
     if (!req) return json({ ok: false, error: "Request not found." }, 404);
     if (["active","rejected","closed"].includes(req.status)) return json({ ok: false, error: "Request cannot be activated in its current state." }, 409);
+    const gatewayOrder = await env.DB.prepare(
+      "SELECT status FROM payment_orders WHERE request_id=? ORDER BY created_at DESC LIMIT 1"
+    ).bind(req.request_id).first();
+    if (gatewayOrder && !["failed","cancelled","refunded"].includes(gatewayOrder.status)) {
+      return json({ ok: false, error: "This request has a Razorpay checkout record. Use verified gateway payment/webhook status; manual bank activation is disabled to prevent duplicate payment." }, 409);
+    }
     if ((req.country !== "India" || req.currency !== "INR") && env.ALLOW_INTL_PAYMENTS !== "true") return json({ ok: false, error: "International activation is disabled until receiving-bank, tax and documentation requirements have been confirmed." }, 409);
     if (!["invoice_issued","pending"].includes(req.payment_status)) return json({ ok: false, error: "Issue and record the invoice before activating this subscription." }, 409);
 
