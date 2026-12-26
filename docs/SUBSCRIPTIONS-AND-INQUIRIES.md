@@ -1,39 +1,43 @@
-# AllHospital subscriptions and public requests
+# AllHospital subscriptions and public customer requests
 
-## Customer plans (pilot pricing; not market-tested)
+## Pilot service prices (not market-tested)
 - Profile Setup: INR 2,999 one-time / USD 79 one-time.
 - Presence Care: INR 1,499 monthly / INR 14,990 annual; USD 49 monthly / USD 490 annual.
 - Website & Directory Care: INR 4,999 monthly / INR 49,990 annual; USD 149 monthly / USD 1,490 annual.
 - Healthcare Network: from INR 14,999 monthly / INR 149,990 annual; from USD 499 monthly / USD 4,990 annual.
-- Annual billing is priced at ten monthly instalments for twelve months of service (two months included). Tax and scope are confirmed before invoicing.
+- Annual prices equal ten monthly instalments for twelve months of service. Tax and exact scope are confirmed before invoicing.
+- These are proposal prices for pilot validation; not market-tested guarantees.
 
-## Subscription lifecycle
-1. A hospital submits a plan request; the website does not charge a card or initiate debit.
-2. The request is recorded in the private Cloudflare D1 database with status new and payment_status not_due.
-3. An authorised operator checks the organisation and agrees scope.
-4. An invoice is issued outside the website with the correct legal seller and verified bank/merchant UPI details.
-5. Work starts only after cleared funds are confirmed in the receiving bank account.
-6. Recurring renewals are invoiced manually. Subscription periods must be updated after payment confirmation.
+## Public customer journeys
+1. Plans & services: /subscriptions/ presents one-time, monthly and annual plans and accepts organisation requests.
+2. Status lookup: the customer enters the request/cancellation/privacy reference and the same business email used for the request.
+3. Cancellation: a subscriber enters the subscription code and billing email, then submits a reason. An authorised admin reviews it; approval stops future manual renewals at the paid-period end.
+4. Hospital claim/correction: /listing-claim/ accepts organisation-level claims and factual corrections. Submission is not independent verification.
+5. Privacy rights: /privacy/ accepts access/correction/deletion/other requests for business contact records.
+6. Admin management: /admin/requests/ is marked noindex and excluded from the sitemap. The static page contains no secrets; the Worker checks the Bearer token server-side.
 
-## Payment boundaries
-- No payment gateway, card checkout, auto-debit, payment tokenisation or automatic renewal is deployed.
-- No bank account, QR, UPI ID, PIN, OTP or provider secret is published in source code.
-- Paid promotion does not confer a Verified badge. Verification is a separate evidence review.
-- Patient records, symptoms, diagnoses, treatment data and medical enquiries are not accepted.
+## Payment flow
+- A plan form is an enquiry/request, not checkout. No money is collected by the website.
+- An authorised operator checks the organisation, agrees scope and issues an invoice with the correct legal seller and verified beneficiary.
+- The customer pays by bank transfer or a bank-approved merchant UPI route shown on that invoice.
+- Subscription activation and renewal require the owner to confirm actual cleared credit in the receiving bank account and enter the invoice and payment references in the admin console.
+- Monthly/annual renewals are manual. No card processor, payment gateway, tokenisation, UPI AutoPay, automatic debit or automatic renewal is configured.
+- A cancellation request is reviewed. Approval marks the subscription to stop at its paid-through date. Refunds remain subject to the accepted written scope and applicable law.
+- Payment never grants a Verified badge, paid ranking, clinical endorsement, patient referrals or guaranteed search position.
+- International activation/renewal is blocked unless the receiving bank and adviser confirm inward-remittance compliance, documents and charges. ALLOW_INTL_PAYMENTS is not enabled.
 
-## Data and security
-- Public requests use a Cloudflare Worker and the existing allhospital-directory D1 database.
-- Requests use a strict origin allowlist, IP-hash daily rate limit, request validation, a honeypot, no-store responses and bounded request size.
-- Business contact information is private and is not published in the public directory.
-- The Turnstile secret must remain a Worker secret and must never be committed to GitHub or Notion.
-- Free-tier limits apply; no paid Cloudflare service is activated automatically.
+## Technical implementation
+- Public request intake and lifecycle API: Cloudflare Worker allhospital-public-requests.
+- Private records: existing Cloudflare D1 database allhospital-directory; no separate competing subscription database is used.
+- Migration migrations/0003_subscription_admin_lifecycle.sql adds invoice/payment references, subscription codes, cancellation requests, privacy requests and audit-event rows. Existing hospital and listing records are not deleted or replaced.
+- Routes: POST /api/public-requests, POST /api/request-status, POST /api/cancel-subscription, POST /api/privacy-request; protected admin routes under /api/admin/*.
+- Admin requires Cloudflare Worker secret ADMIN_TOKEN. It must never be committed to GitHub, embedded in browser source or stored in Notion.
+- Public anti-abuse controls: same-origin allowlist, field/size validation, honeypot, daily hashed network limit, per-email submission limit, prepared SQL statements and Cache-Control: no-store. Turnstile is not implemented/enabled.
 
-## Remaining operational controls
-- Configure Worker secret TURNSTILE_SECRET in Cloudflare Dashboard for allhospital-public-requests, then perform a real end-to-end form test.
-- Add an authenticated private request-management dashboard and admin notifications before scaling. Do not expose D1 rows publicly.
-- Confirm legal seller identity, privacy contact, retention schedule, tax/invoice treatment and refund/cancellation terms before accepting live paid orders.
-
-
-## Free request abuse controls
-
-The public intake Worker validates same-origin requests, uses a honeypot, limits each email to three submissions per ten minutes, and limits each network hash to ten accepted-format submissions per UTC day. The IP address itself is not stored; a daily SHA-256 hash is kept in the D1 rate-limit table. This is a basic MVP control, not a replacement for a managed bot challenge under heavy abuse.
+## What remains an operational responsibility
+- Confirm legal seller name, bank account type, merchant UPI eligibility/charges, invoice numbering, GST/tax and refund treatment with the bank/CA before accepting the first live payment.
+- Owner must monitor the admin console and manually respond to request emails, issue invoices, reconcile bank credit, send receipts/subscription references, perform renewals and handle cancellation/privacy requests.
+- No automatic email/CRM notification is configured.
+- No customer request has been submitted as a test record in the production database; do not create fake leads in production.
+- End-to-end form POST and admin-authenticated flows must be verified with an authorised test submission before opening the service to customers.
+- This document is an implementation record, not legal advice. Review privacy/consumer/service terms for each country before selling there.
