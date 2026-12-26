@@ -188,7 +188,7 @@ try:
     if "/api/admin/" in worker_source or "dispatchAdmin" in worker_source or "ADMIN_TOKEN" in worker_source:
         errors.append("Admin API must not be exposed on the public request Worker")
     admin_worker = (ROOT / "workers/allhospital-admin/index.js").read_text(encoding="utf-8")
-    if "ctx.access.getIdentity()" not in admin_worker or "env.ADMIN_EMAIL" not in admin_worker:
+    if "ctx.access.getIdentity()" not in admin_worker or "ADMIN_EMAIL_KEY = \"ADMIN_EMAIL\"" not in admin_worker or "env[ADMIN_EMAIL_KEY]" not in admin_worker:
         errors.append("Dedicated admin Worker must require a verified Cloudflare Access identity")
     if "/api/admin/requests" not in admin_worker or "confirmClearedCredit" not in admin_worker:
         errors.append("Dedicated admin Worker is missing protected request/payment actions")
