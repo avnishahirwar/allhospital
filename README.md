@@ -89,3 +89,5 @@ See [docs/SUBSCRIPTIONS-AND-INQUIRIES.md](docs/SUBSCRIPTIONS-AND-INQUIRIES.md). 
 - Open the admin hostname shared in the project notes. Do not add the admin URL to public navigation or the sitemap.
 - Payment records may only be marked paid through the activation/renewal action after the operator has verified cleared bank credit and entered the issued invoice and bank reference.
 - The public subscription/request pages and directory do not change when the private admin console is updated.
+
+- Public request API does not expose admin CRUD routes; private admin actions are served only by the separate Access-protected Worker.
