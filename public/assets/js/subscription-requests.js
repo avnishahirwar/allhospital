@@ -56,8 +56,8 @@
     return fetchCustomerStatus(referenceCode, email);
   }
 
-  async function openCheckout(requestId, email, output) {
-    const checkout = await postJson("/api/checkout/start", { requestId, email });
+  async function openCheckout(requestId, email, output, recurringConsent = false) {
+    const checkout = await postJson("/api/checkout/start", { requestId, email, recurringConsent });
     if (checkout.mode === "test") {
       show(output, "Razorpay TEST MODE: use test payment details only. No real money will be collected.", "warning");
     }
@@ -128,18 +128,30 @@
   const retryOutput = document.getElementById("paymentRetryStatus");
   const retryButton = document.getElementById("paymentRetryButton");
 
-  function showRetry(requestId, email) {
+  function showRetry(requestId, email, billingCycle = "one_time") {
     if (!retryPanel || !retryReference || !retryEmail) return;
     retryReference.value = requestId;
     retryEmail.value = email;
+    const recurring = ["monthly", "yearly"].includes(billingCycle);
+    const consentLabel = document.getElementById("paymentRetryRecurringConsentLabel");
+    const consentBox = document.getElementById("paymentRetryRecurringConsent");
+    if (consentLabel) consentLabel.hidden = !recurring;
+    if (consentBox) { consentBox.required = recurring; consentBox.checked = false; }
     retryPanel.hidden = false;
   }
 
-  async function retryCheckout(requestId, email, output, button) {
+  async function retryCheckout(requestId, email, output, button, alreadyConsented = false, billingCycle = "one_time") {
     show(output, "Preparing secure checkout…", "");
+    const recurring = ["monthly", "yearly"].includes(billingCycle);
+    const retryConsent = document.getElementById("paymentRetryRecurringConsent");
+    const recurringConsent = alreadyConsented || (recurring && retryConsent?.checked === true);
+    if (recurring && !recurringConsent) {
+      show(output, "Please accept the recurring billing terms before opening a monthly/yearly mandate.", "error");
+      return;
+    }
     if (button) { button.disabled = true; button.textContent = "Opening checkout…"; }
     try {
-      const result = await openCheckout(requestId, email, output);
+      const result = await openCheckout(requestId, email, output, recurringConsent);
       if (result.status.paymentStatus === "paid") {
         show(output, "Payment confirmed. Your service is active. Request reference: " + requestId +
           (result.status.subscription?.referenceCode ? " · Subscription: " + result.status.subscription.referenceCode : ""), "success");
@@ -204,9 +216,13 @@
 
         const email = String(data.email || "").trim().toLowerCase();
         form.reset();
-        showRetry(created.requestId, email);
+        if (data.currency !== "INR" || String(data.country || "").trim().toLowerCase() !== "india") {
+          show(status, "Your request is saved. Online checkout is currently available only for India/INR. The AllHospital team will review your international quotation request. Reference: " + created.requestId, "success");
+          return;
+        }
+        showRetry(created.requestId, email, data.billingCycle);
         show(status, "Request saved. Reference: " + created.requestId + ". Opening secure Razorpay checkout…", "success");
-        await retryCheckout(created.requestId, email, status, submit);
+        await retryCheckout(created.requestId, email, status, submit, data.recurringConsent === true, data.billingCycle);
       } catch (error) {
         show(status, error.message || "We could not submit the request. Please try again.", "error");
       } finally {
@@ -227,7 +243,8 @@
     const reference = String(retryReference?.value || "").trim();
     const email = String(retryEmail?.value || "").trim().toLowerCase();
     if (!reference || !email) return;
-    await retryCheckout(reference, email, retryOutput, retryButton);
+    const status = await fetchCustomerStatus(reference, email);
+    await retryCheckout(reference, email, retryOutput, retryButton, false, status.billingCycle || "one_time");
   });
 
   const statusForm = document.getElementById("requestStatusForm");
@@ -256,7 +273,7 @@
       }
       show(statusOutput, message || "Request received.", "success");
       if (result.type === "request" && result.paymentStatus !== "paid" && result.requestType === "subscription") {
-        showRetry(value.referenceCode, value.email);
+        showRetry(value.referenceCode, value.email, result.billingCycle || "one_time");
       }
     } catch (error) {
       show(statusOutput, error.message || "Could not find that request.", "error");
