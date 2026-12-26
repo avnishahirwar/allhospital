@@ -112,3 +112,8 @@ This dated status supersedes the earlier “Razorpay is being added / not deploy
 - Customer request status: on the subscription page, use the request reference and same billing email.
 - Admin portal link: `https://allhospital.vercel.app/admin/requests/`
 - Direct Access-protected Admin Worker: `https://allhospital-admin.avnishahirwar.workers.dev/`
+
+
+## Manual fallback compatibility — 26 December 2026
+
+The public plan request API permits monthly/annual organisation requests without Razorpay mandate consent while gateway credentials are absent. Such requests are saved for manual invoice handling only and create no automatic charge. If Razorpay credentials later become configured, a separate explicit Razorpay recurring mandate consent is required at online checkout before a recurring provider subscription can be created. The generic privacy/request consent is not reused as a payment mandate.
