@@ -101,3 +101,13 @@ See [docs/SUBSCRIPTIONS-AND-INQUIRIES.md](docs/SUBSCRIPTIONS-AND-INQUIRIES.md). 
 - The Madhya Pradesh supplement contains 280 unique profiles reconciled from three historical source sets (175 Ayushman Bharat MP Final Letter 2020 rows, 69 HRP rows, 220 advisory rows before deduplication). All 280 remain unverified; current operation and empanelment are not rechecked.
 - AllHospital does not publish clinical ratings, treatment recommendations, government endorsement or patient reviews. Missing fields are not inferred. Featured placement is promotional and cannot buy verification.
 - Verification Standards are an editorial policy, not evidence that the independent verification workflow is operational. No listing should receive a Verified badge until the evidence-review workflow is implemented and a dated review is recorded.
+
+
+## Current originality, source-transparency and trust policy — 26 December 2026
+
+- Public brand is **AllHospital**. The current production address is https://allhospital.vercel.app/. The custom allhospital.in domain has not been purchased/connected in the Vercel project, so the public interface does not present it as the live website address.
+- Added the original About page and the public Verification Standards page at /verification/. These explain the directory's purpose, what it does not do, listing labels, current verification status, evidence standards and the separation of paid promotion from verification.
+- The national Esri layer's 165,111 count is a mixed health-facility source snapshot dated 26 December 2026, not a count of hospitals or a current national census. It returned 34 distinct State/UT labels. The State selector has 36 official reference entries; those are not a promise of live-source coverage in all 36.
+- The Madhya Pradesh supplement contains 280 unique profiles reconciled from three historical source sets (175 Ayushman Bharat MP Final Letter 2020 rows, 69 HRP rows, 220 advisory rows before deduplication). All 280 remain unverified; current operation and empanelment are not rechecked.
+- AllHospital does not publish clinical ratings, treatment recommendations, government endorsement or patient reviews. Missing fields are not inferred. Featured placement is promotional and cannot buy verification.
+- Verification Standards are an editorial policy, not evidence that the independent verification workflow is operational. No listing should receive a Verified badge until the evidence-review workflow is implemented and a dated review is recorded.
