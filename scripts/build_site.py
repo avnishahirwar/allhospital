@@ -37,7 +37,7 @@ def hospital_path(h):
         slug(h.get("name")) + "-" + slug(h.get("id"))
     )
 
-def page_shell(title, description, canonical, body, depth=0, jsonld=None):
+def page_shell(title, description, canonical, body, depth=0, jsonld=None, robots="index,follow,max-image-preview:large"):
     asset = site_link("assets/css/styles.css")
     favicon = site_link("assets/favicon.svg")
     nav = site_link()
@@ -51,7 +51,7 @@ def page_shell(title, description, canonical, body, depth=0, jsonld=None):
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{esc(description)}">
-<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="robots" content="{esc(robots)}">
 <link rel="canonical" href="{esc(canonical)}">\n<script>
 (function () {{
   var path = window.location.pathname;
@@ -420,28 +420,76 @@ def main():
 <p>This website does not yet accept account registrations, document uploads or online claim submissions. Do not send identity documents, patient information or confidential material through public GitHub issues. A secure official submission channel must be configured before claims are accepted.</p>"""
         ),
         "privacy": (
-            "Privacy policy",
-            "Privacy information for the static AllHospital.in directory.",
-            "<h1>Privacy policy</h1><p>This starter is a static, read-only directory. It does not collect user accounts, patient data, payment credentials or claim submissions. Public facility-level information is published with source attribution.</p>"
+            "Privacy policy | AllHospital.in",
+            "How AllHospital uses organisation contact details for directory, service and subscription requests.",
+            """<h1>Privacy policy</h1>
+<p>This policy explains the business-contact information collected through AllHospital service, subscription, listing claim/correction, cancellation and privacy-request forms.</p>
+<h2>Information collected</h2>
+<p>We may collect organisation/facility name, an authorised contact's name and role, work email, business phone, country, selected plan, number of locations, short service message, request/subscription references and request status. We do not ask for patient names, medical records, symptoms, diagnoses, identity documents or patient-level health information. Do not enter such information in any form.</p>
+<h2>Why it is used</h2>
+<p>Business contact details are used to respond to service enquiries, review listing corrections, administer subscriptions and manual renewals, handle cancellations and privacy requests, prevent spam and maintain appropriate business records. We do not sell patient data.</p>
+<h2>Payments and security</h2>
+<p>Payment occurs outside this website after an invoice is issued, through bank transfer or a bank-approved merchant UPI method. This website does not collect card data, UPI PINs, OTPs, bank passwords or payment credentials. Form submissions are rate-limited and kept in a restricted application database. The public directory is separate from private request records.</p>
+<h2>Retention and rights</h2>
+<p>Requests are retained while processed and service/invoice records as needed to administer the service and meet applicable legal/accounting duties. You may request access, correction or deletion through the Privacy Data Request form on the <a href="{site_link('listing-claim/')}">For Hospitals</a> page. Deletion may be limited where a legal, security or accounting record must be retained.</p>
+<h2>Sharing and public information</h2>
+<p>We do not sell personal information. Business contact details may be accessed by authorised operators and service providers used to host or secure the directory/request database, only as needed to provide the service or comply with law. Public hospital/facility information is source-attributed where possible and marked unverified when independent verification has not been completed.</p>
+<h2>Questions</h2>
+<p>Use the <a href="{site_link('listing-claim/')}">For Hospitals</a> page to submit a privacy request. Do not submit passwords, identity documents or patient details. This operational notice does not replace country-specific legal review.</p>"""
         ),
         "terms": (
-            "Terms and disclaimer",
-            "Terms for using the independent hospital directory.",
-            "<h1>Terms and disclaimer</h1><p>Information is provided for general discovery only. It is not medical advice, a quality ranking, an endorsement or an emergency dispatch service. Confirm current services directly with the hospital. For emergencies in India, call 112.</p>"
+            "Terms and service conditions | AllHospital.in",
+            "Terms for using the hospital directory and its optional digital-presence services.",
+            """<h1>Terms and service conditions</h1>
+<h2>Directory use</h2>
+<p>AllHospital is an independent information directory, not a government website, hospital, healthcare provider, medical advice service or emergency dispatch service. Directory information may be incomplete or out of date. Confirm services and contact details directly before travelling. For emergencies in India call 112.</p>
+<h2>Paid services</h2>
+<p>Paid services cover only deliverables in an accepted quotation or service agreement. Basic public directory access remains free. Paid placement is promotional and never automatically grants a Verified badge, clinical endorsement, patient referrals, higher verification status or guaranteed search ranking.</p>
+<h2>Invoices and monthly subscriptions</h2>
+<p>Monthly subscriptions are billed manually by invoice. Payment is made by bank transfer or a bank-approved merchant UPI method using the beneficiary details on a verified invoice. A subscription becomes active only after the receiving bank confirms payment. Each renewal requires a new invoice and manual payment. No automatic card charge, UPI AutoPay mandate or recurring debit is active through this website.</p>
+<h2>Cancellation and refunds</h2>
+<p>A customer may submit a cancellation request on the For Hospitals page. When approved, future manual renewals stop; the already-paid service period remains valid through its recorded end date unless the accepted agreement or applicable law says otherwise. Refunds are handled under the written agreement and applicable law; this page does not promise an unconditional or automatic refund.</p>
+<h2>Customer responsibilities and limits</h2>
+<p>You must be authorised to represent the organisation when submitting a claim or service request. Provide accurate business contact details and only information you are entitled to share. Do not submit patient health information, identity documents, passwords, payment PINs, OTPs or confidential clinical data. We do not promise search ranking, traffic, patient enquiries, patient referrals, clinical outcomes, government recognition or accreditation.</p>
+<h2>Questions and corrections</h2>
+<p>Use the <a href="{site_link('listing-claim/')}">For Hospitals</a> page for a service enquiry, listing claim/correction or cancellation request. These terms should be reviewed by a qualified adviser for each country in which services are sold.</p>"""
+        ),
+        "admin/subscriptions": (
+            "AllHospital Admin | Subscriptions",
+            "Restricted operational console for AllHospital subscription, claim and privacy request management.",
+            """<section class="admin-console">
+<h1>AllHospital administration</h1>
+<p>This console displays organisation contact details and payment-status records. Access is checked by the API. Never use it on a shared device.</p>
+<form id="adminLoginForm" class="admin-login">
+<div class="form-field"><label for="adminToken">Admin access key</label><input id="adminToken" name="adminToken" type="password" required autocomplete="current-password"></div>
+<button class="button" type="submit">Unlock console</button><button class="button button-outline" id="adminLogout" type="button">Log out</button>
+<p id="adminStatus" class="form-status" role="status" aria-live="polite"></p>
+</form>
+<div id="adminPanel" hidden>
+<div class="admin-toolbar"><p id="adminCounts" aria-live="polite">Loading records…</p><button type="button" class="button button-outline" id="adminRefresh">Refresh</button></div>
+<section class="admin-section"><h2>Subscription requests</h2><div id="adminRequests" class="admin-records"></div></section>
+<section class="admin-section"><h2>Subscriptions</h2><div id="adminSubscriptions" class="admin-records"></div></section>
+<section class="admin-section"><h2>Cancellation requests</h2><div id="adminCancellations" class="admin-records"></div></section>
+<section class="admin-section"><h2>Hospital claims / corrections</h2><div id="adminClaims" class="admin-records"></div></section>
+<section class="admin-section"><h2>Privacy requests</h2><div id="adminPrivacy" class="admin-records"></div></section>
+</div></section>
+<script defer src="{site_link('assets/js/subscriptions-admin.js')}"></script>"""
         )
+
     }
 
     for route, (title, description, body) in pages.items():
         folder = OUT / route
         folder.mkdir(parents=True, exist_ok=True)
         page = page_shell(title + " | AllHospital.in", description, site_link(route + "/"),
-                          f'<section class="content-card">{body}<p><a href="{site_link()}">← Back to directory</a></p></section>')
+                          f'<section class="content-card">{body}<p><a href="{site_link()}">← Back to directory</a></p></section>',
+                          robots="noindex,nofollow" if route == "admin/subscriptions" else "index,follow,max-image-preview:large")
         (folder / "index.html").write_text(page, encoding="utf-8")
 
     admin_data = json.loads((OUT / "data/india-admin.json").read_text(encoding="utf-8"))
     hospitals = [h for h in hospital_data.get("hospitals", []) if h.get("status") != "hidden"]
     pages_count = 1 + len(pages)
-    sitemap_urls = [site_link()] + [site_link(route + "/") for route in pages]
+    sitemap_urls = [site_link()] + [site_link(route + "/") for route in pages if route != "admin/subscriptions"]
 
     # Publish useful state and district landing pages only when verified source-backed listings exist.
     by_state = {}
