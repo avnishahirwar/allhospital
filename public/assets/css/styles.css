@@ -36,7 +36,7 @@
 .form-grid input,.form-grid select,.form-grid textarea{width:100%;border:1px solid #d5e1e6;background:#fff;border-radius:8px;padding:11px 12px;color:var(--ink);font:inherit;font-weight:400;min-height:43px}
 .form-grid textarea{resize:vertical}
 .form-span{grid-column:1/-1}
-.turnstile-box{margin:16px 0}
+.form-security-note{font-size:12px;color:#647987;background:#f1f6f8;padding:11px 13px;border-radius:8px;margin:15px 0}
 .consent-row{display:flex;align-items:flex-start;gap:10px;font-size:12px;color:#526b79;margin:15px 0}
 .consent-row input{margin-top:3px;flex:0 0 auto}
 .form-status{font-size:13px;font-weight:650;margin:12px 0 0;color:var(--teal)}
