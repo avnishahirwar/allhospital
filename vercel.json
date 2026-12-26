@@ -6,6 +6,10 @@
     {
       "source": "/api/hospital-facilities",
       "destination": "https://livingatlas.esri.in/server/rest/services/LivingAtlas/IND_Hospital_Directory/MapServer/0/query"
+    },
+    {
+      "source": "/api/public-requests",
+      "destination": "https://allhospital-public-requests.avnishahirwar.workers.dev/api/public-requests"
     }
   ]
 }

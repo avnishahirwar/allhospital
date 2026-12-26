@@ -19,3 +19,28 @@
 .service-steps li{margin:8px 0}
 .service-warning{background:#fff7e8;border:1px solid #f0d9b0;border-radius:9px;padding:14px 16px;margin:18px 0;color:#624617;font-size:13px}
 @media(max-width:700px){.service-grid{grid-template-columns:1fr}.service-card{padding:16px}}
+
+
+/* Subscription and public request journeys */
+.pricing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0}
+.pricing-card{display:flex;flex-direction:column;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 8px 25px rgba(16,42,67,.04)}
+.pricing-card h2{font-size:21px;color:var(--navy);margin:4px 0 8px}
+.pricing-card p{font-size:13px;color:#526b79;margin:7px 0}
+.pricing-card ul{padding-left:20px;color:#526b79;font-size:13px;flex:1}
+.pricing-card li{margin:6px 0}
+.pricing-card .button{margin-top:12px}
+.plan-callout{background:var(--teal-soft);border-left:4px solid var(--teal);padding:14px 16px;border-radius:8px;color:var(--navy);font-size:13px}
+.request-form{max-width:900px;background:#fbfcfd;border:1px solid var(--line);border-radius:14px;padding:22px;margin:18px 0 28px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.form-grid label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#526b79;font-weight:700}
+.form-grid input,.form-grid select,.form-grid textarea{width:100%;border:1px solid #d5e1e6;background:#fff;border-radius:8px;padding:11px 12px;color:var(--ink);font:inherit;font-weight:400;min-height:43px}
+.form-grid textarea{resize:vertical}
+.form-span{grid-column:1/-1}
+.form-security-note{font-size:12px;color:#647987;background:#f1f6f8;padding:11px 13px;border-radius:8px;margin:15px 0}
+.consent-row{display:flex;align-items:flex-start;gap:10px;font-size:12px;color:#526b79;margin:15px 0}
+.consent-row input{margin-top:3px;flex:0 0 auto}
+.form-status{font-size:13px;font-weight:650;margin:12px 0 0;color:var(--teal)}
+.form-status[data-state="error"]{color:#9d2b2b}
+.form-status[data-state="success"]{color:var(--green)}
+.honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
+@media(max-width:700px){.pricing-grid,.form-grid{grid-template-columns:1fr}.form-span{grid-column:auto}.pricing-card,.request-form{padding:16px}}

@@ -20,5 +20,9 @@ jobs:
         run: python scripts/validate_site.py
       - name: Check client JavaScript syntax
         run: node --check public/assets/js/app.js
+      - name: Check public request form JavaScript syntax
+        run: node --check public/assets/js/subscription-requests.js
+      - name: Check Cloudflare Worker JavaScript syntax
+        run: node --check workers/allhospital-public-requests/index.js
       - name: Run automated data tests
         run: python -m unittest discover -s tests -v
