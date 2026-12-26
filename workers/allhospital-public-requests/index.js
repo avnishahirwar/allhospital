@@ -831,8 +831,17 @@ export default {
       return json({ ok: false, error: "Use an https:// address for the listing link." }, 400);
     }
     if (!consent) return json({ ok: false, error: "Please agree to the privacy notice before submitting." }, 400);
-    if (requestType === "subscription" && ["monthly","yearly"].includes(text(body.billingCycle, 20)) && !billingConsent) {
-      return json({ ok: false, error: "Please authorise the recurring billing terms before continuing." }, 400);
+    // Manual-invoice requests remain available while payment credentials are absent.
+    // A Razorpay recurring mandate requires its own explicit consent only when checkout is configured.
+    const requiresRazorpayConsent = paymentGatewayReady(env) &&
+      requestType === "subscription" &&
+      ["monthly","yearly"].includes(text(body.billingCycle, 20));
+    if (requiresRazorpayConsent && !billingConsent) {
+      return json({
+        ok: false,
+        code: "RECURRING_CONSENT_REQUIRED",
+        error: "Online recurring checkout requires separate Razorpay mandate consent. Manual invoice requests do not create automatic charges."
+      }, 400);
     }
 
     let planCode = null;
