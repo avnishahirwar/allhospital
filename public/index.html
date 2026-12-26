@@ -6,7 +6,22 @@
 <title>Hospital Directory India | Search by State &amp; District | AllHospital.in</title>
 <meta name="description" content="Find hospitals and health facilities across India by State, District and facility type. Search source-listed names, addresses, PIN codes and available public contacts on AllHospital.in.">
 <meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="#102a43">
-<link rel="canonical" href="https://allhospital.vercel.app/"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://allhospital.vercel.app/">
+<!-- GitHub Pages is a legacy alias only; the canonical website is hosted independently on Vercel. -->
+<script>
+(function () {
+  var path = window.location.pathname.replace(/\\/+$/, "");
+  var canonical = document.querySelector('link[rel="canonical"]');
+  if (window.location.hostname === "friendlycalculator.in" &&
+      (path === "/allhospital" || path.indexOf("/allhospital/") === 0) && canonical) {
+    var destination = new URL(canonical.href);
+    destination.search = window.location.search;
+    destination.hash = window.location.hash;
+    window.location.replace(destination.href);
+  }
+})();
+</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/styles.css">
 <meta property="og:type" content="website"><meta property="og:title" content="Hospital Directory India | Government & Private Hospitals">
 <meta property="og:description" content="Find hospitals and health facilities across India by State, District and facility type. Source-listed public information with transparent data notes."><meta property="og:url" content="https://allhospital.vercel.app/">
