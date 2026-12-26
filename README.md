@@ -80,3 +80,12 @@ See [docs/SUBSCRIPTIONS-AND-INQUIRIES.md](docs/SUBSCRIPTIONS-AND-INQUIRIES.md). 
 - No customer notification email is sent automatically. The owner must manually reply to the organisation, issue invoices, confirm credit, send subscription codes and check requests.
 - No patient records, symptoms, diagnoses, identity documents, bank credentials, UPI PINs or OTPs are accepted by the forms.
 - Free-tier anti-abuse controls are origin allowlisting, honeypot, daily hashed-network limit, per-email rate limit, field validation and no-store responses. Turnstile challenge is not enabled.
+
+
+## Private AllHospital admin console
+
+- The private operator console is hosted by a separate Cloudflare Worker and protected by Cloudflare Access; it is not part of the public static directory.
+- Only the configured owner identity is allow-listed. The Worker also checks the authenticated Access identity against the server-side `ADMIN_EMAIL` secret binding and fails closed if Access is absent.
+- Open the admin hostname shared in the project notes. Do not add the admin URL to public navigation or the sitemap.
+- Payment records may only be marked paid through the activation/renewal action after the operator has verified cleared bank credit and entered the issued invoice and bank reference.
+- The public subscription/request pages and directory do not change when the private admin console is updated.
