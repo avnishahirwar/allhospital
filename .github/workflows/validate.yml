@@ -20,5 +20,7 @@ jobs:
         run: python scripts/validate_site.py
       - name: Check client JavaScript syntax
         run: node --check public/assets/js/app.js
+      - name: Check subscription and Worker JavaScript syntax
+        run: node --check public/assets/js/subscriptions.js && node --check public/assets/js/subscriptions-admin.js && node --check workers/subscriptions-api/index.js
       - name: Run automated data tests
         run: python -m unittest discover -s tests -v
