@@ -144,3 +144,11 @@ This dated status supersedes the earlier “Razorpay is being added / not deploy
 - Customer request status: on the subscription page, use the request reference and same billing email.
 - Admin portal link: `https://allhospital.vercel.app/admin/requests/`
 - Direct Access-protected Admin Worker: `https://allhospital-admin.avnishahirwar.workers.dev/`
+
+
+## Low-touch subscription cancellation — 26 December 2026
+
+- Updated public cancellation intake to call Razorpay's subscription cancellation endpoint with end-of-cycle cancellation when Razorpay credentials are configured.
+- Only after Razorpay returns the matching subscription reference does the request become approved and the local subscription receive `cancel_at_period_end=1`.
+- If Razorpay is unavailable, credentials are not configured, or the provider response cannot be confirmed, the request remains pending in the Access-protected admin queue. The customer is explicitly told that cancellation is not yet confirmed.
+- The current live payment environment remains manual fallback until test credentials and webhook secret are added. This change does not enable or initiate charges.

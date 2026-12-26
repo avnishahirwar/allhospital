@@ -184,6 +184,19 @@ class DirectoryDataTests(unittest.TestCase):
         self.assertNotIn("rzp_live_", frontend)
         self.assertNotIn("RAZORPAY_KEY_SECRET", frontend)
 
+    def test_customer_cancellation_uses_razorpay_when_configured(self):
+        worker = (ROOT / "workers/allhospital-public-requests/index.js").read_text(encoding="utf-8")
+        start = worker.index("async function submitCancellation")
+        end = worker.index("async function submitPrivacyRequest", start)
+        route = worker[start:end]
+        self.assertIn("paymentGatewayReady(env)", route)
+        self.assertIn('"/cancel"', route)
+        self.assertIn("cancel_at_cycle_end: 1", route)
+        self.assertIn("cancel_at_period_end=1", route)
+        self.assertIn("pending_review", route)
+        builder = (ROOT / "scripts/build_site.py").read_text(encoding="utf-8")
+        self.assertIn("scheduled for the end of the paid period", builder)
+
     def test_trust_pages_and_source_limitations_are_built(self):
         site = ROOT / "_site"
         about = (site / "about/index.html").read_text(encoding="utf-8")

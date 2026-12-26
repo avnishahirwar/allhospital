@@ -445,7 +445,7 @@ def main():
 </section>
 <section class="form-card" aria-labelledby="cancelHeading">
 <h2 id="cancelHeading">Request subscription cancellation</h2>
-<p>Use your subscription reference shown in the status result and the same billing email. We review cancellation and stop future manual renewals after approval. No automatic debit is active.</p>
+<p>Use your subscription reference and the same billing email. When Razorpay is configured, your cancellation is sent automatically and scheduled for the end of the paid period. If provider credentials are unavailable or Razorpay does not confirm the request, it is placed in the protected admin review queue and is not shown as cancelled.</p>
 <form id="cancellationForm" novalidate>
 <div class="form-grid"><label>Subscription reference *<input name="subscriptionCode" maxlength="80" required></label><label>Billing email *<input name="email" type="email" maxlength="254" required></label><label class="form-span">Reason for cancellation *<textarea name="reason" rows="3" maxlength="700" required></textarea></label></div>
 <label class="consent-row"><input type="checkbox" name="consent" required><span>I am authorised to request cancellation for this organisation.</span></label>

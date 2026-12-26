@@ -138,20 +138,98 @@ async function submitCancellation(request, env) {
   if (!subscriptionCode || !validEmail(email) || !reason || body.consent !== true) {
     return json({ ok: false, error: "Enter the subscription reference, billing email, reason and consent." }, 400);
   }
-  if (!await recordPublicRateLimit(env.DB, request)) return json({ ok: false, error: "Daily request limit reached. Please try again tomorrow." }, 429);
+  if (!await recordPublicRateLimit(env.DB, request)) {
+    return json({ ok: false, error: "Daily request limit reached. Please try again tomorrow." }, 429);
+  }
+
   const subscription = await env.DB.prepare(
-    "SELECT s.subscription_id, s.subscription_code, s.subscription_status, r.email FROM hospital_subscriptions s JOIN subscription_requests r ON r.request_id = s.request_id WHERE s.subscription_code = ? AND lower(r.email) = ?"
+    "SELECT s.subscription_id, s.subscription_code, s.subscription_status, s.provider_subscription_id, s.provider_subscription_status, s.cancel_at_period_end, s.period_ends_at, r.email FROM hospital_subscriptions s JOIN subscription_requests r ON r.request_id = s.request_id WHERE s.subscription_code = ? AND lower(r.email) = ?"
   ).bind(subscriptionCode, email).first();
+
   if (!subscription || !["active","paused"].includes(subscription.subscription_status)) {
     return json({ ok: false, error: "No active subscription matched these details." }, 404);
   }
+  if (subscription.cancel_at_period_end) {
+    return json({
+      ok: true,
+      alreadyScheduled: true,
+      paidThrough: subscription.period_ends_at,
+      message: "Cancellation is already scheduled for the end of the paid period."
+    });
+  }
+
   const id = crypto.randomUUID();
   const reference = makeReference("AHX");
+
+  // When Razorpay credentials exist, schedule provider cancellation directly at the paid-period end.
+  // Otherwise preserve the request for the protected admin queue; never claim cancellation succeeded.
+  if (paymentGatewayReady(env) && subscription.provider_subscription_id) {
+    try {
+      const remote = await razorpayApi(
+        env,
+        "subscriptions/" + encodeURIComponent(subscription.provider_subscription_id) + "/cancel",
+        "POST",
+        { cancel_at_cycle_end: 1 }
+      );
+      if (remote.id !== subscription.provider_subscription_id) {
+        throw new Error("Razorpay cancellation response did not match the subscription.");
+      }
+      const providerStatus = text(remote.status || "cancel_scheduled", 80);
+      await env.DB.prepare(
+        "UPDATE hospital_subscriptions SET cancel_at_period_end=1, provider_subscription_status=?, updated_at=CURRENT_TIMESTAMP WHERE subscription_id=? AND cancel_at_period_end=0"
+      ).bind(providerStatus, subscription.subscription_id).run();
+      await env.DB.prepare(
+        "INSERT INTO subscription_cancellation_requests (cancellation_id, reference_code, subscription_id, subscription_code, email, reason, status, admin_notes, resolved_at) VALUES (?, ?, ?, ?, ?, ?, 'approved', ?, CURRENT_TIMESTAMP)"
+      ).bind(
+        id, reference, subscription.subscription_id, subscriptionCode, email, reason,
+        "Cancellation scheduled automatically with Razorpay at the end of the paid period."
+      ).run();
+      await addAdminEvent(env.DB, "customer_cancellation_scheduled_with_razorpay", null, subscription.subscription_id, {
+        referenceCode: reference, providerStatus
+      });
+      return json({
+        ok: true,
+        referenceCode: reference,
+        cancellationStatus: "scheduled",
+        providerStatus,
+        paidThrough: subscription.period_ends_at,
+        message: "Razorpay has accepted the cancellation request. The subscription is scheduled to end after the currently paid period; no new renewal should be initiated."
+      }, 201);
+    } catch (error) {
+      await env.DB.prepare(
+        "INSERT INTO subscription_cancellation_requests (cancellation_id, reference_code, subscription_id, subscription_code, email, reason, status, admin_notes) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)"
+      ).bind(
+        id, reference, subscription.subscription_id, subscriptionCode, email, reason,
+        "Automatic Razorpay cancellation was not confirmed. Admin review is required before the provider mandate is considered cancelled."
+      ).run();
+      await addAdminEvent(env.DB, "customer_cancellation_requires_admin_review", null, subscription.subscription_id, {
+        referenceCode: reference,
+        reason: error instanceof Error ? error.message.slice(0, 160) : "provider cancellation not confirmed"
+      });
+      return json({
+        ok: true,
+        referenceCode: reference,
+        cancellationStatus: "pending_review",
+        message: "Your cancellation request is saved for review. Razorpay has not confirmed a cancellation yet, so please do not assume the mandate has stopped."
+      }, 201);
+    }
+  }
+
   await env.DB.prepare(
-    "INSERT INTO subscription_cancellation_requests (cancellation_id, reference_code, subscription_id, subscription_code, email, reason) VALUES (?, ?, ?, ?, ?, ?)"
-  ).bind(id, reference, subscription.subscription_id, subscriptionCode, email, reason).run();
-  await addAdminEvent(env.DB, "customer_cancellation_requested", null, subscription.subscription_id, { referenceCode: reference });
-  return json({ ok: true, referenceCode: reference, message: "Cancellation request received. Future manual renewals stop after approval; no automatic debit is active." }, 201);
+    "INSERT INTO subscription_cancellation_requests (cancellation_id, reference_code, subscription_id, subscription_code, email, reason, status, admin_notes) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)"
+  ).bind(
+    id, reference, subscription.subscription_id, subscriptionCode, email, reason,
+    "Payment gateway credentials are not configured; admin must review and cancel with the provider before confirming."
+  ).run();
+  await addAdminEvent(env.DB, "customer_cancellation_requested", null, subscription.subscription_id, {
+    referenceCode: reference, providerCancellation: "pending_manual_review"
+  });
+  return json({
+    ok: true,
+    referenceCode: reference,
+    cancellationStatus: "pending_review",
+    message: "Your cancellation request is saved. Provider cancellation is not yet automated; the admin team must confirm it."
+  }, 201);
 }
 
 async function submitPrivacyRequest(request, env) {
