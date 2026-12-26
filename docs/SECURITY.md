@@ -41,3 +41,6 @@
 - State-changing requests must have a matching same-origin `Origin` header. API records use `Cache-Control: private, no-store`; the page sets `X-Robots-Tag: noindex`, frame denial and a restrictive CSP.
 - The public request Worker remains separate and public. No account-wide Access policy was created.
 - Admin actions use bound SQL parameters and record audit events. Payment activation and renewal require invoice reference, bank/payment reference and explicit confirmation that cleared funds were observed in the receiving bank account. The generic request editor cannot mark paid.
+
+
+The public request Worker intentionally does not expose admin list/update/activation routes. Customer forms can submit requests and check their own references only; staff operations run on the separate Cloudflare Access-protected admin Worker.
