@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build AllHospital.in as a static, source-attributed GitHub Pages directory."""
+"""Build AllHospital as a static, source-attributed GitHub Pages directory."""
 import html
 import json
 import base64
@@ -52,19 +52,7 @@ def page_shell(title, description, canonical, body, depth=0, jsonld=None, robots
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{esc(description)}">
 <meta name="robots" content="{esc(robots)}">
-<link rel="canonical" href="{esc(canonical)}">\n<script>
-(function () {{
-  var path = window.location.pathname;
-  var canonical = document.querySelector('link[rel="canonical"]');
-  if (window.location.hostname === 'friendlycalculator.in' &&
-      (path === '/allhospital' || path.indexOf('/allhospital/') === 0) && canonical) {{
-    var destination = new URL(canonical.href);
-    destination.search = window.location.search;
-    destination.hash = window.location.hash;
-    window.location.replace(destination.href);
-  }}
-}})();
-</script>
+<link rel="canonical" href="{esc(canonical)}">
 <meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{esc(canonical)}">
 <meta property="og:locale" content="en_IN"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(description)}">
@@ -75,11 +63,11 @@ def page_shell(title, description, canonical, body, depth=0, jsonld=None, robots
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header"><div class="shell header-inner">
-<a class="brand" href="{nav}"><span class="brand-mark">+</span><span class="brand-copy"><strong>AllHospital.in</strong><small>DIRECTORY</small></span></a>
-<nav class="main-nav" aria-label="Main navigation"><a href="{nav}">Directory</a><a href="{site_link('subscriptions/')}">Plans &amp; services</a><a href="{site_link('about/')}">About</a><a href="{site_link('data-sources/')}">Data sources</a><a href="{site_link('listing-claim/')}">Claim / correct</a></nav>
+<a class="brand" href="{nav}"><span class="brand-mark">+</span><span class="brand-copy"><strong>AllHospital</strong><small>DIRECTORY</small></span></a>
+<nav class="main-nav" aria-label="Main navigation"><a href="{nav}">Directory</a><a href="{site_link('subscriptions/')}">Plans &amp; services</a><a href="{site_link('about/')}">About</a><a href="{site_link('data-sources/')}">Data sources</a><a href="{site_link('verification/')}">Verification</a><a href="{site_link('listing-claim/')}">Claim / correct</a></nav>
 </div></header>
 <main id="main" class="shell content-main">{body}</main>
-<footer class="site-footer"><div class="shell footer-bottom"><span>© {date.today().year} AllHospital.in · Independent information directory</span><span><a href="{site_link('subscriptions/')}">Plans &amp; services</a> · <a href="{site_link('listing-claim/')}">Claim / correct</a> · <a href="{site_link('privacy/')}">Privacy</a> · <a href="{site_link('terms/')}">Terms</a> · For emergencies in India, call 112.</span></div></footer>
+<footer class="site-footer"><div class="shell footer-bottom"><span>© {date.today().year} AllHospital · Independent information directory</span><span><a href="{site_link('verification/')}">Verification standards</a> · <a href="{site_link('subscriptions/')}">Plans &amp; services</a> · <a href="{site_link('listing-claim/')}">Claim / correct</a> · <a href="{site_link('privacy/')}">Privacy</a> · <a href="{site_link('terms/')}">Terms</a> · For emergencies in India, call 112.</span></div></footer>
 </body></html>"""
 
 def hospital_card(h):
@@ -146,7 +134,7 @@ def hospital_detail(h):
         ("Specialities", ", ".join(h.get("specialities") or [])),
         ("Services", ", ".join(h.get("services") or [])),
         ("Emergency service", h.get("emergencyAvailability")),
-        ("Last checked", h.get("lastChecked")),
+        ("Directory processing date", h.get("lastChecked")),
         ("Source updated", h.get("sourceUpdatedAt"))
     ]
     rows = []
@@ -192,12 +180,12 @@ def hospital_detail(h):
 <section class="content-card"><h2>Hospital information</h2><dl class="profile-details">{"".join(rows) if rows else "<p>Detailed public contact information has not yet been supplied by a verified source.</p>"}</dl></section>
 <section class="content-card"><h2>Verification and listing status</h2>
 <p>{"This listing has a separate evidence review." if status else "This listing is currently unverified. Its presence in this directory is not an endorsement."}</p>
-<p>Paid or featured placement does not create a Verified badge.</p>
+<p>Paid or featured placement does not create a Verified badge. <a href="{site_link('verification/')}">Read the verification standards</a>.</p>
 </section>
 <section class="content-card"><h2>Source and update history</h2><p>Primary source: {source_link or "Not recorded"}</p>
 {source_history_html}
 <p>Last processed by directory: {esc(h.get("lastChecked") or "Not recorded")}</p>
-<p><strong>Status caveat:</strong> {status_notice}. Historic document inclusion is not proof of current empanelment, hospital operation, or current bed capacity.</p></section>
+<p><strong>Status caveat:</strong> {status_notice}. Historic document inclusion is not proof of current empanelment, hospital operation, or current bed capacity. <a href="{site_link('verification/')}">See how listing labels are defined</a>.</p></section>
 <p class="notice">Call the hospital to confirm its current address, contact details and services before travelling. For emergencies in India, call 112.</p>
 <p><a href="{site_link()}">← Back to the directory</a></p>"""
     jsonld = {
@@ -222,7 +210,7 @@ def hospital_detail(h):
     if h.get("latitude") and h.get("longitude"):
         jsonld["geo"] = {"@type":"GeoCoordinates","latitude":h["latitude"],"longitude":h["longitude"]}
     return page_shell(
-        f"{name} in {h.get('district')}, {h.get('state')} | AllHospital.in",
+        f"{name} in {h.get('district')}, {h.get('state')} | AllHospital",
         f"Find contact details, location and public information for {name} in {h.get('district')}, {h.get('state')}.",
         canonical, body, jsonld=jsonld
     )
@@ -388,14 +376,78 @@ def main():
 
     pages = {
         "about": (
-            "About AllHospital.in",
-            "An independent directory for discovering hospitals and healthcare facilities across India.",
-            "<h1>About AllHospital.in</h1><p>AllHospital.in is an independent public information directory for government and private hospitals. It is not a government department, healthcare provider or emergency service.</p><p>Facility details can change. Contact the hospital directly to confirm services before travelling.</p>"
+            "About AllHospital",
+            "An independent India-focused directory. Understand our purpose, the limits of our data, and how we keep source records separate from verification.",
+            """<h1>About AllHospital</h1>
+<p class="lead">AllHospital is an independent public-information directory designed to make hospital and health-facility information easier to find, compare by location, and check against its source.</p>
+<div class="verification-callout"><strong>What this service is:</strong> a searchable directory with source labels, historical document records, and a correction channel. <strong>What it is not:</strong> a government register, hospital, emergency service, medical-advice service, quality-rating platform, or patient-referral service.</div>
+<h2>Our editorial approach</h2>
+<p>Every listing should retain the source from which its information came. We show the facility type and the source context available to us; we do not fill missing ownership, speciality, phone, website, accreditation, bed capacity, or service fields by guesswork. A blank field means that the information was not supplied or could not be established from the source used.</p>
+<p>Search order is alphabetical or location-based. It is not a clinical ranking. AllHospital does not score hospitals for outcomes, safety, quality, treatment success, or patient satisfaction.</p>
+<h2>How we handle historical records</h2>
+<p>Some Madhya Pradesh profiles were compiled from historical documents. Their inclusion records what a document listed at the time represented by that document; it does not establish that the hospital is open today or that its empanelment remains active. The source date, document context, and verification status are kept separate.</p>
+<h2>How corrections work</h2>
+<p>Hospital representatives can submit a claim or factual correction through the <a href="/listing-claim/">claim and correction form</a>. A submission is a request, not an instant change or a Verified badge. We review the request before changing a public listing. Do not submit patient details, medical records, identity-document scans, or payment credentials.</p>
+<h2>Commercial independence</h2>
+<p>The basic directory is free to search. Optional digital-presence services are described on the <a href="/subscriptions/">Plans &amp; services page</a>. Paying for a service or promotional placement does not buy a Verified badge, clinical endorsement, higher medical rating, guaranteed position, or patient referrals.</p>
+<h2>Coverage today</h2>
+<p>The live national source contains a mixture of hospitals and other health facilities, and its current state labels do not cover every State/UT reference. The separate Madhya Pradesh supplement contains 280 unique profiles from three historical source sets. See the <a href="/data-sources/">data-source notes</a> and <a href="/verification/">verification standards</a> before relying on a record.</p>"""
         ),
         "data-sources": (
-            "Hospital data sources",
-            "Live India health-facility source, ABDM Health Facility Registry and Local Government Directory references.",
-            '<h1>Data sources and verification</h1><p>The State selector uses 36 State/UT references from the Ministry of Panchayati Raj LGD master. After a State is selected, the District dropdown shows the full current LGD district list (785 district references across India) and also preserves any additional exact/legacy district labels found in the live facility source. Districts with no exact live-source label remain selectable but may return no results; source labels are displayed separately to avoid silently mapping an older district name to a different current district. The Esri India Living Atlas layer reports 165,111 combined health-facility rows, not hospital-only rows. A separate Madhya Pradesh document-based supplement combines the 175-entry Ayushman Bharat MP Final Letter 2020 list, the 69-entry HRP Speciality list, and a separate 220-row private-hospital advisory (146 already-empanelled-list rows and 74 temporary-empanelment rows). Advisory records are merged into existing profiles by Hospital ID or an unambiguous exact name+district match to avoid duplicates. These historic document entries are not confirmation of current empanelment or current operation; the HRP PDF date is file metadata, not a verified effective date. The homepage defaults to 9 explicit hospital categories (2,024 rows); visitors can switch to Primary & community care (160,563), Other facility types (2,524), or All facilities (165,111). Counts are source query snapshots from 26 December 2026, not a complete national hospital census. The live state query currently returns 34 distinct state/UT labels: Andaman & Nicobar Islands, Ladakh and Lakshadweep are absent, and Kerala has only two rows. Available source fields include facility name, type, address, locality, district, state, PIN, landline and coordinates. Government/private ownership, speciality, email, website, owner/operator and photos are not exposed. Its service metadata does not state a current refresh date or redistribution licence; results are displayed source-listed, not independently verified.</p><ul><li><a href="https://data.gov.in/catalog/hospital-directory-national-health-portal">National Hospital Directory</a></li><li><a href="https://facility.abdm.gov.in/">ABDM Health Facility Registry</a></li><li><a href="https://livingatlas.esri.in/server/rest/services/LivingAtlas/IND_Hospital_Directory/MapServer/0">India Hospital Directory feature layer</a></li><li><a href="https://data.gov.in/catalog/local-government-directory-lgd">Local Government Directory</a></li><li><a href="https://ayushmanbharat.mp.gov.in/uploads/media/Final_letter_2020.pdf">Ayushman Bharat Madhya Pradesh — Final Letter 2020 hospital list</a> (historical; 175 rows)</li><li>HRP Speciality’s Empaneled Hospital list (user-supplied PDF; 69 rows; PDF metadata date only, effective date not confirmed)</li><li>Madhya Pradesh private hospital empanelment advisory (user-supplied PDF; 220 rows: 146 already-empanelled-list entries and 74 temporary-empanelment entries; PDF metadata date 2020-06-18, not a verified effective date)</li><li><a href="https://cmdashboard.mp.gov.in/CMOPortal/CMRF/Admin/ReportForm/frmHospitalWiseReport.aspx">Madhya Pradesh CM Dashboard — CMRF Hospital-wise Report</a> (authorized login required; separate source not yet imported)</li></ul><p>A paid featured placement is promotional. It never automatically grants a Verified badge.</p>'
+            "Data sources and coverage",
+            "Source-by-source notes for the AllHospital national health-facility feed, Madhya Pradesh historical profiles, LGD geography references and source limitations.",
+            """<h1>Data sources and coverage</h1>
+<p class="lead">AllHospital combines a live public national health-facility layer with a separately identified Madhya Pradesh document supplement. These are different datasets and are labelled separately.</p>
+<h2>National live facility source</h2>
+<p><strong>Source:</strong> India Hospital Directory layer hosted by Esri India Living Atlas. The service reported 165,111 combined health-facility records in the 26 December 2026 snapshot. This is not a count of 165,111 hospitals: it includes hospitals, sub-centres, primary health centres, community health centres and other facility types.</p>
+<p>The source currently returns 34 distinct State/UT labels. The AllHospital State selector uses 36 official State/UT reference entries; these reference entries do not mean the live source has records for all 36. Andaman &amp; Nicobar Islands, Ladakh and Lakshadweep were absent from the source labels in the checked snapshot, and Kerala returned two records. Counts can change as the upstream service changes.</p>
+<p>Fields exposed by this service include facility name, facility type, address, locality, State, district, PIN code, landline and coordinates. It does not expose government/private ownership, speciality, email, official website, operator, photos, current operation status, accreditation, or clinical quality. The service metadata does not state a current refresh date or redistribution licence. Results are therefore shown as source-listed, not independently verified.</p>
+<h2>Madhya Pradesh historical document supplement</h2>
+<p>The current supplement contains <strong>280 unique profiles</strong> reconciled from three historical source sets: 175 rows in the Ayushman Bharat Madhya Pradesh Final Letter 2020, 69 rows in the HRP Speciality empanelled-hospital list, and 220 rows in a separate private-hospital advisory. Duplicate entries were merged using Hospital ID where available, or an unambiguous exact name-and-district match.</p>
+<p>The advisory itself contains 146 entries in an “already empanelled” section and 74 entries in a “temporary empanelment” section. Its 18 June 2020 date is PDF metadata, not a verified effective date. HRP's PDF date is also metadata, not a confirmed effective date. All 280 current Madhya Pradesh profiles remain unverified: current empanelment, current operation, contact validity and service availability have not been independently rechecked.</p>
+<h2>Geographic references</h2>
+<p>The State/UT selector uses the 36-entry Local Government Directory reference. Its district dataset contains 785 LGD district references. Where the live source uses a different legacy spelling or district label, AllHospital preserves the original source spelling rather than silently mapping it to a different district.</p>
+<h2>Source links</h2>
+<ul>
+<li><a href="https://data.gov.in/catalog/hospital-directory-national-health-portal" rel="noopener noreferrer">National Hospital Directory — data.gov.in</a></li>
+<li><a href="https://facility.abdm.gov.in/" rel="noopener noreferrer">ABDM Health Facility Registry</a> — reference source; no current HFR dataset is bulk-imported into AllHospital.</li>
+<li><a href="https://livingatlas.esri.in/server/rest/services/LivingAtlas/IND_Hospital_Directory/MapServer/0" rel="noopener noreferrer">India Hospital Directory feature layer — Esri India Living Atlas</a></li>
+<li><a href="https://data.gov.in/catalog/local-government-directory-lgd" rel="noopener noreferrer">Local Government Directory — data.gov.in</a></li>
+<li><a href="https://ayushmanbharat.mp.gov.in/uploads/media/Final_letter_2020.pdf" rel="noopener noreferrer">Ayushman Bharat Madhya Pradesh — Final Letter 2020</a> (175 source rows; historical)</li>
+<li>HRP Speciality's Empanelled Hospital list (user-supplied PDF; 69 source rows; PDF metadata date only)</li>
+<li>Madhya Pradesh private-hospital advisory (user-supplied PDF; 220 source rows; PDF metadata date 18 June 2020 only)</li>
+<li><a href="https://cmdashboard.mp.gov.in/CMOPortal/CMRF/Admin/ReportForm/frmHospitalWiseReport.aspx" rel="noopener noreferrer">Madhya Pradesh CM Dashboard — CMRF Hospital-wise Report</a> (authorised login required; not imported)</li>
+</ul>
+<h2>How to interpret a listing</h2>
+<p>“Source-listed” means a record appears in a named source. “Historical source” means the record came from a dated document. Neither label confirms that a facility is currently operating or empanelled. See the <a href="/verification/">verification standards</a> for the evidence required before a Verified badge can be considered.</p>
+<p>AllHospital records are intended for discovery and cross-checking. Confirm address, phone, availability, services and any current empanelment directly with the hospital and the relevant authority before travelling or making a healthcare decision.</p>"""
+        ),
+        "verification": (
+            "Verification standards",
+            "How AllHospital labels source-listed and historical records, what evidence is required before a Verified badge, and why payment never buys verification.",
+            """<h1>Verification standards</h1>
+<p class="lead">A source citation is not a verification. AllHospital keeps those two concepts separate so visitors can see what is known, what is historical, and what still needs confirmation.</p>
+<div class="verification-callout"><strong>Current status:</strong> All 280 Madhya Pradesh document-based profiles are marked unverified. The national Esri feed is labelled source-listed and is not individually checked by AllHospital. No current operational status or empanelment claim should be inferred from inclusion in this directory.</div>
+<h2>Listing labels</h2>
+<div class="verification-grid">
+<article class="verification-card"><span class="tag tag-muted">SOURCE LISTED</span><h3>Source-listed</h3><p>The name or facility record appears in a public source. AllHospital has not independently confirmed the current facility identity, phone, operating status, services, or empanelment.</p></article>
+<article class="verification-card"><span class="tag tag-muted">HISTORICAL SOURCE</span><h3>Historical source</h3><p>The profile comes from a dated document. It records the document's contents, not a guarantee that the facility still operates or remains empanelled.</p></article>
+<article class="verification-card"><span class="tag tag-verified">VERIFIED</span><h3>Verified facility</h3><p>This label is reserved for a separate evidence review. No payment, claim submission, featured placement, or self-declaration is sufficient on its own.</p></article>
+</div>
+<h2>Evidence required before a Verified badge</h2>
+<p>Before a facility is marked Verified, the review must record the facility's legal or official name, physical address and facility identity; check current registration or a relevant official facility/empanelment source where applicable; validate an institutional contact or official website through an authorised channel; and record the evidence sources, review date and exact scope of the check. If current operating or empanelment status cannot be established, that status must remain unconfirmed.</p>
+<p>The public profile should show the verification date and scope. A badge must be removed or changed to “review due” when the supporting evidence expires, conflicts with a newer official source, or can no longer be confirmed. This evidence-review workflow is a standard for future reviews; it is not a claim that the current directory has completed those checks.</p>
+<h2>What Verified does not mean</h2>
+<ul>
+<li>It is not a hospital quality score, safety rating, accreditation, clinical-outcome assessment, or treatment recommendation.</li>
+<li>It does not confirm that every speciality, doctor, bed, emergency service, phone number or insurance/empanelment arrangement is currently available.</li>
+<li>It does not replace advice from a qualified clinician or confirmation from the hospital and relevant regulator.</li>
+</ul>
+<h2>Commercial separation</h2>
+<p>Featured placement, where offered, is promotional and must be visibly labelled. Payment never changes a source label, verification result, clinical status, listing facts, or search relevance. Hospitals cannot purchase a Verified badge or a positive review.</p>
+<h2>Corrections and review requests</h2>
+<p>Hospital representatives can request a correction or submit a listing claim through the <a href="/listing-claim/">claim and correction form</a>. We do not change a listing automatically when a form is submitted. A request should be reviewed against a suitable source before the public record is changed. Do not send patient records or sensitive medical information.</p>
+<p>For source-specific limits and dates, see <a href="/data-sources/">Data sources and coverage</a>.</p>"""
         ),
         "subscriptions": (
             "Plans and digital-presence services",
@@ -409,7 +461,7 @@ def main():
         ),
         "privacy": (
             "Privacy policy",
-            "Privacy information for the static AllHospital.in directory.",
+            "Privacy information for the static AllHospital directory.",
             "<h1>Privacy notice</h1><p>AllHospital publishes source-attributed public facility information. When a hospital or healthcare organisation submits a service, claim, correction or question form, we collect organisation and facility names, business contact name and role, work email, phone, country, state, district, chosen service plan and the message provided. We use these details only to review and respond to the request, prepare an agreed service scope and invoice, and administer the resulting business relationship. Form security uses a same-origin allowlist, honeypot field, per-email limit and a daily hash-based network limit. Raw IP addresses are not stored. Request records are stored in the private AllHospital Cloudflare D1 database and are not published in the directory. The forms do not request or accept patient records, symptoms, diagnoses, treatment details, payment-card information or identity-document uploads. Bank transfer/UPI payments happen outside this website; never submit bank credentials, UPI PINs or OTPs. Requests are accessible only to authorised AllHospital administrators. The operator must confirm the legal entity, privacy contact, retention period and applicable privacy requirements before wider international rollout. Do not submit information about patients or other people without authority.</p>"
         ),
         "terms": (
@@ -472,7 +524,7 @@ def main():
     for route, (title, description, body) in pages.items():
         folder = OUT / route
         folder.mkdir(parents=True, exist_ok=True)
-        page = page_shell(title + " | AllHospital.in", description, site_link(route + "/"),
+        page = page_shell(title + " | AllHospital", description, site_link(route + "/"),
                           f'<section class="content-card">{body}<p><a href="{site_link()}">← Back to directory</a></p></section>',
                           robots="noindex,nofollow" if route == "admin/requests" else "index,follow,max-image-preview:large")
         (folder / "index.html").write_text(page, encoding="utf-8")
@@ -498,7 +550,7 @@ def main():
         folder = OUT / route
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "index.html").write_text(page_shell(
-            f"Hospitals in {state} | AllHospital.in",
+            f"Hospitals in {state} | AllHospital",
             f"Find government and private hospitals in {state}, India, with source-attributed public information.",
             site_link(route), body
         ), encoding="utf-8")
@@ -514,7 +566,7 @@ def main():
         folder = OUT / route
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "index.html").write_text(page_shell(
-            f"Hospitals in {district}, {state} | AllHospital.in",
+            f"Hospitals in {district}, {state} | AllHospital",
             f"Search hospitals in {district}, {state}. Review location, public contact information and source details.",
             site_link(route), body
         ), encoding="utf-8")
@@ -561,7 +613,7 @@ def main():
         folder = OUT / route
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "index.html").write_text(page_shell(
-            "Madhya Pradesh hospital listings | AllHospital.in",
+            "Madhya Pradesh hospital listings | AllHospital",
             f"Browse {len(mp_hospitals)} source-attributed Madhya Pradesh hospital profiles from three historical source documents, with source history and current-status caveats.",
             site_link(route), mp_body
         ), encoding="utf-8")
@@ -569,8 +621,8 @@ def main():
         pages_count += 1
 
     (OUT / "404.html").write_text(page_shell(
-        "Page not found | AllHospital.in",
-        "The requested AllHospital.in page could not be found.",
+        "Page not found | AllHospital",
+        "The requested AllHospital page could not be found.",
         site_link("404.html"),
         '<section class="content-card"><h1>Page not found</h1><p>The page may have moved or the hospital record may no longer be published.</p><p><a href="' + site_link() + '">Return to the directory</a></p></section>'
     ), encoding="utf-8")
