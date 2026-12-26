@@ -84,6 +84,9 @@ async function requestStatus(request, env) {
     const paymentOrder = await env.DB.prepare(
       "SELECT checkout_type, status, provider_order_id, provider_subscription_id, provider_payment_id, mode, paid_at, created_at FROM payment_orders WHERE request_id = ? ORDER BY created_at DESC LIMIT 1"
     ).bind(req.request_id).first();
+    const paymentHistory = await env.DB.prepare(
+      "SELECT provider_payment_id, amount_minor, currency, captured_at FROM payment_transactions WHERE request_id=? ORDER BY captured_at DESC LIMIT 10"
+    ).bind(req.request_id).all();
     const subscription = await env.DB.prepare(
       "SELECT subscription_code, subscription_status, payment_status, period_ends_at, next_renewal_at, cancel_at_period_end, provider_subscription_status FROM hospital_subscriptions WHERE request_id = ? ORDER BY created_at DESC LIMIT 1"
     ).bind(req.request_id).first();
@@ -101,6 +104,7 @@ async function requestStatus(request, env) {
         paidAt: paymentOrder.paid_at,
         paymentReference: paymentOrder.provider_payment_id
       } : null,
+      paymentHistory: paymentHistory.results || [],
       subscription: subscription ? {
         referenceCode: subscription.subscription_code,
         status: subscription.subscription_status,
@@ -295,7 +299,7 @@ async function startRazorpayCheckout(request, env) {
   ).bind(requestId, email).first();
   if (!row || row.request_type !== "subscription") return json({ ok: false, error: "Subscription request not found." }, 404);
   if (row.status === "active" || row.payment_status === "paid") return json({ ok: false, error: "This request is already paid and active." }, 409);
-  if (row.country !== "India" || row.currency !== "INR") {
+  if (String(row.country || "").trim().toLowerCase() !== "india" || row.currency !== "INR") {
     return json({ ok: false, code: "INR_ONLY", error: "Online checkout is currently available only for India and INR. Your international request is saved for a manual quotation." }, 409);
   }
   if (!Number.isInteger(row.amount_minor) || row.amount_minor <= 0 || !RAZORPAY_PRODUCTS[row.plan_code]) {
