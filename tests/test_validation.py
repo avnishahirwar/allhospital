@@ -246,5 +246,12 @@ class DirectoryDataTests(unittest.TestCase):
         self.assertIn('url.pathname === "/ads.txt"', worker)
         self.assertIn(expected, worker)
 
+    def test_google_search_console_verification_meta_tag_is_published(self):
+        expected = '<meta name="google-site-verification" content="yCU-M81QAz8gmhY1dFrABsdA4SfNsyAsbxq7-3Do_IQ">'
+        public_home = (ROOT / "public/index.html").read_text(encoding="utf-8")
+        built_home = (ROOT / "_site/index.html").read_text(encoding="utf-8")
+        self.assertEqual(public_home.count(expected), 1)
+        self.assertEqual(built_home.count(expected), 1)
+
 if __name__ == "__main__":
     unittest.main()
