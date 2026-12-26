@@ -112,5 +112,16 @@ class DirectoryDataTests(unittest.TestCase):
         self.assertIn("CF-Connecting-IP", worker)
         self.assertNotIn("TURNSTILE_SECRET", worker)
 
+    def test_admin_worker_requires_cloudflare_access_and_private_d1(self):
+        worker = (ROOT / "workers/allhospital-admin/index.js").read_text(encoding="utf-8")
+        self.assertIn("ctx.access.getIdentity()", worker)
+        self.assertIn("env.ADMIN_EMAIL", worker)
+        self.assertIn("Cross-origin admin actions are not allowed", worker)
+        self.assertIn("Cache-Control", worker)
+        self.assertIn("confirmClearedCredit", worker)
+        self.assertIn('["invoice_issued","pending"]', worker)
+        self.assertNotIn("sessionStorage", worker)
+        self.assertNotIn("Authorization", worker)
+
 if __name__ == "__main__":
     unittest.main()
