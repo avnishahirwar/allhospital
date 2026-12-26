@@ -157,6 +157,9 @@ class DirectoryDataTests(unittest.TestCase):
             self.assertIn(marker, worker)
         self.assertIn('const totalCount = row.billing_cycle === "monthly" ? 1200 : 30;', worker)
         self.assertIn("RECURRING_CONSENT_REQUIRED", worker)
+        self.assertIn("const requiresRazorpayConsent = paymentGatewayReady(env)", worker)
+        self.assertIn("if (requiresRazorpayConsent && !billingConsent)", worker)
+        self.assertIn("Manual invoice requests do not create automatic charges.", worker)
         self.assertIn("paymentTransactionExists", worker)
 
         frontend = (ROOT / "public/assets/js/subscription-requests.js").read_text(encoding="utf-8")
