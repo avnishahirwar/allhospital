@@ -1,7 +1,7 @@
 const ADMIN_EMAIL_KEY = "ADMIN_EMAIL";
 const MAX_ROWS = 100;
 
-const PAGE = String.raw\`<!doctype html>
+const PAGE = String.raw`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -155,7 +155,7 @@ $("refresh").addEventListener("click",refresh);
  }catch(e){$("identity").textContent="Access denied";setStatus(e.message,"error");}
 })();
 </script>
-</body></html>\`;
+</body></html>`;
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
