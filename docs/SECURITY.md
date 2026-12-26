@@ -54,3 +54,13 @@ The public request Worker intentionally does not expose admin list/update/activa
 - Paid services and featured placement must remain separate from verification and clinical quality. Payment never changes a verification decision.
 - Do not imply that 36 selector reference entries are equal to 36 live source coverage labels. State the live source's measured coverage and date.
 - Do not present historical MP document entries as current empanelment.
+
+
+## Editorial trust controls
+
+- Clearly distinguish source-listed entries, historical document entries and independently verified facility records.
+- A public source citation is not an independent verification. Current operation, empanelment, phone validity, speciality, accreditation and clinical quality must not be inferred.
+- Do not publish a Verified badge until a separate documented evidence-review workflow exists and records the date and scope of the review.
+- Paid services and featured placement must remain separate from verification and clinical quality. Payment never changes a verification decision.
+- Do not imply that 36 selector reference entries are equal to 36 live source coverage labels. State the live source's measured coverage and date.
+- Do not present historical MP document entries as current empanelment.
