@@ -503,8 +503,15 @@ export default {
     const originAllowed = !origin || ALLOWED_ORIGINS.has(origin);
 
     if (request.method === "OPTIONS") {
-      if (!originAllowed) return json({ ok: false, error: "Origin not allowed." }, 403);
-      return json({ ok: true }, 204, origin);
+      if (!origin || !originAllowed) return json({ ok: false, error: "Origin not allowed." }, 403);
+      return new Response(null, { status: 204, headers: {
+        "Access-Control-Allow-Origin": origin,
+        "Vary": "Origin",
+        "Access-Control-Allow-Methods": "GET,POST,PATCH,OPTIONS",
+        "Access-Control-Allow-Headers": "Authorization,Content-Type",
+        "Access-Control-Max-Age": "600",
+        "Cache-Control": "no-store"
+      }});
     }
     if (!originAllowed) return json({ ok: false, error: "Origin not allowed." }, 403);
 
