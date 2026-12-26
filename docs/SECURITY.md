@@ -34,3 +34,14 @@
 - Confirm legal seller identity, privacy contact, retention schedule, invoice/tax treatment and cancellation/refund terms before accepting live orders.
 - Review country-specific privacy and consumer rules before international expansion.
 - An authenticated owner browser session and real end-to-end form/admin test are still required before public launch is described as fully verified.
+
+
+## Razorpay integration controls — 26 December 2026
+- Checkout secrets are server-side Cloudflare Worker secrets only. Public browser code receives only the public Razorpay Key ID and never receives the Key Secret or webhook secret.
+- One-time payments require a server-created order, server-side payment-signature verification, and a fetched/captured payment whose order ID, amount and currency match the saved request.
+- Recurring plans require separately recorded customer consent. The Worker verifies the checkout signature; a mandate authentication event alone never activates the managed service. Captured subscription payments activate/renew service periods.
+- Webhooks are verified from the exact raw request body using `X-Razorpay-Signature`; duplicate deliveries are checked using the unique `x-razorpay-event-id`. Captured payments are stored in a separate immutable ledger with a unique provider payment ID.
+- Live payments require a `rzp_live_` key plus server-side `RAZORPAY_LIVE_ENABLED`, `BILLING_LEGAL_SELLER_CONFIRMED` and `BILLING_TAX_CONFIRMED` flags. Those flags must not be enabled until the merchant account, legal seller and tax information are reviewed.
+- International payment is blocked. Monthly/yearly mandates are only created in INR, with the customer approving the provider-hosted authorisation.
+- No merchant API credential, test secret, live secret or webhook secret has been saved in GitHub or chat.
+- Provider-side API credentials are not configured in this branch's deployed environment; no live payment can be accepted until the account owner adds secrets and completes test transactions.
