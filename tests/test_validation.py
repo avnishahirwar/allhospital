@@ -124,7 +124,8 @@ class DirectoryDataTests(unittest.TestCase):
     def test_admin_worker_requires_cloudflare_access_and_private_d1(self):
         worker = (ROOT / "workers/allhospital-admin/index.js").read_text(encoding="utf-8")
         self.assertIn("ctx.access.getIdentity()", worker)
-        self.assertIn("env.ADMIN_EMAIL", worker)
+        self.assertIn('ADMIN_EMAIL_KEY = "ADMIN_EMAIL"', worker)
+        self.assertIn("env[ADMIN_EMAIL_KEY]", worker)
         self.assertIn("Cross-origin admin actions are not allowed", worker)
         self.assertIn("Cache-Control", worker)
         self.assertIn("confirmClearedCredit", worker)
