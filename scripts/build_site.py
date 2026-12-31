@@ -65,7 +65,7 @@ def page_shell(title, description, canonical, body, depth=0, jsonld=None, robots
   }}
 }})();
 </script>
-<meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="AllHospital.in"><meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{esc(canonical)}">
 <meta property="og:locale" content="en_IN"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(description)}">
 <meta name="twitter:card" content="summary">
